@@ -21,3 +21,14 @@ Open the metrics page for the affected application and confirm one service entry
 ## Open questions
 
 Should CI deploy the evaluator? The old "Before v0.2.0" CHANGELOG block was kept as written, only renamed.
+
+<!-- auto -->
+## Auto handoff
+- Updated: 2026-11-22 14:06 UTC
+- Branch: main
+- Last commit: a7b9cb5 prepared the 0.6.1 release (#8)
+- Working tree (tracked files):
+  - clean
+- Files edited this session:
+  - (unknown)
+<!-- /auto -->
