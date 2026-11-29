@@ -14,7 +14,7 @@ export default function NotFoundRoute() {
     <>
       <PublicHeader />
       <main className="enter page flex-1 py-12">
-        <p className="text-display font-semibold tracking-tight text-line-strong">404</p>
+        <p className="text-display font-semibold tracking-tight text-ink-2">404</p>
         <div className="mt-4 max-w-prose">
           <Heading level="h1">There is nothing at this address</Heading>
           <Body>It may have moved, or the link was mistyped. Your groups are one click away.</Body>
