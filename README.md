@@ -1,5 +1,9 @@
 # metrion
 
+[![CI](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml)
+[![Security](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml)
+[![Container scan (Trivy)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml)
+
 A small multi-tenant metrics platform: any application, in any language,
 `POST`s numbers to one authenticated ingest endpoint; a viewer reads them
 back as charts. It started as a single-purpose collector for my own Contabo

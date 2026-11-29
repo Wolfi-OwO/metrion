@@ -1,0 +1,83 @@
+name: Container scan (Trivy)
+
+# Every image is built exactly as the release builds it and scanned with Trivy. It lives in its own workflow so
+# the README badge shows this result alone; the job names are unchanged, so required checks keep matching.
+# Keep this file identical across the apps and change only the image list.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, because a base image gets new CVEs without any commit here.
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The base image and the OS packages in it are not in the lockfile, so the
+  # filesystem scan never sees them. Each image is built exactly as the release
+  # builds it and scanned; a fixable HIGH or CRITICAL fails the build.
+  container-scan:
+    name: Container scan (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ingest
+            context: .
+            file: applications/ingest/Dockerfile
+          - name: viewer
+            context: .
+            file: applications/viewer/Dockerfile
+          - name: db-tunnel-sidecar
+            context: infra/db-tunnel-sidecar
+            file: infra/db-tunnel-sidecar/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+
+      # Some images only package a bundle that the release builds first
+      # (matrix.prebuild); the scan builds it the same way.
+      - uses: actions/setup-node@v7
+        if: matrix.prebuild
+        with:
+          node-version: 22
+
+      - name: Prepare the build context
+        if: matrix.prebuild
+        run: ${{ matrix.prebuild }}
+
+      - name: Build image
+        run: docker build -f "${{ matrix.file }}" -t scan/${{ matrix.name }}:ci "${{ matrix.context }}"
+
+      - name: Run Trivy (image, SARIF)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scan/${{ matrix.name }}:ci
+          format: sarif
+          output: trivy-image.sarif
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('trivy-image.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image-${{ matrix.name }}
+
+      - name: Run Trivy (image, gate)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scan/${{ matrix.name }}:ci
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'

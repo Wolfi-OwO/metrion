@@ -1,8 +1,8 @@
 name: Security
 
-# The same four checks in every repo: secrets, dependencies, static analysis and
-# the container images themselves. Keep this file identical across the apps and
-# change only the CodeQL languages and the image list.
+# The same checks in every repo: secrets, dependencies and static analysis. The container
+# images are scanned in container-scan.yml. Keep this file identical across the apps and
+# change only the CodeQL languages.
 
 on:
   push:
@@ -81,70 +81,6 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          format: table
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: '1'
-
-  # The base image and the OS packages in it are not in the lockfile, so the
-  # filesystem scan never sees them. Each image is built exactly as the release
-  # builds it and scanned; a fixable HIGH or CRITICAL fails the build.
-  container-scan:
-    name: Container scan (${{ matrix.name }})
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: ingest
-            context: .
-            file: applications/ingest/Dockerfile
-          - name: viewer
-            context: .
-            file: applications/viewer/Dockerfile
-          - name: db-tunnel-sidecar
-            context: infra/db-tunnel-sidecar
-            file: infra/db-tunnel-sidecar/Dockerfile
-    steps:
-      - uses: actions/checkout@v7
-
-      # Some images only package a bundle that the release builds first
-      # (matrix.prebuild); the scan builds it the same way.
-      - uses: actions/setup-node@v7
-        if: matrix.prebuild
-        with:
-          node-version: 22
-
-      - name: Prepare the build context
-        if: matrix.prebuild
-        run: ${{ matrix.prebuild }}
-
-      - name: Build image
-        run: docker build -f "${{ matrix.file }}" -t scan/${{ matrix.name }}:ci "${{ matrix.context }}"
-
-      - name: Run Trivy (image, SARIF)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: scan/${{ matrix.name }}:ci
-          format: sarif
-          output: trivy-image.sarif
-          severity: CRITICAL,HIGH,MEDIUM
-          ignore-unfixed: true
-
-      - name: Upload SARIF to code scanning
-        if: always() && hashFiles('trivy-image.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: trivy-image.sarif
-          category: trivy-image-${{ matrix.name }}
-
-      - name: Run Trivy (image, gate)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: scan/${{ matrix.name }}:ci
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
