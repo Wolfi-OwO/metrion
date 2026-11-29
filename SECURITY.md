@@ -325,14 +325,14 @@ OPTIONS`) only serves the public reads and does not widen the guard.
   private half is not on the box. A compromise of the VPS can stop new backups
   but cannot decrypt old ones. The plaintext dump is shredded on every exit path
   and 14 days are kept on the host.
-- **Offsite copy** (Backblaze B2, EU) is optional and non-fatal: it is skipped
-  with a log line when `offsite.env` is absent, and it is **not provisioned
-  today**, so backups are on the host only (`PRIVACY.md`, open points).
-  The script copy in this repository
-  (`organizational/metrion-backups/nightly-account-dump.sh`) is older than the
-  one deployed on the VPS: it still exits non-zero on a missing `offsite.env`
-  and does not have the cleanup trap. The behaviour described here is the
-  deployed one.
+- **Offsite copy** goes to a private Azure Blob container in West Europe
+  (`metrion-backups`), after the GPG encryption, so the cloud holds ciphertext
+  only. The upload uses a container-scoped SAS token (one year; renew it before
+  it expires) kept in `/opt/metrion/backup/azure-offsite.env` (mode 600). A
+  failed upload fails the unit; copies older than 30 days are deleted. A Backblaze
+  B2 path (`offsite.env`) is still supported but not provisioned. The script copy
+  in this repository (`infra/backup/nightly-account-dump.sh`)
+  is the one deployed on the VPS.
 - **Weekly**, a metrics-only dump (the four account/secret tables excluded) is
   kept on the host for four weeks and is **not encrypted**, since it holds no
   account data and does not leave the host.

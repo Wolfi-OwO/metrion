@@ -342,23 +342,20 @@ A nightly encrypted dump of the account tables (`users`, `identities`,
 GPG-encrypted on-host with the _public_ half of a keypair whose private half
 is not on the box (operator runbook, not published).
 
-**Offsite target: Backblaze B2, EU-Central region.** This is the operator's
-stated backup target, chosen specifically because it is EEA-located and
-therefore requires no Chapter V transfer mechanism, consistent with the
-Contabo reasoning above. **As of this writing the offsite credential has not
-been provisioned** — `/opt/metrion/backup/offsite.env` does not exist, so
-the script fails loudly rather than silently succeeding
-(operator runbook, not published), and
-backups are currently retained **on-host only**, not yet copied offsite.
-This is a real, if incomplete, fact, not a guess: do not describe Backblaze
-as a contracted or currently-operating offsite relationship.
+**Offsite copy: Microsoft Azure Blob Storage, West Europe.** The nightly dump is
+copied there after it has been encrypted, so Microsoft only ever holds
+ciphertext it cannot read; the private key is not on the VPS or at Microsoft.
+West Europe is inside the EEA, so no Chapter V transfer mechanism is needed, and
+the Australian storage account the operator also has is deliberately not used
+for personal data. Offsite copies are deleted after 30 days. Backblaze B2 was
+the earlier plan and is not in use.
 
 A weekly dump of all tables except `users`, `identities`, `api_keys` and
 `sessions` stays on the VPS unencrypted for 4 weeks. It therefore still
 contains project names, the owning account's internal id, thresholds and
 measurements. The nightly encrypted account dump is kept 14 days on the VPS.
 Data erased on request therefore remains in these backups until they rotate
-out (at most 28 days). It is not restored for any other purpose.
+out (at most 30 days, the offsite retention). It is not restored for any other purpose.
 
 ### Retention periods
 
