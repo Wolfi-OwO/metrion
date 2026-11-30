@@ -8,6 +8,7 @@ import ProjectMetricsRoute from './routes/project-metrics.tsx';
 import ProjectSettingsRoute from './routes/project-settings.tsx';
 import ProjectStatusRoute from './routes/project-status.tsx';
 import RootRoute from './routes/root.tsx';
+import { SkipLink } from './components/skip-link.tsx';
 import { initTheme } from './lib/theme.ts';
 import './styles/index.css';
 
@@ -19,6 +20,7 @@ if (!root) throw new Error('index.html is missing #root.');
 
 createRoot(root).render(
   <StrictMode>
+    <SkipLink />
     <BrowserRouter>
       <Routes>
         {/* `App` is the layout route: it owns the one `/api/v1/me` check and
