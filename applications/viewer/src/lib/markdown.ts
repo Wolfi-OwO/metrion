@@ -265,7 +265,7 @@ li { margin: 0.35rem 0; }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<nav aria-label="Skip links"><a class="skip-link" href="#main">Skip to content</a></nav>
 <header class="site"><nav aria-label="Site"><a class="brand" href="/"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10.5h4l2.5-6.5 4 12 2.5-5.5h4"/></svg>metrion</a><a href="/impressum">Impressum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>
 <main id="main">
 ${bodyHtml}

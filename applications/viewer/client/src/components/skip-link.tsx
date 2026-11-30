@@ -4,18 +4,20 @@
  */
 export function SkipLink() {
   return (
-    <a
-      href="#main"
-      className="skip-link"
-      onClick={(event) => {
-        const target = document.querySelector<HTMLElement>('main, [role="main"], h1');
-        if (!target) return;
-        event.preventDefault();
-        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-        target.focus();
-      }}
-    >
-      Skip to content
-    </a>
+    <nav aria-label="Skip links">
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(event) => {
+          const target = document.querySelector<HTMLElement>('main, [role="main"], h1');
+          if (!target) return;
+          event.preventDefault();
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus();
+        }}
+      >
+        Skip to content
+      </a>
+    </nav>
   );
 }
