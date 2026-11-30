@@ -241,6 +241,9 @@ header.site a.brand {
   color: var(--ink); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em;
 }
 main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 1000; transform: translateY(-200%); padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+.skip-link:focus { transform: none; outline: 2px solid var(--bg); outline-offset: -4px; }
+main:focus { outline: none; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 2.5rem 0 0.75rem; color: var(--ink); letter-spacing: -0.01em; }
 h1 { margin-top: 0; font-size: 1.75rem; }
 h2 { font-size: 1.25rem; }
@@ -262,8 +265,9 @@ li { margin: 0.35rem 0; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site"><nav aria-label="Site"><a class="brand" href="/"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10.5h4l2.5-6.5 4 12 2.5-5.5h4"/></svg>metrion</a><a href="/impressum">Impressum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>
-<main>
+<main id="main">
 ${bodyHtml}
 </main>
 </body>
