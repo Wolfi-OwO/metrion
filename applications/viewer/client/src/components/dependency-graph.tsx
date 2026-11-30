@@ -17,6 +17,7 @@ import { lastCheckLabel } from '../lib/dashboard.ts';
 import { cyclePathFromMessage } from '../lib/status.ts';
 import { useLoader } from '../lib/use-loader.ts';
 import { useNow } from '../lib/use-now.ts';
+import { Ghost } from './ghost.tsx';
 import { StatusBadge } from './status-badge.tsx';
 import { StatusIcon } from './icon.tsx';
 import { Button } from './states.tsx';
@@ -368,7 +369,15 @@ export function DependencyGraph({
     );
   }
   if (loader.phase === 'loading' || loader.phase === 'waking') {
-    return <p className="text-body text-ink-2">Loading the dependency graph…</p>;
+    // The shape of the graph (a few nodes and the links between them) instead of a line of text, so the screen does
+    // not jump when the real graph arrives.
+    return (
+      <div role="status" aria-label="Loading the dependency graph" className="flex flex-col gap-3">
+        <Ghost className="h-10 w-full max-w-md" />
+        <Ghost className="h-10 w-full max-w-sm" />
+        <Ghost className="h-10 w-full max-w-lg" />
+      </div>
+    );
   }
 
   // Land on the thing worth looking at: the first application that is
