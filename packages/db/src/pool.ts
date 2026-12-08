@@ -10,7 +10,7 @@ const LOCAL_DEV_DATABASE_URL = 'postgres://metrion:metrion@localhost:5432/metrio
  * One pool for the process. `pg.Pool` already does connection reuse and
  * queueing - wrapping it in anything more is the "config for a value that
  * never changes" ladder rung. Everything else (pool size, timeouts) is a
- * `pg` default until a real workload proves a default wrong.
+ * `pg` default until a real workload proves a default wrong. (One did: the idle timeout, see below.)
  */
 export function createPool(
   connectionString = process.env['DATABASE_URL'] ?? LOCAL_DEV_DATABASE_URL,
@@ -25,6 +25,13 @@ export function createPool(
   const { statementTimeoutMs } = options;
   return new Pool({
     connectionString,
+    // Measured on the VPS: a new connection costs 97 ms (TLS plus auth) while a query on a warm one takes 2-20 ms.
+    // pg closes idle clients after 10 s, so anyone clicking after a short pause paid the 97 ms on every request.
+    idleTimeoutMillis: 600_000,
+    keepAlive: true,
+    // Idle connections must not keep a finished process alive for the whole idle time (the test runs hung until
+    // CI's 10 minute limit); a server stays up through its HTTP listener anyway.
+    allowExitOnIdle: true,
     ...(statementTimeoutMs && statementTimeoutMs > 0
       ? { statement_timeout: statementTimeoutMs }
       : {}),
