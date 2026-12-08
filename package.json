@@ -3,7 +3,7 @@
   "version": "0.6.5",
   "private": true,
   "description": "A small multi-tenant metrics platform: any application, in any language, POSTs numbers to one authenticated ingest endpoint, which writes them to Postgres/TimescaleDB; a viewer reads them back as charts.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=18.19"
   },

@@ -97,7 +97,7 @@ terms, consistent with the no-uptime-promise position above.
 
 ## 5. Intellectual property
 
-The source code is published for inspection under the terms in `LICENSE` (all rights reserved).
+The source code is published under the MIT licence in `LICENSE`; that licence covers the code, not the data you submit or the operation of this service.
 You keep all rights in the data you submit. You grant the operator a non-exclusive licence to store,
 process and — where you have opted in to public status — display it, solely to run the service.
 
