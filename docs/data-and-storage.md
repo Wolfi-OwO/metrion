@@ -17,11 +17,11 @@ Docker needs a real filesystem for its layers. The Contabo object storage is S3-
 
 ## Disk budget
 
-| What | Size |
-| --- | --- |
+| What                            | Size         |
+| ------------------------------- | ------------ |
 | Databases (all stacks together) | about 1.5 GB |
-| Docker images after the trim | about 10 GB |
-| Free on the 96 GB disk | about 69 GB |
+| Docker images after the trim    | about 10 GB  |
+| Free on the 96 GB disk          | about 69 GB  |
 
 At these sizes a separate database host is not needed. Revisit it when the free space falls below 20 GB, and then move the database volume to block storage or a larger VPS rather than to object storage.
 
