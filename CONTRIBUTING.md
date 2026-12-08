@@ -5,7 +5,7 @@ are written down once instead of re-derived per change.
 
 ## Contributions
 
-Contributions are accepted only if you grant the maintainer a perpetual, irrevocable licence to use and relicense them.
+Contributions are accepted under the same MIT licence as the rest of the code.
 
 ## Setup
 

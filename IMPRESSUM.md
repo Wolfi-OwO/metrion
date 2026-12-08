@@ -41,8 +41,8 @@ metrion — Einzelheiten in der Datenschutzerklärung, Abschnitt 6.
 
 ## Urheberrecht
 
-Der Quelltext ist zur Einsicht veröffentlicht; alle Rechte vorbehalten, siehe `LICENSE`. Die
-Veröffentlichung ist keine Open-Source-Lizenz.
+Der Quelltext steht unter der MIT-Lizenz, siehe `LICENSE`. Die Lizenz gilt für den Quelltext, nicht
+für die Daten der Nutzer oder den Betrieb dieses Dienstes.
 
 ## Haftung für Inhalte und Links
 

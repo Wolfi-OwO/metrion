@@ -63,7 +63,7 @@ function LegalLinks({ onNavigate, className }: { onNavigate?: () => void; classN
   );
 }
 
-const COPYRIGHT = `© ${new Date().getFullYear()} Woofi-Developments All Rights Reserved.`;
+const COPYRIGHT = `© ${new Date().getFullYear()} Woofi-Developments. Source under the MIT licence.`;
 
 /** The phone/tablet disclosure. Closes on Escape (focus returns to the button), on a press outside, and on any link. */
 function LegalDisclosure() {

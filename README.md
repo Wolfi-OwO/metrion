@@ -182,4 +182,4 @@ See `CONTRIBUTING.md`.
 
 ## License
 
-Proprietary - see `LICENSE`.
+MIT - see `LICENSE`.
