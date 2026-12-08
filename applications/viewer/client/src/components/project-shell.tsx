@@ -52,11 +52,15 @@ export function ProjectHeader({
         >
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-ink md:min-h-0"
+            className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-ink max-sm:hidden md:min-h-0"
           >
             Groups
           </Link>
-          <span aria-hidden="true">/</span>
+          {/* Hidden with the link on a phone: the wordmark already goes home, and with both
+              shown the project name was cut to "D…" by the controls on the right. */}
+          <span aria-hidden="true" className="max-sm:hidden">
+            /
+          </span>
           <span className="truncate text-ink">{projectName ?? '…'}</span>
         </nav>
       </AccountBar>
