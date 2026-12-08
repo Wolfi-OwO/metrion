@@ -35,7 +35,7 @@ export function ScopeIcon({
   id: ScopeIconId;
   className?: string;
 }) {
-  const props = { ...ICON_STROKE_PROPS, width: 18, height: 18, className };
+  const props = { ...ICON_STROKE_PROPS, width: 18, height: 18, className, 'aria-hidden': true as const };
   switch (id) {
     case 'host':
       return (

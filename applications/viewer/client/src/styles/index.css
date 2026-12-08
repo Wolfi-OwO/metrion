@@ -1,3 +1,7 @@
+/* Hallmark · shape: monitoring console · genre: modern-minimal · theme: custom · job: try · idea: "Watch your own services from one quiet page." · vibe: "calm, precise, instrument-panel"
+ * paper: oklch(0.97 0.004 100) · accent: oklch(0.5 0.18 270) · display: system sans · body: system sans · hero: product traces · nav: edge-aligned · footer: mast · imagery: the product · signature: the live status trace
+ * axes: paper/sans/indigo · posture: stage · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, active states were missing and are now on every button */
 /* Self-hosted, latin subset only. A font CDN would send the visitor's IP to a
    third party on first paint, before any consent (LG Muenchen I, 20.01.2022,
    Az. 3 O 17493/20), and the viewer's Helmet CSP would block it anyway. The
@@ -191,7 +195,7 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --color-bg: #f6f6f4;
-  --color-surface: #ffffff;
+  --color-surface: #fcfcfb;
   --color-raised: #eef0f2;
   --color-line: #dfe2e6;
   --color-line-strong: #c3c9d0;
@@ -201,7 +205,7 @@
   --color-ink-3: #5c6670;
   --color-accent: #3450d6;
   --color-accent-strong: #2740b8;
-  --color-accent-ink: #ffffff;
+  --color-accent-ink: #fdfdfc;
   --color-series-1: #3450d6;
   --color-series-2: #935f00;
   --color-series-3: #7a3fd0;
@@ -220,7 +224,7 @@
   :root:not([data-theme='dark']) {
     color-scheme: light;
     --color-bg: #f6f6f4;
-    --color-surface: #ffffff;
+    --color-surface: #fcfcfb;
     --color-raised: #eef0f2;
     --color-line: #dfe2e6;
     --color-line-strong: #c3c9d0;
@@ -230,7 +234,7 @@
     --color-ink-3: #5c6670;
     --color-accent: #3450d6;
     --color-accent-strong: #2740b8;
-    --color-accent-ink: #ffffff;
+    --color-accent-ink: #fdfdfc;
     --color-series-1: #3450d6;
     --color-series-2: #935f00;
     --color-series-3: #7a3fd0;
@@ -314,6 +318,16 @@ button:not(:disabled),
 select,
 summary {
   cursor: pointer;
+}
+
+/* Press feedback on every button, as a tone step instead of motion, so it also holds under reduced motion. */
+button:not(:disabled):active {
+  filter: brightness(0.94);
+}
+
+/* Scrollbars follow the palette instead of the browser default. */
+* {
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
 /* One visible focus treatment for every interactive element, including the
@@ -547,7 +561,7 @@ input:focus-visible + span {
   left: 12px;
   z-index: 1000;
   transform: translateY(-200%);
-  padding: 10px 16px;
+  padding: 12px 16px;
   border-radius: 8px;
   background: var(--color-ink);
   color: var(--color-bg);
