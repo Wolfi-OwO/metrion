@@ -289,6 +289,25 @@ export default function LandingRoute() {
             <CodeSnippet />
           </div>
         </section>
+
+        <section className="border-t border-line">
+          <div className="page py-12">
+            <h2 className="text-heading font-semibold tracking-tight text-ink">Run it yourself</h2>
+            <p className="mt-2 max-w-prose text-body text-ink-2">
+              It fits on one small server. You need PostgreSQL with the TimescaleDB extension and
+              Node 18.19 or newer; the viewer ships as a single Docker image, and the README walks
+              through the database, the ingest service and the collector. MIT licensed.
+            </p>
+            <p className="mt-4">
+              <a
+                href="https://github.com/Wolfi-OwO/metrion#readme"
+                className="text-body font-medium text-accent underline-offset-2 hover:underline"
+              >
+                Setup steps on GitHub
+              </a>
+            </p>
+          </div>
+        </section>
       </main>
     </>
   );
