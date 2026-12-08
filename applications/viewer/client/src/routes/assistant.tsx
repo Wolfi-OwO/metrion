@@ -251,7 +251,7 @@ export default function AssistantRoute() {
         {chat ? (
           <section
             aria-label="Conversation with the assistant"
-            className="flex min-h-[40vh] flex-1 flex-col gap-4"
+            className="flex min-h-[40svh] flex-1 flex-col gap-4"
           >
             {chat.messages.length === 0 ? (
               <div className="flex flex-col gap-2">
