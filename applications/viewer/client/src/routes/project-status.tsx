@@ -236,7 +236,7 @@ const STATUS_TEXT: Record<Status, string> = {
 };
 const STATUS_WORD: Record<Status, string> = { ok: 'ok', warning: 'warning', critical: 'critical' };
 
-function ProjectStatusPanel({ project }: { project: Project }) {
+function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean }) {
   const status = useLoader(`status/${project.id}`, (signal) =>
     fetchProjectStatus(project.id, signal),
   );
@@ -343,6 +343,7 @@ function ProjectStatusPanel({ project }: { project: Project }) {
             projectId={project.id}
             applications={applications}
             onChanged={status.reload}
+            readOnly={demo}
           />
         </section>
 
@@ -357,7 +358,7 @@ function ProjectStatusPanel({ project }: { project: Project }) {
                 {applications.length}
               </span>
             </h2>
-            {!registering && (
+            {!registering && !demo && (
               <Button onClick={() => setRegistering(true)}>Register application</Button>
             )}
           </div>
@@ -408,7 +409,9 @@ export default function ProjectStatusRoute() {
 
   return (
     <ProjectShell auth={auth} lookup={lookup} projectId={projectId ?? ''}>
-      {(project) => <ProjectStatusPanel project={project} />}
+      {(project, _email, _onSignedOut, demo) => (
+        <ProjectStatusPanel project={project} demo={demo} />
+      )}
     </ProjectShell>
   );
 }

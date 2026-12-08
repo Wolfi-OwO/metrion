@@ -64,6 +64,18 @@ export function ProjectHeader({
           <span className="truncate text-ink">{projectName ?? '…'}</span>
         </nav>
       </AccountBar>
+      {demo && (
+        <p className="page border-t border-line py-2 text-label text-ink-3">
+          Made-up data from a simulated server, updated every minute. Read-only.{' '}
+          <a
+            href="https://github.com/Wolfi-OwO/metrion"
+            className="text-accent underline-offset-2 hover:underline"
+          >
+            Run it yourself
+          </a>
+          .
+        </p>
+      )}
       <nav aria-label="Group sections" className="page flex gap-x-6">
         {TABS.filter((tab) => !(demo && tab.label === 'Settings')).map((tab) => (
           <NavLink
