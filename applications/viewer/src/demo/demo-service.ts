@@ -36,10 +36,15 @@ async function ensureDemoProject(pool: Pool): Promise<string> {
      ON CONFLICT (slug) DO NOTHING`,
     [userId, DEMO_PROJECT_SLUG, DEMO_HOST],
   );
-  const project = await pool.query<{ id: string }>('SELECT id FROM projects WHERE slug = $1', [
-    DEMO_PROJECT_SLUG,
-  ]);
-  const projectId = project.rows[0]!.id;
+  // Owned by the demo user, not just named `demo`: on someone else's install a real project may hold that slug,
+  // and synthetic metrics must never be written into it.
+  const project = await pool.query<{ id: string }>(
+    'SELECT id FROM projects WHERE slug = $1 AND owner_user_id = $2',
+    [DEMO_PROJECT_SLUG, userId],
+  );
+  const projectId = project.rows[0]?.id;
+  if (!projectId)
+    throw new Error(`the slug "${DEMO_PROJECT_SLUG}" belongs to a project that is not the demo's`);
 
   const ids = new Map<string, string>();
   for (const app of DEMO_APPS) {

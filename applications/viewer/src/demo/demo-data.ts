@@ -35,6 +35,28 @@ function noise(seed: number): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+/** Value noise: random points every `period` minutes, eased between, so a line wanders instead of buzzing. */
+function smooth(seed: number, minute: number, period: number): number {
+  const x = minute / period;
+  const i = Math.floor(x);
+  const f = x - i;
+  const a = noise(seed * 7919 + i);
+  const b = noise(seed * 7919 + i + 1);
+  return a + (b - a) * (f * f * (3 - 2 * f));
+}
+
+/** A traffic burst every few hours, at a different minute and size each time: fast ramp, slow tail. 0..1. */
+function burst(minuteIndex: number, seed: number): number {
+  const slot = Math.floor(minuteIndex / 420);
+  const start = slot * 420 + Math.floor(noise(slot * 13 + seed) * 300);
+  const length = 10 + Math.floor(noise(slot * 17 + seed) * 25);
+  const peak = 0.35 + noise(slot * 19 + seed) * 0.65;
+  const age = minuteIndex - start;
+  if (age < 0) return 0;
+  if (age < length) return peak * Math.min(1, (age + 1) / 4);
+  return peak * Math.exp(-(age - length) / 9);
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const round = (v: number, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
 
@@ -55,8 +77,12 @@ export function demoRowsForMinute(at: Date): DemoRow[] {
   const time = new Date(minuteIndex * 60000);
   const minuteOfDay = minuteIndex % 1440;
   const dayIndex = Math.floor(minuteIndex / 1440);
-  const load = dayShape(minuteOfDay);
+  // Busier on weekdays, and no two days quite alike. Day 0 of the epoch was a Thursday.
+  const weekend = (dayIndex + 3) % 7 >= 5 ? 0.7 : 1;
+  const load = dayShape(minuteOfDay) * weekend * (0.8 + 0.4 * noise(dayIndex * 5 + 99));
+  const surge = burst(minuteIndex, 3);
   const n = (series: number) => noise(minuteIndex * 31 + series);
+  const wander = (series: number, period: number) => smooth(series, minuteIndex, period);
   const rows: DemoRow[] = [];
   const add = (
     resource: string,
@@ -66,19 +92,37 @@ export function demoRowsForMinute(at: Date): DemoRow[] {
     unit: string,
   ) => rows.push({ time, resource, subResource, name, value, unit });
 
-  const cpu = clamp(14 + load * 38 + n(1) * 9, 1, 99);
+  const cpu = clamp(
+    9 + load * 30 + wander(1, 47) * 14 + wander(2, 9) * 6 + surge * 38 + n(1) * 3,
+    1,
+    99,
+  );
   const totalMiB = 8192;
-  const usedMiB = 3100 + load * 900 + n(2) * 120;
+  // Memory creeps up through the day and drops when the day's deploy restarts things.
+  const usedMiB =
+    3000 + (minuteOfDay / 1440) * 700 + load * 250 + wander(4, 180) * 150 + surge * 160 + n(2) * 20;
   add(DEMO_HOST, null, 'cpu.usage', round(cpu), 'percent');
-  add(DEMO_HOST, null, 'cpu.load1', round(cpu / 50 + n(3) * 0.2, 2), 'count');
+  add(DEMO_HOST, null, 'cpu.load1', round(cpu / 50 + wander(7, 6) * 0.25, 2), 'count');
   add(DEMO_HOST, null, 'memory.total', totalMiB, 'MiB');
   add(DEMO_HOST, null, 'memory.used', round(usedMiB, 0), 'MiB');
   add(DEMO_HOST, null, 'memory.available', round(totalMiB - usedMiB, 0), 'MiB');
   // A slow climb that resets weekly, so the disk chart has a trend to read.
   const diskPercent = 41 + ((minuteIndex % 10080) / 10080) * 9;
   add(DEMO_HOST, null, 'disk.root.usedPercent', round(diskPercent), 'percent');
-  add(DEMO_HOST, null, 'network.rx', round(40000 + load * 260000 + n(4) * 30000, 0), 'bytes/s');
-  add(DEMO_HOST, null, 'network.tx', round(25000 + load * 180000 + n(5) * 20000, 0), 'bytes/s');
+  add(
+    DEMO_HOST,
+    null,
+    'network.rx',
+    round(40000 + load * 200000 + surge * 260000 + wander(5, 25) * 60000 + n(4) * 8000, 0),
+    'bytes/s',
+  );
+  add(
+    DEMO_HOST,
+    null,
+    'network.tx',
+    round(25000 + load * 140000 + surge * 170000 + wander(6, 31) * 40000 + n(5) * 6000, 0),
+    'bytes/s',
+  );
 
   CONTAINERS.forEach((name, i) => {
     const sub = `container:${name}`;
@@ -87,14 +131,23 @@ export function demoRowsForMinute(at: Date): DemoRow[] {
       DEMO_HOST,
       sub,
       'container.cpu',
-      round(clamp(2 + load * 22 * weight + n(10 + i) * 5, 0, 99)),
+      round(
+        clamp(
+          2 + load * 16 * weight + surge * 30 * weight + wander(10 + i, 13) * 6 + n(10 + i) * 2,
+          0,
+          99,
+        ),
+      ),
       'percent',
     );
     add(
       DEMO_HOST,
       sub,
       'container.memory.used',
-      round([420, 180, 900][i]! + load * 60 + n(20 + i) * 15, 0),
+      round(
+        [420, 180, 900][i]! + load * 40 + wander(20 + i, 120) * 40 + surge * 25 + n(20 + i) * 4,
+        0,
+      ),
       'MiB',
     );
     add(DEMO_HOST, sub, 'container.memory.limit', [1024, 512, 2048][i]!, 'MiB');
@@ -110,7 +163,14 @@ export function demoRowsForMinute(at: Date): DemoRow[] {
         app.key,
         null,
         'uptime.latency',
-        round([95, 48, 7][i]! + load * [60, 30, 4][i]! + n(30 + i) * [25, 12, 2][i]!, 0),
+        round(
+          [95, 48, 7][i]! +
+            load * [45, 22, 3][i]! +
+            surge * [90, 40, 4][i]! +
+            wander(30 + i, 17) * [30, 12, 2][i]! +
+            n(30 + i) * [8, 4, 1][i]!,
+          0,
+        ),
         'ms',
       );
     }

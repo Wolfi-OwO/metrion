@@ -152,22 +152,22 @@ export interface MeResponse {
 }
 
 /**
- * `null` on a 401, not a thrown `ApiError` - "no session" is the expected
+ * `null` for a signed-out visitor, not a thrown `ApiError` - "no session" is the expected
  * answer for a signed-out visitor, not a failure this app needs a retry
  * button for. Anything else (a 500, a dropped connection) still throws.
  */
 export async function fetchMe(signal: AbortSignal): Promise<MeResponse | null> {
   let response: Response;
   try {
-    response = await fetch('/api/v1/me', { signal, headers: { accept: 'application/json' } });
+    response = await fetch('/api/v1/session', { signal, headers: { accept: 'application/json' } });
   } catch (cause) {
     if (signal.aborted) throw cause;
     throw new ApiError(null, 'The account API did not answer.');
   }
 
-  if (response.status === 401) return null;
   if (!response.ok) throw new ApiError(response.status, await parseErrorMessage(response));
-  return (await response.json()) as MeResponse;
+  // 200 either way: `{ user: null }` is a signed-out visitor, not an error.
+  return ((await response.json()) as { user: MeResponse | null }).user;
 }
 
 /** "Try the demo": the server answers 204 and sets the session cookie. */

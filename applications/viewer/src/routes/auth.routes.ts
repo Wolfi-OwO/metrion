@@ -1,5 +1,12 @@
 import { Router } from 'express';
-import { authCallback, demoLogin, logout, me, startAuth } from '../handlers/auth.handlers.js';
+import {
+  authCallback,
+  demoLogin,
+  logout,
+  me,
+  session,
+  startAuth,
+} from '../handlers/auth.handlers.js';
 import { asyncHandler } from '../middlewares/error.js';
 import { requireSession } from '../middlewares/require-session.js';
 
@@ -16,4 +23,5 @@ authRouter.post('/auth/demo', asyncHandler(demoLogin));
 authRouter.get('/auth/:provider', asyncHandler(startAuth));
 authRouter.get('/auth/:provider/callback', asyncHandler(authCallback));
 authRouter.post('/auth/logout', asyncHandler(requireSession), asyncHandler(logout));
+authRouter.get('/api/v1/session', asyncHandler(session));
 authRouter.get('/api/v1/me', asyncHandler(requireSession), asyncHandler(me));

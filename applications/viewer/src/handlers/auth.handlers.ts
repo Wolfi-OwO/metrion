@@ -9,6 +9,8 @@ import {
   setSessionCookie,
   clearSessionCookie,
   readCookie,
+  readSessionCookie,
+  resolveSessionUserId,
 } from '../auth/session.js';
 import { getPool } from '../lib/db.js';
 import { NotFoundError, UnauthorizedError } from '../middlewares/error.js';
@@ -192,6 +194,27 @@ export async function logout(req: Request, res: Response): Promise<void> {
   }
   clearSessionCookie(res);
   res.status(204).end();
+}
+
+/**
+ * `GET /api/v1/session`: who is signed in, answered 200 either way. The client
+ * asks on every page load, and a 401 for every signed-out visitor shows up as a
+ * red error in the browser console, which reads as broken to the first person
+ * who opens devtools. `/api/v1/me` stays for API callers that want the 401.
+ */
+export async function session(req: Request, res: Response): Promise<void> {
+  const sessionId = readSessionCookie(req);
+  const userId = sessionId ? await resolveSessionUserId(sessionId) : null;
+  if (!userId) {
+    res.status(200).json({ user: null });
+    return;
+  }
+  const { rows } = await getPool().query<{ id: string; email: string; is_demo: boolean }>(
+    'SELECT id, email, is_demo FROM users WHERE id = $1',
+    [userId],
+  );
+  const row = rows[0];
+  res.status(200).json({ user: row ? { id: row.id, email: row.email, demo: row.is_demo } : null });
 }
 
 export async function me(req: Request, res: Response): Promise<void> {

@@ -18,7 +18,8 @@ nothing but a sign-in page. People decide whether a project is worth reading in 
   guard in front of all routers, not a check per handler, so a new endpoint is read-only for the demo without anyone
   remembering to say so.
 - The demo project has alerts switched off, so the evaluator never pages anyone about an invented outage.
-- `DEMO_ENABLED=false` turns the whole thing off.
+- `DEMO_ENABLED=true` turns it on. It is off by default, so a self-hosted install never gets a demo user or fake
+  metrics; `docker-compose.prod.yml` sets it for the public site.
 
 ## Consequences
 

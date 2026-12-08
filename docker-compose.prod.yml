@@ -114,6 +114,8 @@ services:
       NODE_ENV: production
       PORT: '8080'
       LLM_SERVICE_URL: http://burrow-llm:8080
+      # The public "Try the demo" sign-in and its synthetic metrics (ADR 0011).
+      DEMO_ENABLED: 'true'
     depends_on:
       db:
         condition: service_healthy
