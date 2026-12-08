@@ -50,7 +50,7 @@ const PILL_LABEL = {
   unknown: 'No apps',
 } as const;
 
-function ProjectRow({ row, now }: { row: DashboardRow; now: number }) {
+function ProjectRow({ row, now, readOnly }: { row: DashboardRow; now: number; readOnly: boolean }) {
   const { project, summary } = row;
   const created = new Date(project.createdAt).toLocaleDateString(undefined, {
     day: 'numeric',
@@ -128,13 +128,15 @@ function ProjectRow({ row, now }: { row: DashboardRow; now: number }) {
         >
           Open status
         </Link>
-        <Link
-          to={`/projects/${project.id}/settings`}
-          aria-label={`Settings for ${project.name}`}
-          className={actionClass}
-        >
-          Settings
-        </Link>
+        {!readOnly && (
+          <Link
+            to={`/projects/${project.id}/settings`}
+            aria-label={`Settings for ${project.name}`}
+            className={actionClass}
+          >
+            Settings
+          </Link>
+        )}
       </div>
     </li>
   );
@@ -144,9 +146,12 @@ export function ProjectList({
   rows,
   now,
   detailed,
+  readOnly = false,
 }: {
   rows: readonly DashboardRow[];
   now: number;
+  /** The public demo: settings only hold write controls, so the link is not shown. */
+  readOnly?: boolean;
   /** False when the summary failed: there is no health to sort by and no dashed end to explain. */
   detailed: boolean;
 }) {
@@ -156,7 +161,7 @@ export function ProjectList({
         <ListHeader />
         <ul aria-label="Groups" className="divide-y divide-line">
           {rows.map((row) => (
-            <ProjectRow key={row.project.id} row={row} now={now} />
+            <ProjectRow key={row.project.id} row={row} now={now} readOnly={readOnly} />
           ))}
         </ul>
       </div>

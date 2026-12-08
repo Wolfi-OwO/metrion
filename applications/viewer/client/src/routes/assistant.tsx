@@ -212,7 +212,7 @@ export default function AssistantRoute() {
 
   return (
     <>
-      <AccountBar email={auth.user.email} onSignedOut={auth.refresh}>
+      <AccountBar email={auth.user.email} demo={auth.user.demo} onSignedOut={auth.refresh}>
         <Link to="/" className="text-ink-2 hover:text-ink">
           Projects
         </Link>

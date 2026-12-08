@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authCallback, logout, me, startAuth } from '../handlers/auth.handlers.js';
+import { authCallback, demoLogin, logout, me, startAuth } from '../handlers/auth.handlers.js';
 import { asyncHandler } from '../middlewares/error.js';
 import { requireSession } from '../middlewares/require-session.js';
 
@@ -10,6 +10,9 @@ import { requireSession } from '../middlewares/require-session.js';
  */
 export const authRouter = Router();
 
+// Before `/auth/:provider`: that route is a GET, but a POST to /auth/demo must
+// never be read as a provider named "demo".
+authRouter.post('/auth/demo', asyncHandler(demoLogin));
 authRouter.get('/auth/:provider', asyncHandler(startAuth));
 authRouter.get('/auth/:provider/callback', asyncHandler(authCallback));
 authRouter.post('/auth/logout', asyncHandler(requireSession), asyncHandler(logout));

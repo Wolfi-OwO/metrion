@@ -15,6 +15,9 @@ import {
 } from './middlewares/project-scope.js';
 import { LEGAL_PATHS } from './routes/legal.routes.js';
 import { routes } from './routes/index.js';
+import { demoReadOnly } from './middlewares/demo-read-only.js';
+import { startDemoFeed } from './demo/demo-service.js';
+import { getPool } from './lib/db.js';
 import { mountFrontend } from './static-frontend.js';
 
 // The seam `middlewares/project-scope.ts` was built for (issue #7, Task 6):
@@ -144,6 +147,7 @@ app.use(
 // One guard for every state-changing request, mounted before any router so a
 // route added later is covered without opting in.
 app.use(sameOrigin);
+app.use(demoReadOnly);
 
 app.use(routes);
 
@@ -161,4 +165,5 @@ if (isMainModule) {
   app.listen(config.port, () => {
     logger.info(`Viewer listening on port ${config.port}.`);
   });
+  if (config.demoEnabled) startDemoFeed(getPool(), (message) => logger.warn(message));
 }

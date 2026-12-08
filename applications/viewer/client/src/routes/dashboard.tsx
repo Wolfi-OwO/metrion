@@ -125,7 +125,7 @@ export default function DashboardRoute({
   const isEmpty = !failed && !projectsBusy && list.length === 0;
   const waking = projects.phase === 'waking' || summary.phase === 'waking';
   const seconds = Math.max(projects.elapsedSeconds, summary.elapsedSeconds);
-  const showNew = !isLoading && !failed && !isEmpty && !showForm;
+  const showNew = !isLoading && !failed && !isEmpty && !showForm && !user.demo;
   // The filter lives in the header row, not in a row of its own above the
   // list: a toolbar row that only exists for long lists would push the list
   // down by its height the moment the data arrives.
@@ -150,10 +150,12 @@ export default function DashboardRoute({
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <AccountBar email={user.email} onSignedOut={onSignedOut}>
-          <Link to="/assistant" className="text-ink-2 hover:text-ink">
-            Assistant
-          </Link>
+        <AccountBar email={user.email} demo={user.demo} onSignedOut={onSignedOut}>
+          {!user.demo && (
+            <Link to="/assistant" className="text-ink-2 hover:text-ink">
+              Assistant
+            </Link>
+          )}
         </AccountBar>
       </header>
       <main className="flex-1">
@@ -207,6 +209,7 @@ export default function DashboardRoute({
               onClearQuery={() => setQuery('')}
               summaries={summary.phase === 'ready' ? summary.data : null}
               onRetrySummary={summary.reload}
+              readOnly={user.demo}
             />
           )}
         </div>
@@ -230,12 +233,14 @@ function Loaded({
   onClearQuery,
   summaries,
   onRetrySummary,
+  readOnly,
 }: {
   projects: readonly Project[];
   query: string;
   onClearQuery: () => void;
   summaries: readonly ProjectSummary[] | null;
   onRetrySummary: () => void;
+  readOnly: boolean;
 }) {
   const now = useNow();
   const rows = useMemo(() => sortRows(buildRows(projects, summaries)), [projects, summaries]);
@@ -273,7 +278,7 @@ function Loaded({
 
       <div className={SECTION}>
         {shown.length > 0 ? (
-          <ProjectList rows={shown} now={now} detailed={summaries !== null} />
+          <ProjectList rows={shown} now={now} detailed={summaries !== null} readOnly={readOnly} />
         ) : (
           <div className="rounded-surface border border-dashed border-line-strong px-6 py-8">
             <p className="text-heading font-semibold tracking-tight text-ink">

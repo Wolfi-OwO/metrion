@@ -35,8 +35,13 @@ export default function ProjectMetricsRoute() {
 
   return (
     <ProjectShell auth={auth} lookup={lookup} projectId={projectId ?? ''} ownsHeader>
-      {(project, email, onSignedOut) => (
-        <ProjectMetricsPanel project={project} email={email} onSignedOut={onSignedOut} />
+      {(project, email, onSignedOut, demo) => (
+        <ProjectMetricsPanel
+          project={project}
+          email={email}
+          demo={demo}
+          onSignedOut={onSignedOut}
+        />
       )}
     </ProjectShell>
   );
@@ -45,10 +50,12 @@ export default function ProjectMetricsRoute() {
 function ProjectMetricsPanel({
   project,
   email,
+  demo,
   onSignedOut,
 }: {
   project: Project;
   email: string;
+  demo: boolean;
   onSignedOut: () => void;
 }) {
   const [preset, setPreset] = useState(DEFAULT_PRESET);
@@ -167,6 +174,7 @@ function ProjectMetricsPanel({
     <>
       <ProjectHeader
         email={email}
+        demo={demo}
         onSignedOut={onSignedOut}
         projectId={project.id}
         projectName={project.name}

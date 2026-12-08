@@ -96,8 +96,14 @@ export function clearSessionCookie(res: Response): void {
   });
 }
 
-export async function createSession(userId: string): Promise<{ id: string; expiresAt: Date }> {
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+/** A demo visitor is anonymous, so the session is short: two hours is a long look around, and the row is cheap to expire. */
+export const DEMO_SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+
+export async function createSession(
+  userId: string,
+  ttlMs = SESSION_TTL_MS,
+): Promise<{ id: string; expiresAt: Date }> {
+  const expiresAt = new Date(Date.now() + ttlMs);
   const { rows } = await getPool().query<{ id: string }>(
     'INSERT INTO sessions (user_id, expires_at) VALUES ($1, $2) RETURNING id',
     [userId, expiresAt],

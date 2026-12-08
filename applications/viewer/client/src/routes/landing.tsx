@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import { startDemo } from '../api/client.ts';
 import { CodeSnippet } from '../components/code-snippet.tsx';
 import { PublicHeader } from '../components/public-header.tsx';
+import { Button } from '../components/states.tsx';
 
 /**
  * The signed-out root. A quiet, technical product page rather than a
@@ -101,6 +104,41 @@ function SignInButtons() {
           </a>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Signs the visitor in as the read-only demo user. A full navigation to `/`
+ * afterwards, not a router push: `useAuth` checks `/api/v1/me` once per page
+ * load, and a reload is the one step that makes it see the new session. */
+function TryDemo() {
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const handleClick = () => {
+    setPending(true);
+    setFailed(false);
+    startDemo(new AbortController().signal)
+      .then(() => window.location.assign('/'))
+      .catch(() => {
+        setPending(false);
+        setFailed(true);
+      });
+  };
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Button onClick={handleClick} loading={pending} variant="primary">
+        {pending ? 'Opening the demo…' : 'Try the demo'}
+      </Button>
+      <p className="text-label text-ink-3">
+        No account. Sample data from a made-up server, read-only.
+      </p>
+      {failed && (
+        <p role="alert" className="w-full text-label text-text-danger">
+          The demo did not open. Try again in a moment.
+        </p>
+      )}
     </div>
   );
 }
@@ -222,7 +260,10 @@ export default function LandingRoute() {
                 spike read as one instant, not two dashboards you have to cross-reference by hand.
               </p>
               <div className="mt-8 max-w-lg">
-                <SignInButtons />
+                <TryDemo />
+                <div className="mt-8">
+                  <SignInButtons />
+                </div>
                 <p className="mt-4 text-label text-ink-3">
                   Signing in creates your account. Then: a group, an API key, one curl.
                 </p>
