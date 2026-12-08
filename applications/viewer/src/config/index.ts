@@ -35,8 +35,8 @@ function requirePublicBaseUrl(): string {
 }
 
 export const config = {
-  /** The public "Try the demo" sign-in. On unless explicitly set to `false`, because a viewer nobody can look at is the problem it solves. */
-  demoEnabled: process.env.DEMO_ENABLED !== 'false',
+  /** The public "Try the demo" sign-in. Off unless `DEMO_ENABLED=true`: it creates a user, a project and fake metrics, which nobody running their own copy wants by default. The production compose file turns it on. */
+  demoEnabled: process.env.DEMO_ENABLED === 'true',
   /** The language model behind the assistant (a llama.cpp server). Unset: the assistant says it is not running. */
   llm: {
     url: process.env.LLM_SERVICE_URL,

@@ -7,6 +7,7 @@ import './with-origin.ts';
 
 const REAL_DATABASE_URL = 'postgres://metrion:metrion@localhost:5432/metrion';
 
+process.env['DEMO_ENABLED'] = 'true';
 process.env['DATABASE_URL'] = 'postgres://bogus:bogus@127.0.0.1:1/bogus';
 process.env['CORS_ALLOWED_ORIGINS'] = 'https://example.test';
 process.env['PUBLIC_BASE_URL'] = 'https://viewer.example.test';
@@ -72,6 +73,13 @@ test('the generator gives the same numbers for the same minute and stays in rang
   assert.equal(a[0]!.time.toISOString(), '2026-03-04T15:07:00.000Z');
 });
 
+test('the same minute of two different days is not the same number', () => {
+  const cpuAt = (iso: string) =>
+    demoRowsForMinute(new Date(iso)).find((r) => r.name === 'cpu.usage')!.value;
+  const values = [10, 11, 12, 13].map((d) => cpuAt(`2026-03-${d}T15:00:00Z`));
+  assert.ok(new Set(values).size >= 3, `a sine wave repeats; got ${values.join(', ')}`);
+});
+
 test('refreshDemo fills the project once and then only adds the new minutes', async () => {
   const now = new Date();
   const first = await refreshDemo(appRolePool, now);
@@ -111,6 +119,21 @@ test('Try the demo signs in read-only, scoped to the demo project', async () => 
 
   const logout = await fetch(`${baseUrl}/auth/logout`, { method: 'POST', headers: { cookie } });
   assert.equal(logout.status, 204, 'a demo visitor can still sign out');
+});
+
+test('GET /api/v1/session answers 200 for anyone, with user null when signed out', async () => {
+  const anonymous = await fetch(`${baseUrl}/api/v1/session`);
+  assert.equal(anonymous.status, 200);
+  assert.deepEqual(await anonymous.json(), { user: null });
+
+  const signIn = await fetch(`${baseUrl}/auth/demo`, { method: 'POST' });
+  const cookie = signIn.headers.getSetCookie()[0]!.split(';')[0]!;
+  const signedIn = (await (
+    await fetch(`${baseUrl}/api/v1/session`, { headers: { cookie } })
+  ).json()) as {
+    user: { demo: boolean } | null;
+  };
+  assert.equal(signedIn.user?.demo, true);
 });
 
 test('an anonymous write is still a 401, not a 403', async () => {
