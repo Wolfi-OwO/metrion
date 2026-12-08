@@ -23,7 +23,9 @@ bug I've hit before and why there's now exactly one source instead.
 
 ![The public sign-in page of a running metrion install](docs/screenshots/sign-in.png)
 
-<sub>The only page that works without an account is the sign-in page; the viewer and the charts sit behind it, so they are not shown here. A short recording of the page: <a href="docs/demo/metrion-demo.mp4">MP4</a> · <a href="docs/demo/metrion-demo.gif">GIF</a>.</sub>
+<sub>The sign-in page. **Try it without an account:** press <em>Try the demo</em> at <a href="https://metrion.woofi-developments.at">metrion.woofi-developments.at</a> for a read-only look at a made-up server. A short recording: <a href="docs/demo/metrion-demo.mp4">MP4</a> · <a href="docs/demo/metrion-demo.gif">GIF</a>.</sub>
+
+![The demo group: three healthy applications, read-only](docs/screenshots/demo-dashboard.png)
 
 ## Features
 

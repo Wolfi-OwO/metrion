@@ -4,6 +4,7 @@ import { config } from '../config/index.js';
 import { getProvider, type PendingAuth } from '../auth/providers.js';
 import {
   createSession,
+  DEMO_SESSION_TTL_MS,
   destroySession,
   setSessionCookie,
   clearSessionCookie,
@@ -170,6 +171,21 @@ export async function authCallback(req: Request, res: Response): Promise<void> {
   res.redirect(`${config.publicBaseUrl}/`);
 }
 
+/**
+ * "Try the demo": a session for the one `is_demo` user, no OAuth. Everything
+ * the visitor can then reach is the demo project, because tenancy is the
+ * session's own projects; `middlewares/demo-read-only.ts` keeps it read-only.
+ */
+export async function demoLogin(_req: Request, res: Response): Promise<void> {
+  if (!config.demoEnabled) throw new NotFoundError('The demo is not enabled.');
+  const { rows } = await getPool().query<{ id: string }>('SELECT id FROM users WHERE is_demo');
+  const userId = rows[0]?.id;
+  if (!userId) throw new NotFoundError('The demo is not ready yet.');
+  const session = await createSession(userId, DEMO_SESSION_TTL_MS);
+  setSessionCookie(res, session.id, session.expiresAt);
+  res.status(204).end();
+}
+
 export async function logout(req: Request, res: Response): Promise<void> {
   if (req.sessionId) {
     await destroySession(req.sessionId);
@@ -179,13 +195,13 @@ export async function logout(req: Request, res: Response): Promise<void> {
 }
 
 export async function me(req: Request, res: Response): Promise<void> {
-  const { rows } = await getPool().query<{ id: string; email: string }>(
-    'SELECT id, email FROM users WHERE id = $1',
+  const { rows } = await getPool().query<{ id: string; email: string; is_demo: boolean }>(
+    'SELECT id, email, is_demo FROM users WHERE id = $1',
     [req.userId],
   );
   const row = rows[0];
   if (!row) {
     throw new UnauthorizedError('A valid session is required.');
   }
-  res.status(200).json({ id: row.id, email: row.email });
+  res.status(200).json({ id: row.id, email: row.email, demo: row.is_demo });
 }

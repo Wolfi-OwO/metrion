@@ -26,6 +26,7 @@ const TABS = [
  */
 export function ProjectHeader({
   email,
+  demo = false,
   onSignedOut,
   projectId,
   projectName,
@@ -33,6 +34,7 @@ export function ProjectHeader({
   children,
 }: {
   email: string;
+  demo?: boolean;
   onSignedOut: () => void;
   projectId: string;
   projectName: string | null;
@@ -43,7 +45,7 @@ export function ProjectHeader({
     <header
       className={`border-b border-line bg-surface${sticky ? ' md:sticky md:top-0 md:z-(--z-sticky)' : ''}`}
     >
-      <AccountBar email={email} onSignedOut={onSignedOut}>
+      <AccountBar email={email} demo={demo} onSignedOut={onSignedOut}>
         <nav
           aria-label="Breadcrumb"
           className="flex min-w-0 items-center gap-x-2 text-label text-ink-2"
@@ -59,7 +61,7 @@ export function ProjectHeader({
         </nav>
       </AccountBar>
       <nav aria-label="Group sections" className="page flex gap-x-6">
-        {TABS.map((tab) => (
+        {TABS.filter((tab) => !(demo && tab.label === 'Settings')).map((tab) => (
           <NavLink
             key={tab.label}
             to={`/projects/${encodeURIComponent(projectId)}${tab.to}`}
@@ -99,7 +101,7 @@ export function ProjectShell({
   /** The metrics screen renders its own header because its data toolbar
    * lives inside it; every other screen gets the plain one from here. */
   ownsHeader?: boolean;
-  children: (project: Project, email: string, onSignedOut: () => void) => ReactNode;
+  children: (project: Project, email: string, onSignedOut: () => void, demo: boolean) => ReactNode;
 }) {
   // Reachable only from a signed-in screen's own links, but a bookmarked or
   // hand-typed URL can still land here signed out - back to the root, which
@@ -108,9 +110,11 @@ export function ProjectShell({
   if (auth.status === 'signed-out') return <Navigate to="/" replace />;
 
   const email = auth.user?.email ?? '';
+  const demo = auth.user?.demo ?? false;
   const header = (
     <ProjectHeader
       email={email}
+      demo={demo}
       onSignedOut={auth.refresh}
       projectId={projectId}
       projectName={lookup.project?.name ?? null}
@@ -159,11 +163,11 @@ export function ProjectShell({
     );
   }
 
-  if (ownsHeader) return <>{children(lookup.project, email, auth.refresh)}</>;
+  if (ownsHeader) return <>{children(lookup.project, email, auth.refresh, demo)}</>;
   return (
     <>
       {header}
-      {children(lookup.project, email, auth.refresh)}
+      {children(lookup.project, email, auth.refresh, demo)}
     </>
   );
 }

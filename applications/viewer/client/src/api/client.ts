@@ -147,6 +147,8 @@ async function sendJson<T>(
 export interface MeResponse {
   readonly id: string;
   readonly email: string;
+  /** The read-only public demo account, not a real sign-in. */
+  readonly demo: boolean;
 }
 
 /**
@@ -166,6 +168,11 @@ export async function fetchMe(signal: AbortSignal): Promise<MeResponse | null> {
   if (response.status === 401) return null;
   if (!response.ok) throw new ApiError(response.status, await parseErrorMessage(response));
   return (await response.json()) as MeResponse;
+}
+
+/** "Try the demo": the server answers 204 and sets the session cookie. */
+export function startDemo(signal: AbortSignal): Promise<void> {
+  return sendJson<void>('/auth/demo', 'POST', undefined, signal);
 }
 
 export function logout(signal: AbortSignal): Promise<void> {

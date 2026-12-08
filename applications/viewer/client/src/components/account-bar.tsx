@@ -22,10 +22,13 @@ import { ThemeToggle } from './theme-toggle.tsx';
  */
 export function AccountBar({
   email,
+  demo = false,
   onSignedOut,
   children,
 }: {
   email: string;
+  /** The public demo: the address is a placeholder, so say what this is instead. */
+  demo?: boolean;
   onSignedOut: () => void;
   children?: React.ReactNode;
 }) {
@@ -59,7 +62,7 @@ export function AccountBar({
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-x-2 sm:gap-x-4">
         <span className="min-w-0 truncate font-mono text-meta text-ink-3 max-sm:sr-only">
-          {email}
+          {demo ? 'Demo · read-only' : email}
         </span>
         {failed && (
           <p role="alert" className="text-label text-text-danger">
@@ -68,7 +71,7 @@ export function AccountBar({
         )}
         <ThemeToggle />
         <Button variant="quiet" onClick={handleSignOut} loading={pending}>
-          {pending ? 'Signing out…' : 'Sign out'}
+          {pending ? 'Signing out…' : demo ? 'Leave demo' : 'Sign out'}
         </Button>
       </div>
     </div>
