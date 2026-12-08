@@ -29,6 +29,9 @@ export function createPool(
     // pg closes idle clients after 10 s, so anyone clicking after a short pause paid the 97 ms on every request.
     idleTimeoutMillis: 600_000,
     keepAlive: true,
+    // Idle connections must not keep a finished process alive for the whole idle time (the test runs hung until
+    // CI's 10 minute limit); a server stays up through its HTTP listener anyway.
+    allowExitOnIdle: true,
     ...(statementTimeoutMs && statementTimeoutMs > 0
       ? { statement_timeout: statementTimeoutMs }
       : {}),
