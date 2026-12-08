@@ -1,10 +1,12 @@
--- The demo's first numbers were too regular and read as fake. The viewer
--- refills three days of the new shape when it starts. Runs as the migration
--- owner: the app role can only SELECT and INSERT on metrics, and has no
--- business deleting. Only the demo user's project is touched, never a real
--- project that happens to be called "demo"; a no-op where there is no demo.
-DELETE FROM metrics
- WHERE project_id IN (
-   SELECT p.id FROM projects p JOIN users u ON u.id = p.owner_user_id
-    WHERE p.slug = 'demo' AND u.is_demo
- );
+-- The demo's first numbers were too regular and read as fake. Instead of
+-- deleting them, the old demo project is renamed and hidden, and the viewer
+-- creates a fresh `demo` project with the new shape on its next start.
+-- A DELETE on `metrics` was tried first and failed in production: the old
+-- rows sit in compressed chunks, and TimescaleDB refuses to decompress more
+-- than 100000 tuples in one statement. This touches only the small `projects`
+-- table, and only the demo user's project, never a real project called "demo".
+-- The old rows age out with the normal retention policy. A no-op where there is no demo.
+UPDATE projects p
+   SET slug = 'demo-v1', hidden = true
+  FROM users u
+ WHERE u.id = p.owner_user_id AND u.is_demo AND p.slug = 'demo';
