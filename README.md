@@ -3,6 +3,7 @@
 [![CI](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml)
 [![Security](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml)
 [![Container scan (Trivy)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml)
+![Views](https://hits.sh/github.com/Wolfi-OwO/metrion.svg?label=views&color=2f6f9f)
 
 A small multi-tenant metrics platform: any application, in any language,
 `POST`s numbers to one authenticated ingest endpoint; a viewer reads them
