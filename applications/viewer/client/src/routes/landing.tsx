@@ -1,3 +1,4 @@
+import { CodeIcon, GlyphChip, ScopeIcon } from '../components/icon.tsx';
 import { useState } from 'react';
 import { startDemo } from '../api/client.ts';
 import { CodeSnippet } from '../components/code-snippet.tsx';
@@ -277,7 +278,10 @@ export default function LandingRoute() {
         <section>
           <div className="page grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
             <div>
-              <h2 className="text-heading font-semibold tracking-tight text-ink">
+              <h2 className="flex items-center gap-3 text-heading font-semibold tracking-tight text-ink">
+                <GlyphChip hue="var(--color-series-4)">
+                  <CodeIcon className="" />
+                </GlyphChip>
                 Send your first metric
               </h2>
               <p className="mt-2 max-w-prose text-body text-ink-2">
@@ -292,7 +296,12 @@ export default function LandingRoute() {
 
         <section className="border-t border-line">
           <div className="page py-12">
-            <h2 className="text-heading font-semibold tracking-tight text-ink">Run it yourself</h2>
+            <h2 className="flex items-center gap-3 text-heading font-semibold tracking-tight text-ink">
+              <GlyphChip hue="var(--color-series-5)">
+                <ScopeIcon id="host" className="" />
+              </GlyphChip>
+              Run it yourself
+            </h2>
             <p className="mt-2 max-w-prose text-body text-ink-2">
               It fits on one small server. You need PostgreSQL with the TimescaleDB extension and
               Node 18.19 or newer; the viewer ships as a single Docker image, and the README walks
