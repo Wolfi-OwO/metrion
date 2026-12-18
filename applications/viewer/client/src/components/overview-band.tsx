@@ -55,15 +55,17 @@ export function BandFrame({
 }
 
 const TONE_CHIP: Record<VerdictTone, string> = {
-  ok: 'bg-status-ok/12 text-status-ok',
-  warning: 'bg-status-warning/12 text-status-warning',
-  critical: 'bg-status-critical/12 text-status-critical',
+  ok: 'bg-status-ok/22 text-status-ok',
+  warning: 'bg-status-warning/22 text-status-warning',
+  critical: 'bg-status-critical/22 text-status-critical',
   neutral: 'bg-raised text-ink-3',
 };
 
 function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+const STATUS_VAR = { ok: 'ok', warning: 'warning', critical: 'critical' } as const;
 
 const LEGEND: { status: Status; label: string; tone: string }[] = [
   { status: 'ok', label: 'Healthy', tone: 'text-status-ok' },
@@ -114,7 +116,17 @@ export function OverviewBand({
             {LEGEND.map(({ status, label, tone }) => {
               const value = totals[status];
               return (
-                <div key={status} className="flex items-baseline gap-2">
+                <div
+                  key={status}
+                  className="flex items-baseline gap-2 rounded-control px-2 py-1"
+                  style={
+                    value > 0
+                      ? {
+                          background: `color-mix(in srgb, var(--color-status-${STATUS_VAR[status]}) 18%, transparent)`,
+                        }
+                      : undefined
+                  }
+                >
                   <dt className="flex items-center gap-2 text-label text-ink-3">
                     <span className={value > 0 ? tone : 'text-ink-3'}>
                       <StatusIcon status={status} />
