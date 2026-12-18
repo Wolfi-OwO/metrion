@@ -32,6 +32,42 @@
          IP, and a script tag pointed elsewhere would hand one over. -->
     <link rel="canonical" href="https://metrion.woofi-developments.at/" />
     <title>metrion — Self-hosted Metrics and Uptime Monitoring</title>
+    <!-- Structured data for the one indexable page (the sign-in landing); the other routes share this head and are not in the sitemap. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://metrion.woofi-developments.at/#website",
+            "name": "metrion",
+            "url": "https://metrion.woofi-developments.at/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://metrion.woofi-developments.at/#publisher" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://metrion.woofi-developments.at/#publisher",
+            "name": "Woofi Developments",
+            "url": "https://woofi-developments.at/",
+            "sameAs": ["https://github.com/Wolfi-OwO/metrion"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "metrion",
+            "url": "https://metrion.woofi-developments.at/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Linux (Docker)",
+            "description": "Self-hosted metrics and uptime monitoring: send numbers to one ingest API and read them back as charts, stored in PostgreSQL and TimescaleDB.",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "publisher": { "@id": "https://metrion.woofi-developments.at/#publisher" },
+            "sameAs": ["https://github.com/Wolfi-OwO/metrion"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
