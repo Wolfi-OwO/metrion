@@ -5,7 +5,7 @@
 **Any application, in any language, `POST`s numbers to one endpoint; you read them back as charts.**
 Authenticated ingest, a read-only viewer, Postgres/TimescaleDB underneath.
 
-**[Try the live demo — metrion.woofi-developments.at](https://metrion.woofi-developments.at)** · press *Try the demo*, no account needed
+**[Try the live demo — metrion.woofi-developments.at](https://metrion.woofi-developments.at)** · press _Try the demo_, no account needed
 
 [![CI](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml)
 [![Lint](https://github.com/Wolfi-OwO/metrion/actions/workflows/lint.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/lint.yml)
