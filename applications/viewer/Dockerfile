@@ -7,7 +7,7 @@
 # workspaces need the root package.json and lockfile to resolve:
 #   docker build -f applications/viewer/Dockerfile -t metrion-viewer .
 
-FROM node:22-alpine AS build
+FROM public.ecr.aws/docker/library/node:22-alpine AS build
 WORKDIR /repo
 
 # Manifests first, so a dependency install is only re-run when a manifest
@@ -38,7 +38,7 @@ RUN npm run build --workspace @metrion/db \
  && npm run build --workspace @metrion/viewer \
  && npm run build --workspace @metrion/viewer-client
 
-FROM node:22-alpine AS runtime
+FROM public.ecr.aws/docker/library/node:22-alpine AS runtime
 # What GET /api/info reports (src/lib/app-info.ts); the release workflow passes the values.
 ARG APP_VERSION=dev
 ARG APP_REVISION=
