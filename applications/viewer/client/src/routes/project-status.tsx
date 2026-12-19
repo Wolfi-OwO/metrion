@@ -256,7 +256,11 @@ function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean
   // the actual reload.
   const now = useNow();
 
-  return <main className="enter flex-1">{renderBody()}</main>;
+  return (
+    <main id="main" className="enter flex-1">
+      {renderBody()}
+    </main>
+  );
 
   function renderBody() {
     if (status.phase === 'error' && status.error) {

@@ -132,7 +132,7 @@ export default function AssistantRoute() {
     return (
       <>
         <PublicHeader />
-        <main className="page flex-1 py-16">
+        <main id="main" className="page flex-1 py-16">
           <p role="status" className="text-body text-ink-2">
             Checking your session…
           </p>
@@ -143,7 +143,7 @@ export default function AssistantRoute() {
     return (
       <>
         <PublicHeader />
-        <main className="page flex-1 py-16">
+        <main id="main" className="page flex-1 py-16">
           <p className="text-body text-ink-2">
             <Link to="/">Sign in</Link> to use the assistant.
           </p>
@@ -217,7 +217,7 @@ export default function AssistantRoute() {
           Projects
         </Link>
       </AccountBar>
-      <main className="page flex flex-1 flex-col gap-4 py-6">
+      <main id="main" className="page flex flex-1 flex-col gap-4 py-6">
         <header className="flex items-end justify-between gap-4">
           <div>
             <h1 className="text-heading text-ink">Assistant</h1>

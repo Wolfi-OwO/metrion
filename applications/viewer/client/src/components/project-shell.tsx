@@ -141,7 +141,7 @@ export function ProjectShell({
     return (
       <>
         {header}
-        <main className="flex-1">
+        <main id="main" className="flex-1">
           <ErrorState error={lookup.error} onRetry={lookup.reload} />
         </main>
       </>
@@ -152,7 +152,7 @@ export function ProjectShell({
     return (
       <>
         {header}
-        <main className="flex-1">
+        <main id="main" className="flex-1">
           <LoadingState waking={lookup.phase === 'waking'} seconds={lookup.elapsedSeconds} />
         </main>
       </>
@@ -163,7 +163,7 @@ export function ProjectShell({
     return (
       <>
         {header}
-        <main className="flex-1">
+        <main id="main" className="flex-1">
           <Panel>
             <Heading>Group not found</Heading>
             <Body>
