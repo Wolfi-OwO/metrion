@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="color-scheme" content="dark light" />
     <!-- Match --color-bg in each theme, so the browser chrome on Android and
          the iOS status bar do not frame the page in a foreign colour. -->
@@ -50,6 +51,7 @@
             "@id": "https://metrion.woofi-developments.at/#publisher",
             "name": "Woofi Developments",
             "url": "https://woofi-developments.at/",
+            "logo": "https://metrion.woofi-developments.at/apple-touch-icon.png",
             "sameAs": ["https://github.com/Wolfi-OwO/metrion"]
           },
           {
@@ -70,7 +72,35 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Crawlers and AI assistants read this raw HTML without running scripts; React replaces it on load. -->
+      <main>
+        <h1>One shared time axis for every server you run</h1>
+        <p>
+          metrion is self-hosted metrics and uptime monitoring. It collects CPU, memory, disk,
+          network and per-container metrics once a minute and lines every reading up against the
+          same clock, so a CPU spike and a network spike read as one instant instead of two
+          dashboards you cross-reference by hand.
+        </p>
+        <h2>Send your first metric</h2>
+        <p>
+          One authenticated POST per minute per host. There is no agent lock-in: anything that can
+          run curl can report. Sign in, create a group, then mint a key from its Settings tab.
+        </p>
+        <h2>Run it yourself</h2>
+        <p>
+          metrion fits on one small server. It needs PostgreSQL with the TimescaleDB extension and
+          Node 18.19 or newer, ships as a single Docker image and is MIT licensed.
+          <a href="https://github.com/Wolfi-OwO/metrion#readme">Setup steps on GitHub</a>.
+        </p>
+        <nav aria-label="More">
+          <a href="/demo">Try the demo</a>
+          <a href="/impressum">Impressum</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of use</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
