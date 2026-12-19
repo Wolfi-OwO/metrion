@@ -132,7 +132,7 @@ export function Footer() {
           href="https://github.com/Wolfi-OwO/metrion"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Metrion version ${__APP_VERSION__}, source on GitHub`}
+          aria-label={`Wolfi-OwO/metrion, version ${__APP_VERSION__}, source on GitHub`}
           className="group inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-bg px-2.5 py-1 font-mono leading-5 text-ink-3 transition-colors duration-200 group-hover:border-accent">
