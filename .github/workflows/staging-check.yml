@@ -1,0 +1,79 @@
+name: Staging check
+# The gate between "tagged" and "production". Approving the `staging` environment starts a rehearsal on the runner itself:
+# both images are built from the release ref, booted against a fresh TimescaleDB with every migration applied, and smoke-tested.
+# Nothing here touches the VPS, Azure or the live database. A rehearsal that fails stops the release before production is asked.
+# Also startable by hand to try a branch or tag: Actions > Staging check > Run workflow.
+on:
+  workflow_call:
+    inputs:
+      ref: { type: string, required: true }
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Tag or branch to rehearse", required: true }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-check-${{ inputs.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    name: Rehearse ${{ inputs.ref }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 25
+    services:
+      db:
+        image: timescale/timescaledb-ha:pg17
+        env: { POSTGRES_USER: metrion, POSTGRES_PASSWORD: metrion, POSTGRES_DB: metrion }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U metrion -d metrion" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://metrion:metrion@localhost:5432/metrion
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Apply every migration to the fresh database
+        run: npm run migrate --workspace @metrion/db
+      - name: Build both images the way the release does
+        run: |
+          set -euo pipefail
+          for svc in ingest viewer; do
+            version=$(node -p "require('./applications/$svc/package.json').version")
+            docker build -f "applications/$svc/Dockerfile" \
+              --build-arg APP_VERSION="$version" --build-arg APP_REVISION="${GITHUB_SHA}" \
+              --build-arg APP_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -t "staging-$svc" .
+          done
+      - name: Boot both and smoke-test them
+        run: |
+          set -euo pipefail
+          # Host networking: the database service is published on the runner's localhost.
+          docker run -d --name staging-ingest --network host -e PORT=8090 -e NODE_ENV=production -e DATABASE_URL staging-ingest
+          docker run -d --name staging-viewer --network host -e PORT=8080 -e NODE_ENV=production -e DATABASE_URL staging-viewer
+          fail=0
+          check() { # name url expected-status
+            code=$(curl -s -o /tmp/body -w '%{http_code}' --max-time 5 "$2" || true)
+            if [ "$code" = "$3" ]; then echo "ok   $1 ($code)"; else echo "FAIL $1: wanted $3, got $code"; fail=1; fi
+          }
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8090/api/v1/health/liveness >/dev/null && curl -sf http://127.0.0.1:8080/api/v1/health/liveness >/dev/null && break
+            sleep 2
+          done
+          check "ingest liveness" http://127.0.0.1:8090/api/v1/health/liveness 200
+          check "viewer liveness" http://127.0.0.1:8080/api/v1/health/liveness 200
+          check "viewer app shell" http://127.0.0.1:8080/ 200
+          check "viewer refuses an anonymous project list" http://127.0.0.1:8080/api/v1/projects 401
+          for svc in ingest viewer; do
+            port=$([ "$svc" = ingest ] && echo 8090 || echo 8080)
+            want="v$(node -p "require('./applications/$svc/package.json').version")"
+            got=$(curl -s --max-time 5 "http://127.0.0.1:$port/api/info" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).version" || true)
+            if [ "$got" = "$want" ]; then echo "ok   $svc reports $got"; else echo "FAIL $svc reports '$got', package.json says $want"; fail=1; fi
+          done
+          if [ "$fail" != 0 ]; then docker logs staging-ingest 2>&1 | tail -30; docker logs staging-viewer 2>&1 | tail -30; exit 1; fi
+          echo "STAGING OK"

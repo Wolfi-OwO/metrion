@@ -1,6 +1,7 @@
 name: Release
 
-# A published GitHub Release starts a deploy; it then waits for the
+# A published GitHub Release writes its notes, then rehearses both services on a throwaway database behind the `staging`
+# approval, then starts a deploy; it then waits for the
 # `production` environment's required reviewer, so nothing reaches the VPS
 # without an explicit approval. Before this it deployed on every green push
 # to main, with no gate and no way back. See
@@ -58,7 +59,35 @@ jobs:
   # therefore runs as the first step here, strictly before either service goes out.
   # `release` events only come from this repo's own maintainers, so unlike the
   # old workflow_run trigger there is no fork-PR path to guard against.
+  notes:
+    name: Release notes
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Generate notes when the description was left empty
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          if [ -z "${BODY//[[:space:]]/}" ]; then
+            gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" -f tag_name="$TAG" --jq .body > notes.md
+            gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md
+          fi
+
+  # Rehearsal behind its own approval; production is only asked once it passed.
+  staging:
+    name: Staging
+    uses: ./.github/workflows/staging-check.yml
+    with:
+      ref: ${{ inputs.ref || github.event.release.tag_name }}
+    permissions:
+      contents: read
+
   deploy:
+    needs: staging
     runs-on: ubuntu-latest
     environment: production
 
