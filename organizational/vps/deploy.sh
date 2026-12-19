@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# One deploy at a time on this VPS. Two stacks pulling images at once collide in containerd
+# ("rename ... ingest ... no such file or directory"), so a second deploy waits here, up to 20 minutes, instead of failing.
+exec 7>/run/lock/vps-deploy.lock
+flock -w 1200 7 || { echo "another deploy held the VPS lock for 20 minutes" >&2; exit 1; }
+
 # Invoked as an SSH forced command (see authorized_keys) - mirrors the
 # pattern in /opt/portfolio/deploy.sh and /opt/nutrilens/deploy.sh: the CI
 # key can only ever run this one script, never an arbitrary command, even
