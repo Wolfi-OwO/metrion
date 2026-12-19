@@ -55,7 +55,12 @@ jobs:
           set -euo pipefail
           # Host networking: the database service is published on the runner's localhost.
           docker run -d --name staging-ingest --network host -e PORT=8090 -e NODE_ENV=production -e DATABASE_URL staging-ingest
-          docker run -d --name staging-viewer --network host -e PORT=8080 -e NODE_ENV=production -e DATABASE_URL staging-viewer
+          docker run -d --name staging-viewer --network host -e PORT=8080 -e NODE_ENV=production -e DATABASE_URL \
+            -e PUBLIC_BASE_URL=https://staging.invalid -e CORS_ALLOWED_ORIGINS=https://staging.invalid \
+            -e SESSION_SECRET=staging-only-staging-only-staging-only-0000 \
+            -e OAUTH_GOOGLE_CLIENT_ID=x -e OAUTH_GOOGLE_CLIENT_SECRET=x \
+            -e OAUTH_MICROSOFT_CLIENT_ID=x -e OAUTH_MICROSOFT_CLIENT_SECRET=x \
+            -e OAUTH_GITHUB_CLIENT_ID=x -e OAUTH_GITHUB_CLIENT_SECRET=x staging-viewer
           fail=0
           check() { # name url expected-status
             code=$(curl -s -o /tmp/body -w '%{http_code}' --max-time 5 "$2" || true)
