@@ -5,7 +5,9 @@ import App from './App.tsx';
 import NotFoundRoute from './routes/not-found.tsx';
 import RootRoute from './routes/root.tsx';
 import { SkipLink } from './components/skip-link.tsx';
+import { DEMO } from './lib/demo.ts';
 import { initTheme } from './lib/theme.ts';
+import { PageSpinner } from './components/page-spinner.tsx';
 import './styles/index.css';
 
 // Measured: one 758 kB bundle (231 kB compressed) held the charts and the code highlighter for every visitor, so the
@@ -24,8 +26,8 @@ if (!root) throw new Error('index.html is missing #root.');
 createRoot(root).render(
   <StrictMode>
     <SkipLink />
-    <BrowserRouter>
-      <Suspense fallback={null}>
+    <BrowserRouter {...(DEMO ? { basename: '/demo' } : {})}>
+      <Suspense fallback={<PageSpinner />}>
         <Routes>
           {/* `App` is the layout route: it owns the one `/api/v1/me` check and
             the footer, and hands both down to whichever screen below matches

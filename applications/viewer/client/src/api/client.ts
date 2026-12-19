@@ -1,3 +1,4 @@
+import { DEMO, DemoReadOnlyError, demoRead } from '../lib/demo.ts';
 import { parseProjectsSummary, type ProjectSummary } from '../lib/summary.ts';
 
 /**
@@ -93,6 +94,11 @@ async function getJson<T>(
   // tell the dashboard that "the metrics API did not answer".
   api: 'metrics' | 'projects' = 'metrics',
 ): Promise<T> {
+  if (DEMO) {
+    const body = demoRead<T>(path, params);
+    if (body === undefined) throw new ApiError(404, 'This screen is not part of the demo.');
+    return body;
+  }
   let response: Response;
   try {
     response = await fetch(`${path}?${params}`, {
@@ -120,6 +126,11 @@ async function sendJson<T>(
   body: unknown,
   signal: AbortSignal,
 ): Promise<T> {
+  // Logging out of the demo only leaves it; every other write is refused, the data is bundled and read-only.
+  if (DEMO) {
+    if (path === '/auth/logout') return undefined as T;
+    throw new ApiError(403, new DemoReadOnlyError().message);
+  }
   let response: Response;
   try {
     response = await fetch(path, {
@@ -157,6 +168,7 @@ export interface MeResponse {
  * button for. Anything else (a 500, a dropped connection) still throws.
  */
 export async function fetchMe(signal: AbortSignal): Promise<MeResponse | null> {
+  if (DEMO) return demoRead<MeResponse>('/api/v1/me', new URLSearchParams()) ?? null;
   let response: Response;
   try {
     response = await fetch('/api/v1/session', { signal, headers: { accept: 'application/json' } });
