@@ -232,7 +232,7 @@ function ProjectMetricsPanel({
           component is a new type on every render, so React would unmount and
           rebuild the whole chart tree - and recharts' hover state with it -
           every time the header ticks. */}
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {/* sr-only: unlike project-status.tsx and project-settings.tsx, this
             route's visible title lives in the breadcrumb, not a heading - the
             page is dense by design and a second, duplicate "Metrics" title
