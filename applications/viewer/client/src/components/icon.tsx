@@ -199,16 +199,3 @@ export function UnitIcon({ unit }: { unit: string | null }) {
     </span>
   );
 }
-
-/** Tinted square behind a feature or group glyph. `hue` is a CSS colour value. */
-export function GlyphChip({ hue, children }: { hue: string; children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-control [&>svg]:size-4"
-      style={{ color: hue, background: `color-mix(in srgb, ${hue} 22%, transparent)` }}
-    >
-      {children}
-    </span>
-  );
-}
