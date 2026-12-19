@@ -70,11 +70,48 @@
         ]
       }
     </script>
+    <style>
+      .boot-spinner {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid rgba(128, 128, 128, 0.35);
+        border-top-color: #7c98ff;
+        animation: boot-spin 0.8s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-spinner {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root">
+      <!-- Shown until the app mounts and replaces #root: the bundle takes a moment on a slow line, and a bare page reads as broken. Inline, so it needs neither the bundle nor the stylesheet. -->
+      <div
+        role="status"
+        aria-label="Loading"
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: Canvas"
+      >
+        <div class="boot-spinner"></div>
+      </div>
       <!-- Crawlers and AI assistants read this raw HTML without running scripts; React replaces it on load. -->
-      <main>
+      <main
+        style="
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        "
+      >
         <h1>One shared time axis for every server you run</h1>
         <p>
           metrion is self-hosted metrics and uptime monitoring. It collects CPU, memory, disk,
