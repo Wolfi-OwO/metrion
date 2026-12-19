@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="color-scheme" content="dark light" />
     <!-- Match --color-bg in each theme, so the browser chrome on Android and
          the iOS status bar do not frame the page in a foreign colour. -->
@@ -32,9 +33,111 @@
          IP, and a script tag pointed elsewhere would hand one over. -->
     <link rel="canonical" href="https://metrion.woofi-developments.at/" />
     <title>metrion — Self-hosted Metrics and Uptime Monitoring</title>
+    <!-- Structured data for the one indexable page (the sign-in landing); the other routes share this head and are not in the sitemap. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://metrion.woofi-developments.at/#website",
+            "name": "metrion",
+            "url": "https://metrion.woofi-developments.at/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://metrion.woofi-developments.at/#publisher" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://metrion.woofi-developments.at/#publisher",
+            "name": "Woofi Developments",
+            "url": "https://woofi-developments.at/",
+            "logo": "https://metrion.woofi-developments.at/apple-touch-icon.png",
+            "sameAs": ["https://github.com/Wolfi-OwO/metrion"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "metrion",
+            "url": "https://metrion.woofi-developments.at/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Linux (Docker)",
+            "description": "Self-hosted metrics and uptime monitoring: send numbers to one ingest API and read them back as charts, stored in PostgreSQL and TimescaleDB.",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "publisher": { "@id": "https://metrion.woofi-developments.at/#publisher" },
+            "sameAs": ["https://github.com/Wolfi-OwO/metrion"]
+          }
+        ]
+      }
+    </script>
+    <style>
+      .boot-spinner {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid rgba(128, 128, 128, 0.35);
+        border-top-color: #7c98ff;
+        animation: boot-spin 0.8s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-spinner {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app mounts and replaces #root: the bundle takes a moment on a slow line, and a bare page reads as broken. Inline, so it needs neither the bundle nor the stylesheet. -->
+      <div
+        role="status"
+        aria-label="Loading"
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: Canvas"
+      >
+        <div class="boot-spinner"></div>
+      </div>
+      <!-- Crawlers and AI assistants read this raw HTML without running scripts; React replaces it on load. -->
+      <main
+        style="
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        "
+      >
+        <h1>One shared time axis for every server you run</h1>
+        <p>
+          metrion is self-hosted metrics and uptime monitoring. It collects CPU, memory, disk,
+          network and per-container metrics once a minute and lines every reading up against the
+          same clock, so a CPU spike and a network spike read as one instant instead of two
+          dashboards you cross-reference by hand.
+        </p>
+        <h2>Send your first metric</h2>
+        <p>
+          One authenticated POST per minute per host. There is no agent lock-in: anything that can
+          run curl can report. Sign in, create a group, then mint a key from its Settings tab.
+        </p>
+        <h2>Run it yourself</h2>
+        <p>
+          metrion fits on one small server. It needs PostgreSQL with the TimescaleDB extension and
+          Node 18.19 or newer, ships as a single Docker image and is MIT licensed.
+          <a href="https://github.com/Wolfi-OwO/metrion#readme">Setup steps on GitHub</a>.
+        </p>
+        <nav aria-label="More">
+          <a href="/demo">Try the demo</a>
+          <a href="/impressum">Impressum</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of use</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

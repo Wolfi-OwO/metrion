@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DEMO } from '../lib/demo.ts';
 import { logout } from '../api/client.ts';
 import { Brand } from './brand.tsx';
 import { Button } from './states.tsx';
@@ -43,7 +44,9 @@ export function AccountBar({
     logout(controller.signal)
       .then(() => {
         onSignedOut();
-        navigate('/');
+        // The demo has no session to end: leave it for the real landing page.
+        if (DEMO) window.location.assign('/');
+        else navigate('/');
       })
       .catch(() => {
         // Server-side session is still live here - don't navigate, that would

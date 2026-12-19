@@ -1,9 +1,34 @@
-# metrion
+<div align="center">
+
+# Metrion — Small Multi-Tenant Metrics
+
+**Any application, in any language, `POST`s numbers to one endpoint; you read them back as charts.**
+Authenticated ingest, a read-only viewer, Postgres/TimescaleDB underneath.
+
+**[Try the live demo — metrion.woofi-developments.at](https://metrion.woofi-developments.at)** · press _Try the demo_, no account needed
 
 [![CI](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/ci.yml)
+[![Lint](https://github.com/Wolfi-OwO/metrion/actions/workflows/lint.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/lint.yml)
 [![Security](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/security.yml)
 [![Container scan (Trivy)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml/badge.svg)](https://github.com/Wolfi-OwO/metrion/actions/workflows/container-scan.yml)
+[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/metrion?label=release&color=blue)](https://github.com/Wolfi-OwO/metrion/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 ![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/metrion.json)
+
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
+[![Open issues](https://img.shields.io/github/issues/Wolfi-OwO/metrion)](https://github.com/Wolfi-OwO/metrion/issues)
+[![Last commit](https://img.shields.io/github/last-commit/Wolfi-OwO/metrion)](https://github.com/Wolfi-OwO/metrion/commits/main)
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
+![Node](https://img.shields.io/badge/Node-22-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Postgres-TimescaleDB-4169e1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-single_image-2496ED?logo=docker&logoColor=white)
+
+</div>
 
 A small multi-tenant metrics platform: any application, in any language,
 `POST`s numbers to one authenticated ingest endpoint; a viewer reads them
@@ -26,7 +51,9 @@ bug I've hit before and why there's now exactly one source instead.
 
 <sub>The sign-in page. **Try it without an account:** press <em>Try the demo</em> at <a href="https://metrion.woofi-developments.at">metrion.woofi-developments.at</a> for a read-only look at a made-up server. A short recording: <a href="docs/demo/metrion-demo.mp4">MP4</a> · <a href="docs/demo/metrion-demo.gif">GIF</a>.</sub>
 
-![The demo group: three healthy applications, read-only](docs/screenshots/demo-dashboard.png)
+![The demo server's overview: CPU and disk percent, load and network traffic on one shared 24-hour time axis](docs/screenshots/demo-dashboard.png)
+
+![The demo group's status page: a dependency graph from the shop database to the shop API to the shop web, all healthy](docs/screenshots/demo-status.png)
 
 ## Features
 

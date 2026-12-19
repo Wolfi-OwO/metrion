@@ -1,3 +1,4 @@
+import { UnitIcon } from './icon.tsx';
 import { useState } from 'react';
 import {
   Area,
@@ -200,7 +201,8 @@ export function MetricChart({
   return (
     <section className="border-t border-line py-4 first:border-t-0">
       <header className="page flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <h2 className="font-mono text-label tracking-eyebrow text-ink-2 uppercase">
+        <h2 className="flex items-center gap-2 font-mono text-label tracking-eyebrow text-ink-2 uppercase">
+          <UnitIcon unit={group.unit} />
           {group.unit ?? 'unitless'}
         </h2>
         <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-0">

@@ -30,7 +30,7 @@ export type ScopeIconId = 'host' | 'container' | 'request';
 
 export function ScopeIcon({
   id,
-  className = 'shrink-0 text-ink-2',
+  className = 'shrink-0 text-accent',
 }: {
   id: ScopeIconId;
   className?: string;
@@ -136,5 +136,66 @@ export function MoonIcon() {
     <svg {...ICON_STROKE_PROPS} width={16} height={16} strokeWidth={1.5} strokeLinejoin="round">
       <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" />
     </svg>
+  );
+}
+
+type UnitKind = 'percent' | 'rate' | 'bytes' | 'time' | 'count';
+
+function unitKind(unit: string | null): UnitKind {
+  const u = (unit ?? '').toLowerCase();
+  if (u.includes('/s')) return 'rate';
+  if (u.includes('percent') || u === '%') return 'percent';
+  if (u.includes('byte')) return 'bytes';
+  if (u.startsWith('second') || u === 's' || u === 'ms' || u.includes('latency')) return 'time';
+  return 'count';
+}
+
+// One hue per kind of reading so a strip's unit is recognisable before it is read.
+// The hues are the existing series tokens; the glyph stays the carrier of meaning.
+const UNIT_HUE: Record<UnitKind, string> = {
+  percent: 'var(--color-series-5)',
+  rate: 'var(--color-series-6)',
+  bytes: 'var(--color-series-2)',
+  time: 'var(--color-series-3)',
+  count: 'var(--color-series-4)',
+};
+
+/** A tinted chip with a line glyph for the unit of a chart strip. */
+export function UnitIcon({ unit }: { unit: string | null }) {
+  const kind = unitKind(unit);
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-7 shrink-0 items-center justify-center self-center rounded-control"
+      style={{
+        color: UNIT_HUE[kind],
+        background: `color-mix(in srgb, ${UNIT_HUE[kind]} 22%, transparent)`,
+      }}
+    >
+      <svg
+        {...ICON_STROKE_PROPS}
+        width={14}
+        height={14}
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {kind === 'percent' && <path d="M2 11.5a6 6 0 0 1 12 0M8 11.5 11 6.5" />}
+        {kind === 'rate' && <path d="M3 5.5h9M9.5 3l2.5 2.5L9.5 8M13 10.5H4M6.5 8 4 10.5 6.5 13" />}
+        {kind === 'bytes' && (
+          <>
+            <ellipse cx="8" cy="4" rx="5.5" ry="2" />
+            <path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2" />
+          </>
+        )}
+        {kind === 'time' && (
+          <>
+            <circle cx="8" cy="8" r="5.5" />
+            <path d="M8 5v3.2l2 1.3" />
+          </>
+        )}
+        {kind === 'count' && <path d="M2 11 5.5 7l2.5 2.5L14 3.5M10.5 3.5H14V7" />}
+      </svg>
+    </span>
   );
 }
