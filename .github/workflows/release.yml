@@ -26,20 +26,12 @@ on:
         default: false
         type: boolean
 
-# OIDC: GitHub mints a short-lived token that Azure trades for one of its
-# own. The deploy job runs in the `production` environment, so the token's
-# subject is `...:environment:production`; the identity has federated
-# credentials for that subject (and the older main-branch ones).
-# There is no client secret stored in this repository - the
-# `metrion-deploy` identity (in `metrion-rg`, replacing the old `mona-deploy`
-# in the now-deleted `mona-rg` - see the viewer runbook's "Teardown, as
-# actually executed" section) has federated credentials for the `main`
-# branch and for the `production` environment, each once by name and once
-# carrying GitHub's numeric owner/repo IDs (see the viewer runbook's note on
-# why - that form already survives a repo rename).
+# Images live in the private GitHub Container Registry (moved from Azure ACR on 2026-12-20,
+# one registry for every app). The job's own GITHUB_TOKEN pushes them; the VPS pulls with a
+# read-only token that is already logged in for ghcr.io.
 permissions:
   contents: read
-  id-token: write
+  packages: write
 
 # A second push while a deploy is running should win, not queue behind it,
 # but never interrupt one mid-way: a half-migrated database or a
@@ -49,8 +41,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  REGISTRY: globalcr01.azurecr.io
-  RESOURCE_GROUP: metrion-rg
+  REGISTRY: ghcr.io/wolfi-owo
   VPS_HOST: ${{ vars.VPS_HOST }}
 
 jobs:
@@ -132,12 +123,6 @@ jobs:
           # SFTP protocol without exec'ing a real sftp-server.
           ssh -i ~/.ssh/metrion_deploy_key "deploy@$VPS_HOST" < /tmp/db-migrate.tar.gz
 
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
       # Ingest first, then the viewer, and a failure in either stops the run.
       # The version in package.json is the image tag, so a deployed revision
       # traces back to a released version rather than a commit sha. The run
@@ -148,7 +133,7 @@ jobs:
       - name: Build, push and deploy both services
         run: |
           set -euo pipefail
-          az acr login -n globalcr01
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for svc in ingest viewer; do
             app="metrion-$svc"
             dir="applications/$svc"

@@ -36,7 +36,7 @@ flock -w 1200 7 || { echo "another deploy held the VPS lock for 20 minutes" >&2;
 cd /opt/metrion
 
 deploy_ingest() {
-  local tag=$1 prev image=globalcr01.azurecr.io/metrion-ingest
+  local tag=$1 prev image=ghcr.io/wolfi-owo/metrion-ingest
   local compose=(docker compose -f /opt/metrion/docker-compose.prod.yml)
   # One ingest deploy at a time; a second push must not interleave .env edits.
   exec 9>/opt/metrion/.ingest-deploy.lock
@@ -137,7 +137,7 @@ deploy_ingest() {
 }
 
 deploy_viewer() {
-  local tag=$1 prev image=globalcr01.azurecr.io/metrion-viewer
+  local tag=$1 prev image=ghcr.io/wolfi-owo/metrion-viewer
   local compose=(docker compose -f /opt/metrion/docker-compose.prod.yml)
   exec 8>/opt/metrion/.viewer-deploy.lock
   flock -n 8 || { echo "another viewer deploy is running" >&2; exit 1; }
