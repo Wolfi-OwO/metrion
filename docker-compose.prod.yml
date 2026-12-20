@@ -64,7 +64,7 @@ services:
     mem_limit: 512m
 
   ingest:
-    image: globalcr01.azurecr.io/metrion-ingest:${INGEST_IMAGE_TAG:?INGEST_IMAGE_TAG must be set in .env}
+    image: ghcr.io/wolfi-owo/metrion-ingest:${INGEST_IMAGE_TAG:?INGEST_IMAGE_TAG must be set in .env}
     restart: unless-stopped
     mem_limit: 256m
     # No `ports:` on purpose: Caddy (/opt/portfolio) is the only container
@@ -106,7 +106,7 @@ services:
     # The viewer (accounts, charts, status pages) moved here from Azure Container Apps next to the database it
     # always talked to, replacing the SSH-tunnel sidecar with the local bridge. Caddy reaches it as
     # metrion-viewer-1:8080 over edge-net, like ingest.
-    image: globalcr01.azurecr.io/metrion-viewer:${VIEWER_IMAGE_TAG:?VIEWER_IMAGE_TAG must be set in .env}
+    image: ghcr.io/wolfi-owo/metrion-viewer:${VIEWER_IMAGE_TAG:?VIEWER_IMAGE_TAG must be set in .env}
     restart: unless-stopped
     mem_limit: 384m
     env_file: viewer.env
