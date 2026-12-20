@@ -2,7 +2,9 @@
 User-agent: *
 Allow: /
 
+# The sign-in routes only redirect to the identity providers; crawling them produced noindex and robots errors in Search Console.
 Disallow: /api/
+Disallow: /auth/
 Disallow: /projects/
 
 Sitemap: https://metrion.woofi-developments.at/sitemap.xml
