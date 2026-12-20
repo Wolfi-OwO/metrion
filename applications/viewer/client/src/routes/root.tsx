@@ -22,7 +22,7 @@ export default function RootRoute() {
     return (
       <>
         <PublicHeader />
-        <main id="main" className="page flex-1 py-16">
+        <main id="main" tabIndex={-1} className="page flex-1 py-16">
           <p role="status" aria-live="polite" className="text-body text-ink-2">
             Checking your session…
           </p>

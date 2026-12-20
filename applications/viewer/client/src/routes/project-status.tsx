@@ -257,7 +257,7 @@ function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean
   const now = useNow();
 
   return (
-    <main id="main" className="enter flex-1">
+    <main id="main" tabIndex={-1} className="enter flex-1">
       {renderBody()}
     </main>
   );

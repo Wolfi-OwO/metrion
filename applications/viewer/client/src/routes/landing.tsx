@@ -224,7 +224,7 @@ export default function LandingRoute() {
         <span className="font-mono text-meta text-ink-3">v{__APP_VERSION__}</span>
       </PublicHeader>
 
-      <main id="main" className="enter flex-1">
+      <main id="main" tabIndex={-1} className="enter flex-1">
         <section className="border-b border-line">
           <div className="page grid gap-12 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
             <div>

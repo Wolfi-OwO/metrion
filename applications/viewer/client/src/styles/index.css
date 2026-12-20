@@ -363,7 +363,7 @@ input:focus-visible + span {
   }
 }
 
-/* Content arriving: a 4px rise and a fade, once, on the screen's <main id="main">. It
+/* Content arriving: a 4px rise and a fade, once, on the screen's <main id="main" tabIndex={-1}>. It
    says "this replaced that" without being decoration, and it is the only
    entrance motion in the app. */
 @keyframes rise-in {

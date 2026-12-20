@@ -158,7 +158,7 @@ export default function DashboardRoute({
           )}
         </AccountBar>
       </header>
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <div className="enter page py-8">
           <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 md:min-h-9">
             <h1 className="mr-auto text-page font-semibold tracking-tight text-ink">Groups</h1>
