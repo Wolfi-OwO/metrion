@@ -7,6 +7,8 @@ on:
   workflow_call:
     inputs:
       ref: { type: string, required: true }
+      # `testing` is what CI passes for every push and pull request (no approval); releases use `staging` (owner approves).
+      environment: { type: string, required: false, default: staging }
   workflow_dispatch:
     inputs:
       ref: { description: 'Tag or branch to rehearse', required: true }
@@ -15,14 +17,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: staging-check-${{ inputs.ref }}
+  group: staging-check-${{ inputs.environment || 'staging' }}-${{ inputs.ref }}
   cancel-in-progress: false
 
 jobs:
   rehearse:
     name: Rehearse ${{ inputs.ref }}
     runs-on: ubuntu-latest
-    environment: staging
+    environment: ${{ inputs.environment || 'staging' }}
     timeout-minutes: 25
     services:
       db:
