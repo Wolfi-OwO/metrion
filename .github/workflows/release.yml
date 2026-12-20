@@ -140,7 +140,25 @@ jobs:
             version=$(node -p "require('./$dir/package.json').version")
             vps_tag="$version-${{ github.run_number }}"
 
-            docker build -f "$dir/Dockerfile" \
+            case "$svc" in
+              ingest) title="Metrion Ingest"; desc="Ingest API of Metrion, the self-hosted metrics and uptime monitor: takes metrics from the collector and stores them in TimescaleDB" ;;
+              viewer) title="Metrion Viewer"; desc="Web viewer of Metrion, the self-hosted metrics and uptime monitor: a React dashboard over the stored metrics" ;;
+            esac
+            LABELS=(
+              --label "org.opencontainers.image.title=$title"
+              --label "org.opencontainers.image.description=$desc"
+              --label "org.opencontainers.image.url=https://metrion.woofi-developments.at"
+              --label "org.opencontainers.image.documentation=https://github.com/Wolfi-OwO/metrion#readme"
+              --label "org.opencontainers.image.source=https://github.com/Wolfi-OwO/metrion"
+              --label "org.opencontainers.image.vendor=Woofi Developments"
+              --label "org.opencontainers.image.authors=Wolfi-OwO"
+              --label "org.opencontainers.image.licenses=MIT"
+              --label "org.opencontainers.image.version=$version"
+              --label "org.opencontainers.image.revision=${{ github.sha }}"
+              --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            )
+
+            docker build -f "$dir/Dockerfile" "${LABELS[@]}" \
               --build-arg APP_VERSION="$version" \
               --build-arg APP_REVISION="${{ github.sha }}" \
               --build-arg APP_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
