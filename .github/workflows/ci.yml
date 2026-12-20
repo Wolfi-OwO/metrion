@@ -129,3 +129,12 @@ jobs:
         env:
           DATABASE_URL: postgres://metrion:metrion@localhost:5432/metrion
         run: npm run migrate --workspace @metrion/db
+
+  # The "testing" environment: both images are built and booted against a fresh TimescaleDB, then smoke-tested,
+  # on every push and pull request. Same rehearsal a release runs under `staging`, without the approval.
+  testing:
+    needs: check
+    uses: ./.github/workflows/staging-check.yml
+    with: { ref: "${{ github.sha }}", environment: testing }
+    permissions: { contents: read }
+
