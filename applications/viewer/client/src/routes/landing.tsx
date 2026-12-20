@@ -95,6 +95,7 @@ function SignInButtons() {
           <a
             key={provider.id}
             href={`/auth/${provider.id}`}
+            rel="nofollow"
             className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control md:min-h-10"
           >
             <ProviderIcon id={provider.id} />
