@@ -8,8 +8,8 @@ export const PACKAGES = [
   'applications/viewer/client/package.json',
   'packages/db/package.json',
   'packages/shared/package.json',
-]
-export const LOCK = 'package-lock.json'
+];
+export const LOCK = 'package-lock.json';
 // Workspace entries inside the lockfile ('' is the root package).
 export const LOCK_ENTRIES = [
   '',
@@ -20,4 +20,4 @@ export const LOCK_ENTRIES = [
   'applications/viewer/client',
   'packages/db',
   'packages/shared',
-]
+];
