@@ -14,6 +14,8 @@ P=(docker compose -p metrion-staging -f docker-compose.yml)
 
 CMD="${SSH_ORIGINAL_COMMAND:-${*:-}}"
 if [ -z "$CMD" ]; then
+    # compose validates every service, even when only the database is started; the tag is a placeholder here.
+    export STAGING_TAG=main-0000000
     rm -rf migrate && mkdir migrate
     tar xz -C migrate
     "${P[@]}" up -d db
