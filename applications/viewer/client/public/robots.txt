@@ -2,9 +2,8 @@
 User-agent: *
 Allow: /
 
-# The sign-in routes only redirect to the identity providers; crawling them produced noindex and robots errors in Search Console.
+# /auth/* is deliberately not listed: those routes answer with X-Robots-Tag: noindex, and Google can only obey that header on a URL it is allowed to fetch.
 Disallow: /api/
-Disallow: /auth/
 Disallow: /projects/
 
 Sitemap: https://metrion.woofi-developments.at/sitemap.xml
