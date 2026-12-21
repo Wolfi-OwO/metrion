@@ -1,7 +1,7 @@
 name: Release
 
-# A published GitHub Release writes its notes, then rehearses both services on a throwaway database behind the `staging`
-# approval, then starts a deploy; it then waits for the
+# A published GitHub Release writes its notes and starts a deploy; staging already ran on the same commit
+# (staging-main.yml), so it only waits for the
 # `production` environment's required reviewer, so nothing reaches the VPS
 # without an explicit approval. Before this it deployed on every green push
 # to main, with no gate and no way back. See
@@ -144,20 +144,10 @@ jobs:
             gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md
           fi
 
-  # Rehearsal behind its own approval; production is only asked once it passed.
-  staging:
-    name: Staging
-    needs: sync-version
-    # sync-version is skipped on the manual rollback run, which must still go through.
-    if: ${{ !cancelled() && (needs.sync-version.result == 'success' || needs.sync-version.result == 'skipped') }}
-    uses: ./.github/workflows/staging-check.yml
-    with:
-      ref: ${{ inputs.ref || github.event.release.tag_name }}
-    permissions:
-      contents: read
-
+  # Staging already ran on this commit (staging-main.yml deploys every green main push); the only gate left is production.
   deploy:
-    needs: staging
+    needs: sync-version
+    if: ${{ !cancelled() && (needs.sync-version.result == 'success' || needs.sync-version.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment: production
 
