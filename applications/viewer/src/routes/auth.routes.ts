@@ -17,6 +17,13 @@ import { requireSession } from '../middlewares/require-session.js';
  */
 export const authRouter = Router();
 
+// These GET routes only redirect to an identity provider, so they are never a page. robots.txt must NOT block them: a
+// blocked URL can never show Google this header, and Search Console then lists it as "indexed, though blocked by robots.txt".
+authRouter.use('/auth', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 // Before `/auth/:provider`: that route is a GET, but a POST to /auth/demo must
 // never be read as a provider named "demo".
 authRouter.post('/auth/demo', asyncHandler(demoLogin));
