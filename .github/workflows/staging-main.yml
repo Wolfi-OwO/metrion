@@ -1,0 +1,101 @@
+name: Staging from main
+# GitLab-flow lineup: pull request -> merge to main -> CI (every check plus the `testing` environment) -> this workflow deploys
+# that exact commit to the persistent staging stack -> a release publishes it to production (release.yml, owner gate).
+# Runs only when CI finished green for a push to main, so staging never gets a commit that failed its tests.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha: { description: 'Commit on main to deploy (default: the branch head)', required: false }
+
+permissions: { contents: read }
+
+concurrency:
+  group: staging-main
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io/wolfi-owo
+
+jobs:
+  decide:
+    name: Decide
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.d.outputs.sha }}
+      tag: ${{ steps.d.outputs.tag }}
+    steps:
+      - id: d
+        env:
+          SHA: ${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "tag=main-${SHA::7}" >> "$GITHUB_OUTPUT"
+
+  package:
+    name: Package
+    needs: decide
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.decide.outputs.sha }}' }
+      - name: Build both images with their OCI labels and publish them under the main tag
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+          SHA: ${{ needs.decide.outputs.sha }}
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for svc in ingest viewer; do
+            version=$(node -p "require('./applications/$svc/package.json').version")
+            docker build -f "applications/$svc/Dockerfile" \
+              --build-arg APP_VERSION="$version" --build-arg APP_REVISION="$SHA" \
+              --build-arg APP_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              -t "$REGISTRY/metrion-$svc:$TAG" .
+            docker image push "$REGISTRY/metrion-$svc:$TAG"
+          done
+
+  staging:
+    name: Staging
+    needs: [decide, package]
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.decide.outputs.sha }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Install the staging key and the pinned host key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/staging_key && chmod 600 ~/.ssh/staging_key
+          printf '%s\n' "$HOSTS" >> ~/.ssh/known_hosts
+      - name: Migrate the staging database
+        env:
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+        run: |
+          npm ci
+          npm run build --workspace @metrion/db
+          tar czf /tmp/db-migrate.tar.gz -C packages/db dist migrations package.json
+          ssh -i ~/.ssh/staging_key "$TARGET" < /tmp/db-migrate.tar.gz
+      - name: Deploy both services and smoke-test them
+        env:
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          TAG: ${{ needs.decide.outputs.tag }}
+        run: ssh -i ~/.ssh/staging_key "$TARGET" "$TAG"
+      - name: Check the public staging address
+        run: |
+          for i in $(seq 1 15); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://staging.metrion.woofi-developments.at/api/v1/health/liveness || true)
+            [ "$code" = 200 ] && { echo "staging answers 200"; exit 0; }
+            sleep 4
+          done
+          echo "staging did not answer 200 (last: $code)" >&2; exit 1

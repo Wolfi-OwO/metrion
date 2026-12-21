@@ -135,6 +135,5 @@ jobs:
   testing:
     needs: check
     uses: ./.github/workflows/staging-check.yml
-    with: { ref: "${{ github.sha }}", environment: testing }
+    with: { ref: '${{ github.sha }}', environment: testing }
     permissions: { contents: read }
-
