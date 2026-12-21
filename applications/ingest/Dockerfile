@@ -27,6 +27,16 @@ ARG APP_VERSION=dev
 ARG APP_REVISION=
 ARG APP_BUILD_DATE=
 ENV APP_VERSION=$APP_VERSION APP_REVISION=$APP_REVISION APP_BUILD_DATE=$APP_BUILD_DATE
+ARG OCI_SOURCE="https://github.com/Wolfi-OwO/metrion"
+LABEL org.opencontainers.image.title="metrion-ingest" \
+    org.opencontainers.image.description="Metrion ingest API: receives metrics from agents" \
+    org.opencontainers.image.vendor="Wolfi-OwO" \
+    org.opencontainers.image.source="${OCI_SOURCE}" \
+    org.opencontainers.image.url="${OCI_SOURCE}" \
+    org.opencontainers.image.licenses="MIT" \
+    org.opencontainers.image.version="${APP_VERSION}" \
+    org.opencontainers.image.revision="${APP_REVISION}" \
+    org.opencontainers.image.created="${APP_BUILD_DATE}"
 # The base image's own npm carries unpatched dependencies and nothing here runs npm after the install below, so it is removed; OS packages are upgraded for the same reason.
 RUN apk upgrade --no-cache
 WORKDIR /app
