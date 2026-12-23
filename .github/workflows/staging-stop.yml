@@ -1,0 +1,37 @@
+name: Staging stop
+# Like the real world: once a release is live in production, the staging stack is switched off to free the VPS RAM. The next
+# green main commit brings it back (staging-main.yml). Run by hand to stop it after testing, or to start the last build again.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: stop or start the staging stack (data is kept)
+        type: choice
+        options: [stop, start]
+        default: stop
+
+permissions: { contents: read }
+
+jobs:
+  switch:
+    name: ${{ inputs.action || 'stop' }} staging
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Install the staging key and the pinned host key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/staging_key)
+          printf '%s\n' "$HOSTS" >> ~/.ssh/known_hosts
+      - name: Switch the staging stack
+        env:
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          ACTION: ${{ inputs.action || 'stop' }}
+        run: ssh -i ~/.ssh/staging_key -o IdentitiesOnly=yes "$TARGET" "$ACTION"
