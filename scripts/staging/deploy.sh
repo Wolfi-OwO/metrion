@@ -43,8 +43,8 @@ TAG="${CMD#deploy }"
 [[ "$TAG" =~ ^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ || "$TAG" =~ ^main-[0-9a-f]{7}$ ]] \
     || { echo "refusing: '${CMD}' is not a release tag or main-<sha>" >&2; exit 64; }
 export STAGING_TAG="$TAG"
-for attempt in 1 2 3 4 5; do "${P[@]}" pull ingest viewer && break; echo "pull failed (${attempt}/5)" >&2; sleep $((attempt * 8)); done
-"${P[@]}" up -d --force-recreate ingest viewer
+for attempt in 1 2 3 4 5; do "${P[@]}" pull ingest staging-viewer && break; echo "pull failed (${attempt}/5)" >&2; sleep $((attempt * 8)); done
+"${P[@]}" up -d --force-recreate ingest staging-viewer
 
 probe() { docker exec "metrion-staging-$1-1" node -e "$2"; }
 ready() { # service port
@@ -55,9 +55,9 @@ ready() { # service port
     done
     return 1
 }
-ready ingest 8090 && ready viewer 8080 || { echo "staging: ${TAG} never became ready" >&2; "${P[@]}" logs --tail 60 ingest viewer >&2; exit 1; }
+ready ingest 8090 && ready staging-viewer 8080 || { echo "staging: ${TAG} never became ready" >&2; "${P[@]}" logs --tail 60 ingest viewer >&2; exit 1; }
 
-probe viewer "
+probe staging-viewer "
 (async()=>{
   const bad=[];
   let r=await fetch('http://127.0.0.1:8080/'); if(r.status!==200) bad.push('viewer shell '+r.status);
