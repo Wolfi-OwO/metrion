@@ -52,7 +52,7 @@ services:
       retries: 5
       start_period: 15s
 
-  viewer:
+  staging-viewer:
     image: ghcr.io/wolfi-owo/metrion-viewer:${STAGING_TAG:?set by deploy.sh}
     restart: unless-stopped
     mem_limit: 384m
@@ -88,7 +88,9 @@ services:
     cap_drop: [ALL]
     networks:
       default: {}
-      # Caddy reaches the viewer by this alias; production keeps metrion-viewer-1.
+      # Caddy reaches the viewer by this alias; production keeps metrion-viewer-1. The service must not be called
+      # `viewer`: docker adds the service name as an alias on edge-net too, and production Caddy resolves the name
+      # `viewer` dynamically, so half of the production requests landed on staging (found 2026-12-23).
       edge-net: { aliases: [metrion-staging] }
 
 volumes:
