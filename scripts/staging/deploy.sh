@@ -13,6 +13,15 @@ set -a; . ./.env; set +a
 P=(docker compose -p metrion-staging -f docker-compose.yml)
 
 CMD="${SSH_ORIGINAL_COMMAND:-${*:-}}"
+
+# `stop` frees the RAM once production runs the release; `start` brings the same build back. Data volumes stay.
+case "$CMD" in
+    stop|start)
+        ids=$(docker ps -a -q --filter "label=com.docker.compose.project=metrion-staging")
+        [ -n "$ids" ] && docker "$CMD" $ids >/dev/null
+        echo "STAGING ${CMD^^} OK"
+        exit 0 ;;
+esac
 if [ -z "$CMD" ]; then
     # compose validates every service, even when only the database is started; the tag is a placeholder here.
     export STAGING_TAG=main-0000000
