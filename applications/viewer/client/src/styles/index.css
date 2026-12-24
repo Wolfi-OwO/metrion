@@ -362,7 +362,9 @@ input:focus-visible + span {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Zero, not a tiny value: any duration above it gives every element a transition on every property,
+       and a graph that re-lays itself then paints one frame at its old size. */
+    transition-duration: 0s !important;
   }
 }
 
