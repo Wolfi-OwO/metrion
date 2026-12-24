@@ -56,6 +56,7 @@ const COLUMN_GAP = 64;
 const ROW_GAP = 16;
 /** Height of the slot a long edge reserves in a column it crosses. */
 const LANE_HEIGHT = 14;
+const VERTICAL_LAYER_GAP = 40;
 
 /** Longest-path layering, tolerant of a cycle (the server rejects them, but a
  * stale client should still draw something). */
@@ -92,7 +93,22 @@ interface Slot {
   order: number;
 }
 
-export function layoutGraph(ids: readonly string[], edges: readonly LayoutEdge[]): GraphLayout {
+export interface LayoutOptions {
+  /** Layers run top to bottom instead of left to right, for a screen narrower than the graph. */
+  readonly vertical?: boolean;
+  /** Narrower than `NODE_WIDTH` when two side by side would not fit. */
+  readonly nodeWidth?: number;
+}
+
+export function layoutGraph(
+  ids: readonly string[],
+  edges: readonly LayoutEdge[],
+  { vertical = false, nodeWidth = NODE_WIDTH }: LayoutOptions = {},
+): GraphLayout {
+  // The layout is computed along two axes: `main` is the direction dependencies flow, `cross` is across it.
+  const mainSize = vertical ? NODE_HEIGHT : nodeWidth;
+  const crossSize = vertical ? nodeWidth : NODE_HEIGHT;
+  const mainGap = vertical ? VERTICAL_LAYER_GAP : COLUMN_GAP;
   const known = new Set(ids);
   const usable = edges.filter(
     (edge) => known.has(edge.source) && known.has(edge.target) && edge.source !== edge.target,
@@ -171,32 +187,34 @@ export function layoutGraph(ids: readonly string[], edges: readonly LayoutEdge[]
   // Coordinates. Columns are vertically centred on the tallest one so a short
   // column does not hug the top edge.
   const heightOf = (column: Slot[]) =>
-    column.reduce((sum, slot) => sum + (slot.kind === 'node' ? NODE_HEIGHT : LANE_HEIGHT), 0) +
+    column.reduce((sum, slot) => sum + (slot.kind === 'node' ? crossSize : LANE_HEIGHT), 0) +
     Math.max(0, column.length - 1) * ROW_GAP;
-  const height = Math.max(...columns.map(heightOf));
-  const width = layerCount * NODE_WIDTH + (layerCount - 1) * COLUMN_GAP;
+  const breadth = Math.max(...columns.map(heightOf));
+  const length = layerCount * mainSize + (layerCount - 1) * mainGap;
 
   const centre = new Map<string, number>();
   columns.forEach((column) => {
-    let y = (height - heightOf(column)) / 2;
+    let y = (breadth - heightOf(column)) / 2;
     for (const slot of column) {
-      const h = slot.kind === 'node' ? NODE_HEIGHT : LANE_HEIGHT;
+      const h = slot.kind === 'node' ? crossSize : LANE_HEIGHT;
       centre.set(slot.key, y + h / 2);
       y += h + ROW_GAP;
     }
   });
 
-  const columnX = (layer: number) => layer * (NODE_WIDTH + COLUMN_GAP);
+  const columnX = (layer: number) => layer * (mainSize + mainGap);
   const nodes: LaidOutNode[] = nodeIds.map((id) => {
     const layer = layers.get(id) ?? 0;
-    return { id, layer, x: columnX(layer), y: centre.get(id)! - NODE_HEIGHT / 2 };
+    const main = columnX(layer);
+    const cross = centre.get(id)! - crossSize / 2;
+    return vertical ? { id, layer, x: cross, y: main } : { id, layer, x: main, y: cross };
   });
 
   // Anchors: several edges leaving or entering one node fan out along its
   // side instead of stacking on the centre line.
   const spread = (list: LayoutEdge[], centreY: number, edge: LayoutEdge) => {
     const index = list.indexOf(edge);
-    const span = Math.min(NODE_HEIGHT - 16, (list.length - 1) * 10);
+    const span = Math.min(crossSize - 16, (list.length - 1) * 10);
     return list.length === 1 ? centreY : centreY - span / 2 + (span * index) / (list.length - 1);
   };
   const leaving = new Map<string, LayoutEdge[]>();
@@ -215,34 +233,47 @@ export function layoutGraph(ids: readonly string[], edges: readonly LayoutEdge[]
     const to = layers.get(edge.target) ?? 0;
     const points: { x: number; y: number }[] = [
       {
-        x: columnX(from) + NODE_WIDTH,
+        x: columnX(from) + mainSize,
         y: spread(leaving.get(edge.source)!, centre.get(edge.source)!, edge),
       },
     ];
     for (let layer = from + 1; layer < to; layer += 1) {
       const y = centre.get(laneKey(edge, layer))!;
-      points.push({ x: columnX(layer), y }, { x: columnX(layer) + NODE_WIDTH, y });
+      points.push({ x: columnX(layer), y }, { x: columnX(layer) + mainSize, y });
     }
     points.push({
       x: columnX(to),
       y: spread(entering.get(edge.target)!, centre.get(edge.target)!, edge),
     });
-    return { source: edge.source, target: edge.target, points };
+    return {
+      source: edge.source,
+      target: edge.target,
+      points: vertical ? points.map((point) => ({ x: point.y, y: point.x })) : points,
+    };
   });
 
-  return { nodes, edges: laidOutEdges, width, height, isolated };
+  return {
+    nodes,
+    edges: laidOutEdges,
+    width: vertical ? breadth : length,
+    height: vertical ? length : breadth,
+    isolated,
+  };
 }
 
 /** SVG path through the points: horizontal tangents at every point, so a
  * lane crossing reads as a straight run and the bends happen in the gaps. */
-export function edgePath(points: LaidOutEdge['points']): string {
+export function edgePath(points: LaidOutEdge['points'], vertical = false): string {
   const [first, ...rest] = points;
   if (!first) return '';
   let d = `M${first.x} ${first.y}`;
   let previous = first;
   for (const point of rest) {
-    const half = (point.x - previous.x) / 2;
-    d += ` C ${previous.x + half} ${previous.y}, ${point.x - half} ${point.y}, ${point.x} ${point.y}`;
+    // The control points sit halfway along the flow, so a curve leaves and arrives square to its node.
+    const half = vertical ? (point.y - previous.y) / 2 : (point.x - previous.x) / 2;
+    d += vertical
+      ? ` C ${previous.x} ${previous.y + half}, ${point.x} ${point.y - half}, ${point.x} ${point.y}`
+      : ` C ${previous.x + half} ${previous.y}, ${point.x - half} ${point.y}, ${point.x} ${point.y}`;
     previous = point;
   }
   return d;

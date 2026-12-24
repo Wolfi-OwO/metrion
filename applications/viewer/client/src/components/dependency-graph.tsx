@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback, useRef } from 'react';
 import {
   ApiError,
   fetchDependencies,
@@ -173,6 +173,19 @@ function EdgeEditor({
   );
 }
 
+/** The content width of the element the returned ref is put on, 0 until it is measured. */
+function useWidth(): [(element: HTMLDivElement | null) => void, number] {
+  const [width, setWidth] = useState(0);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((element: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    if (!element) return;
+    observer.current = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
+    observer.current.observe(element);
+  }, []);
+  return [ref, width];
+}
+
 const STRIPE: Record<Status, string> = {
   ok: 'bg-status-ok',
   warning: 'bg-status-warning',
@@ -254,9 +267,9 @@ function GraphNode({
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1 ${STRIPE[app.effectiveStatus]}`}
       />
-      <span className="truncate text-body font-medium text-ink">{appLabel(app)}</span>
+      <span className="line-clamp-2 text-body font-medium break-words text-ink">{appLabel(app)}</span>
       <span
-        className={`flex items-center gap-1 text-label ${
+        className={`flex flex-wrap items-center gap-x-2 text-label ${
           app.effectiveStatus === 'ok'
             ? 'text-ink-3'
             : app.effectiveStatus === 'warning'
@@ -264,9 +277,11 @@ function GraphNode({
               : 'text-status-critical'
         }`}
       >
-        <StatusIcon status={app.effectiveStatus} />
-        {STATUS_WORD[app.effectiveStatus]}
-        {isRoot && <span className="text-ink-3">· root cause</span>}
+        <span className="inline-flex items-center gap-1">
+          <StatusIcon status={app.effectiveStatus} />
+          {STATUS_WORD[app.effectiveStatus]}
+        </span>
+        {isRoot && <span className="text-ink-3">root cause</span>}
       </span>
       {raw && <span className="truncate font-mono text-meta text-ink-3">{raw}</span>}
     </button>
@@ -360,7 +375,15 @@ export function DependencyGraph({
   );
   const edgeSignature = edges.map((edge) => `${edge.source}>${edge.target}`).join('|');
   // `edges` is rebuilt every render; its signature is the real dependency.
-  const layout = useMemo(() => layoutGraph(ids, edges), [ids.join(','), edgeSignature]);
+  const [box, width] = useWidth();
+  const wide = useMemo(() => layoutGraph(ids, edges), [ids.join(','), edgeSignature]);
+  // Too wide for the space it has: flow top to bottom instead, with nodes narrow enough for two side by side.
+  const vertical = width > 0 && wide.width > width;
+  const nodeWidth = vertical ? Math.max(120, Math.min(NODE_WIDTH, (width - 16) / 2)) : NODE_WIDTH;
+  const layout = useMemo(
+    () => (vertical ? layoutGraph(ids, edges, { vertical, nodeWidth }) : wide),
+    [wide, vertical, nodeWidth],
+  );
 
   if (applications.length === 0) return null;
 
@@ -420,6 +443,8 @@ export function DependencyGraph({
       {layout.nodes.length > 0 ? (
         <>
           <div className="overflow-x-auto rounded-surface border border-line bg-surface p-4 md:p-6">
+            {/* Measured, not the viewport: the space inside the card is what the graph has to fit. */}
+            <div ref={box} />
             <div
               className="relative mx-auto"
               style={{ width: layout.width, height: layout.height }}
@@ -458,7 +483,7 @@ export function DependencyGraph({
                   return (
                     <path
                       key={`${edge.source}>${edge.target}`}
-                      d={edgePath(edge.points)}
+                      d={edgePath(edge.points, vertical)}
                       fill="none"
                       stroke={EDGE_COLOUR[carried]}
                       strokeWidth={EDGE_WIDTH[carried]}
@@ -494,7 +519,7 @@ export function DependencyGraph({
                       position: 'absolute',
                       left: node.x,
                       top: node.y,
-                      width: NODE_WIDTH,
+                      width: nodeWidth,
                       minHeight: NODE_HEIGHT,
                     }}
                   />
@@ -509,9 +534,6 @@ export function DependencyGraph({
               </span>
             </p>
           </div>
-          <p className="mt-2 text-meta text-ink-3 md:hidden">
-            Swipe sideways to see the whole graph.
-          </p>
         </>
       ) : (
         <div className="rounded-surface border border-dashed border-line-strong p-6">

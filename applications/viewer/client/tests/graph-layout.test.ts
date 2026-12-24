@@ -62,3 +62,19 @@ test('a cycle does not hang the layout', () => {
   );
   assert.equal(layout.nodes.length, 2);
 });
+
+test('a vertical layout stacks the layers top to bottom within the narrow width', () => {
+  const ids = ['db', 'api', 'worker', 'web'];
+  const edges = [
+    { source: 'db', target: 'api' },
+    { source: 'db', target: 'worker' },
+    { source: 'api', target: 'web' },
+  ];
+  const layout = layoutGraph(ids, edges, { vertical: true, nodeWidth: 140 });
+  const at = new Map(layout.nodes.map((node) => [node.id, node]));
+  assert.ok(at.get('api')!.y > at.get('db')!.y + NODE_HEIGHT);
+  assert.ok(at.get('web')!.y > at.get('api')!.y + NODE_HEIGHT);
+  assert.equal(at.get('api')!.y, at.get('worker')!.y);
+  assert.ok(Math.abs(at.get('api')!.x - at.get('worker')!.x) >= 140);
+  assert.ok(layout.width <= 2 * 140 + 16);
+});
