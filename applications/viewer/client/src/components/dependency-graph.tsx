@@ -386,9 +386,10 @@ export function DependencyGraph({
   const room = width / scale;
   const vertical = width > 0 && wide.width > room;
   const nodeWidth = vertical ? Math.max(120, Math.min(NODE_WIDTH, (room - 16) / 2)) : NODE_WIDTH;
+  const nodeHeight = vertical && nodeWidth < 150 ? 104 : NODE_HEIGHT;
   const layout = useMemo(
-    () => (vertical ? layoutGraph(ids, edges, { vertical, nodeWidth }) : wide),
-    [wide, vertical, nodeWidth],
+    () => (vertical ? layoutGraph(ids, edges, { vertical, nodeWidth, nodeHeight }) : wide),
+    [wide, vertical, nodeWidth, nodeHeight],
   );
 
   if (applications.length === 0) return null;
@@ -529,7 +530,7 @@ export function DependencyGraph({
                         left: node.x * scale,
                         top: node.y * scale,
                         width: nodeWidth * scale,
-                        minHeight: NODE_HEIGHT * scale,
+                        minHeight: nodeHeight * scale,
                       }}
                     />
                   );

@@ -98,16 +98,18 @@ export interface LayoutOptions {
   readonly vertical?: boolean;
   /** Narrower than `NODE_WIDTH` when two side by side would not fit. */
   readonly nodeWidth?: number;
+  /** Taller where narrow nodes wrap their name and "root cause" onto lines of their own. */
+  readonly nodeHeight?: number;
 }
 
 export function layoutGraph(
   ids: readonly string[],
   edges: readonly LayoutEdge[],
-  { vertical = false, nodeWidth = NODE_WIDTH }: LayoutOptions = {},
+  { vertical = false, nodeWidth = NODE_WIDTH, nodeHeight = NODE_HEIGHT }: LayoutOptions = {},
 ): GraphLayout {
   // The layout is computed along two axes: `main` is the direction dependencies flow, `cross` is across it.
-  const mainSize = vertical ? NODE_HEIGHT : nodeWidth;
-  const crossSize = vertical ? nodeWidth : NODE_HEIGHT;
+  const mainSize = vertical ? nodeHeight : nodeWidth;
+  const crossSize = vertical ? nodeWidth : nodeHeight;
   const mainGap = vertical ? VERTICAL_LAYER_GAP : COLUMN_GAP;
   const known = new Set(ids);
   const usable = edges.filter(

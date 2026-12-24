@@ -139,13 +139,15 @@ export function MoonIcon() {
   );
 }
 
-type UnitKind = 'percent' | 'rate' | 'bytes' | 'time' | 'count';
+type UnitKind = 'percent' | 'rate' | 'bytes' | 'time' | 'bool' | 'count';
 
 function unitKind(unit: string | null): UnitKind {
   const u = (unit ?? '').toLowerCase();
   if (u.includes('/s')) return 'rate';
   if (u.includes('percent') || u === '%') return 'percent';
-  if (u.includes('byte')) return 'bytes';
+  // Collectors report memory as KiB/MiB/GiB, which never contains the word.
+  if (u.includes('byte') || /^[kmgt]i?b$/.test(u)) return 'bytes';
+  if (u.startsWith('bool')) return 'bool';
   if (u.startsWith('second') || u === 's' || u === 'ms' || u.includes('latency')) return 'time';
   return 'count';
 }
@@ -157,6 +159,7 @@ const UNIT_HUE: Record<UnitKind, string> = {
   rate: 'var(--color-series-6)',
   bytes: 'var(--color-series-2)',
   time: 'var(--color-series-3)',
+  bool: 'var(--color-series-1)',
   count: 'var(--color-series-4)',
 };
 
@@ -194,7 +197,10 @@ export function UnitIcon({ unit }: { unit: string | null }) {
             <path d="M8 5v3.2l2 1.3" />
           </>
         )}
-        {kind === 'count' && <path d="M2 11 5.5 7l2.5 2.5L14 3.5M10.5 3.5H14V7" />}
+        {kind === 'bool' && (
+          <path d="M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M5.5 8.2l1.8 1.8 3.2-3.6" />
+        )}
+        {kind === 'count' && <path d="M6 2.5 4.5 13.5M11.5 2.5 10 13.5M3 5.8h10.5M2.5 10.2H13" />}
       </svg>
     </span>
   );
