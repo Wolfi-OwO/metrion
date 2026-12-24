@@ -7,7 +7,7 @@
  */
 export function projectNameError(name: string): string | null {
   const trimmed = name.trim();
-  if (trimmed.length === 0) return 'Enter a name for the project.';
+  if (trimmed.length === 0) return 'Enter a name for the group.';
   if (trimmed.length > 200) return 'Keep the name under 200 characters.';
   return null;
 }

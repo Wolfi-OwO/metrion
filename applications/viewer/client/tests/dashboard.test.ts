@@ -134,14 +134,14 @@ test('the verdict names one project, counts several, and does not call silence h
   ]);
   assert.deepEqual(verdictOf(one), {
     tone: 'critical',
-    headline: '1 project needs attention: Beta',
+    headline: '1 group needs attention: Beta',
   });
 
   const two = buildRows(p, [
     summary('a', 'warning', null, { ok: 0, warning: 1, critical: 0 }),
     summary('b', 'warning', null, { ok: 0, warning: 1, critical: 0 }),
   ]);
-  assert.equal(verdictOf(two).headline, '2 projects need attention');
+  assert.equal(verdictOf(two).headline, '2 groups need attention');
   assert.equal(verdictOf(two).tone, 'warning');
 
   const silent = buildRows(p, [summary('a', 'unknown', null, { ok: 0, warning: 0, critical: 0 })]);

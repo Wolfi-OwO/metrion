@@ -16,7 +16,7 @@ import { Button } from '../components/states.tsx';
 import type { AuthState } from '../lib/use-auth.ts';
 
 const SUGGESTIONS = [
-  'How are my projects doing?',
+  'How are my groups doing?',
   'Warn me when CPU goes above 80 and alert above 95',
   'Which thresholds do I have?',
 ];
@@ -213,16 +213,16 @@ export default function AssistantRoute() {
   return (
     <>
       <AccountBar email={auth.user.email} demo={auth.user.demo} onSignedOut={auth.refresh}>
-        <Link to="/" className="text-ink-2 hover:text-ink">
-          Projects
+        <Link to="/" className="inline-flex min-h-11 items-center text-label text-ink-2 hover:text-ink">
+          Groups
         </Link>
       </AccountBar>
       <main id="main" tabIndex={-1} className="page flex flex-1 flex-col gap-4 py-6">
         <header className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-heading text-ink">Assistant</h1>
+            <h1 className="text-page font-semibold tracking-tight text-ink">Assistant</h1>
             <p className="text-body text-ink-2">
-              Ask how your projects are doing, or tell it which alerts to set. It runs on this
+              Ask how your groups are doing, or tell it which alerts to set. It runs on this
               server; nothing you write leaves it.
             </p>
           </div>

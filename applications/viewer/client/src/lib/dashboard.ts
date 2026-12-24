@@ -110,12 +110,12 @@ export function verdictOf(rows: readonly DashboardRow[]): Verdict {
     if (attention.length === 1) {
       return {
         tone,
-        headline: `1 project needs attention: ${attention[0]!.project.name}`,
+        headline: `1 group needs attention: ${attention[0]!.project.name}`,
       };
     }
     return {
       tone,
-      headline: `${attention.length} projects need attention`,
+      headline: `${attention.length} groups need attention`,
     };
   }
   if (totalsOf(rows).applications === 0) {
