@@ -49,7 +49,9 @@ export function StatusTimeline({
   const at = since + ratio * HISTORY_MS;
 
   const scrub = (event: React.MouseEvent<HTMLDivElement>) => {
-    const track = event.currentTarget.querySelector('[data-track]')!.getBoundingClientRect();
+    const track = event.currentTarget.querySelector('[data-track]')?.getBoundingClientRect();
+    // A tap on a name or a reading is not a moment on the clock.
+    if (!track || event.clientX < track.left - 8 || event.clientX > track.right + 8) return;
     const next = Math.min(1, Math.max(0, (event.clientX - track.left) / track.width));
     setStep(Math.round(next * STEPS));
   };
@@ -101,7 +103,7 @@ export function StatusTimeline({
         {groups.map(({ project, applications, events, until: end }) => {
           const known = knownSince(events, EVENT_LIMIT, since);
           return (
-            <div key={project.id} className="border-t border-line py-3 first:border-t-0">
+            <div key={project.id} data-group className="border-t border-line py-3 first:border-t-0">
               {linked && (
                 <h3 className="mb-2 text-label font-semibold text-ink">
                   <Link
@@ -112,9 +114,6 @@ export function StatusTimeline({
                     {project.name}
                   </Link>
                 </h3>
-              )}
-              {applications.length === 0 && (
-                <p className="text-label text-ink-3">No applications registered.</p>
               )}
               <ul className="space-y-2">
                 {applications.map((app) => {
@@ -141,9 +140,11 @@ export function StatusTimeline({
                           <span
                             key={segment.from}
                             className={`absolute top-1/2 -translate-y-1/2 ${MARK[segment.state]}`}
+                            // A two-minute outage is under a pixel on a phone: keep it visible, and inside the track.
                             style={{
-                              left: `${((segment.from - since) / HISTORY_MS) * 100}%`,
+                              left: `min(${((segment.from - since) / HISTORY_MS) * 100}%, calc(100% - 3px))`,
                               width: `${((segment.to - segment.from) / HISTORY_MS) * 100}%`,
+                              minWidth: MARK[segment.state].includes('status') ? 3 : undefined,
                             }}
                           />
                         ))}

@@ -2,6 +2,8 @@ import type { StatusEvent } from '../api/client.ts';
 import { fetchProjectStatus, fetchStatusEvents, fetchThresholds } from '../api/client.ts';
 import { EVENT_LIMIT } from './use-history.ts';
 import { useLoader } from './use-loader.ts';
+import { useRefreshTick } from './use-refresh-tick.ts';
+import { useEffect } from 'react';
 
 export interface Mark {
   readonly at: number;
@@ -18,6 +20,10 @@ export function useMarks(projectId: string, resource?: string, subResource?: str
       fetchThresholds(projectId, signal),
     ]),
   );
+  const tick = useRefreshTick();
+  useEffect(() => {
+    if (tick > 0) loader.reload();
+  }, [tick, loader.reload]);
   if (!loader.data) return [];
   const [applications, events, thresholds] = loader.data;
   const app = applications.find((a) => a.key === resource);
@@ -29,5 +35,6 @@ export function useMarks(projectId: string, resource?: string, subResource?: str
   );
   return events
     .filter((e) => mine.has(e.thresholdId))
-    .map((e) => ({ at: Date.parse(e.at), metricName: e.metricName, state: e.toState }));
+    .map((e) => ({ at: Date.parse(e.at), metricName: e.metricName, state: e.toState }))
+    .sort((a, b) => a.at - b.at);
 }

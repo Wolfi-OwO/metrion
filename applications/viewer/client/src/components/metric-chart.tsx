@@ -132,6 +132,16 @@ function describe(group: ChartGroup): string {
   return `${unit}. ${parts.join('. ')}.`;
 }
 
+/** Names only the trouble marks with room for a word; the newest of a cluster wins and every line is still drawn. */
+function labelled(marks: readonly Mark[], gap: number): { mark: Mark; label: boolean }[] {
+  let taken = Number.POSITIVE_INFINITY;
+  return [...marks].reverse().map((mark) => {
+    const label = mark.state !== 'ok' && taken - mark.at >= gap;
+    if (label) taken = mark.at;
+    return { mark, label };
+  });
+}
+
 /**
  * An x-axis label that cannot poke out of the plot: the first is left-aligned
  * to its tick, the last right-aligned, the rest centred. The default centred
@@ -306,24 +316,31 @@ export function MetricChart({
               />
             ))}
 
-            {marks
-              .filter((mark) => group.series.some((series) => series.name === mark.metricName))
-              .map((mark) => (
-                <ReferenceLine
-                  key={`${mark.at}-${mark.metricName}`}
-                  x={mark.at}
-                  stroke={`var(--color-status-${mark.state})`}
-                  strokeDasharray="2 3"
-                  label={{
-                    value: mark.state,
-                    // A short incident has both ends a few pixels apart, so its two words take opposite corners.
-                    position: mark.state === 'ok' ? 'insideBottomLeft' : 'insideTopLeft',
-                    fill: 'var(--color-ink-2)',
-                    fontSize: 'var(--text-meta)',
-                    fontFamily: 'var(--font-mono)',
-                  }}
-                />
-              ))}
+            {labelled(
+              // In per-pod mode a series is called `metric · pod`.
+              marks.filter((mark) =>
+                group.series.some((series) => series.name.split(' · ')[0] === mark.metricName),
+              ),
+              spanMs * 0.07,
+            ).map(({ mark, label }) => (
+              <ReferenceLine
+                key={`${mark.at}-${mark.metricName}`}
+                x={mark.at}
+                stroke={`var(--color-status-${mark.state})`}
+                strokeDasharray="2 3"
+                label={
+                  label
+                    ? {
+                        value: mark.state,
+                        position: 'insideTopLeft',
+                        fill: 'var(--color-ink-2)',
+                        fontSize: 'var(--text-meta)',
+                        fontFamily: 'var(--font-mono)',
+                      }
+                    : undefined
+                }
+              />
+            ))}
             <XAxis
               dataKey="t"
               type="number"

@@ -19,7 +19,12 @@ export interface GroupHistory {
 
 export function useHistory(projects: readonly Project[]) {
   const shown = projects.slice(0, HISTORY_GROUPS);
-  const loader = useLoader(`history/${shown.map((p) => p.id).join(',')}`, (signal) =>
+  // Keyed on which groups, not their order: a refresh re-sorts the list and must not blank the panel.
+  const key = shown
+    .map((p) => p.id)
+    .sort()
+    .join(',');
+  const loader = useLoader(`history/${key}`, (signal) =>
     Promise.all(
       shown.map(async (project): Promise<GroupHistory> => {
         const [applications, events] = await Promise.all([
