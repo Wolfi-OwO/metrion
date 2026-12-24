@@ -91,13 +91,13 @@ function SignInButtons() {
       <p className="text-label font-medium text-ink-2" id="sign-in-label">
         Continue with
       </p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-3" role="group" aria-labelledby="sign-in-label">
+      <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-labelledby="sign-in-label">
         {PROVIDERS.map((provider) => (
           <a
             key={provider.id}
             href={`/auth/${provider.id}`}
             rel="nofollow"
-            className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control fine:min-h-10"
+            className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body max-sm:min-h-14 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-label font-medium text-ink transition-colors hover:border-control fine:min-h-10"
           >
             <ProviderIcon id={provider.id} />
             {provider.label}
@@ -131,31 +131,30 @@ export default function LandingRoute() {
 
       <main id="main" tabIndex={-1} className="flex-1">
         <section className="border-b border-line">
-          {/* Source order is the phone order: the claim, the demonstration of it, then signing in. On a wide screen
-              the demonstration sits beside both. */}
-          <div className="page grid gap-x-16 gap-y-10 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:content-center lg:py-12">
-            <div className="lg:self-end">
-              <h1 className="rise max-w-[20ch] text-display font-semibold tracking-tight text-balance text-ink">
-                One shared time axis for every server you run.
-              </h1>
-              <p className="rise mt-6 max-w-prose text-body text-ink-2 [--rise-order:1]">
-                metrion collects CPU, memory, disk, network and per-container metrics once a minute
-                and lines every reading up against the same clock, so a CPU spike and a network
-                spike read as one instant, not two dashboards you have to cross-reference by hand.
-              </p>
-              <div className="rise mt-8 [--rise-order:2]">
-                <TryDemo />
+          {/* Source order is the phone order: the claim and every way in fit on the first screen, then the
+              explanation and the demonstration. On a wide screen the demonstration sits beside all of it. */}
+          <div className="page grid gap-x-16 py-5 sm:py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:content-center lg:py-12">
+            <h1 className="rise max-w-[20ch] text-display font-semibold tracking-tight text-balance text-ink lg:col-start-1 lg:row-start-1 lg:self-end">
+              One shared time axis for every server you run.
+            </h1>
+
+            <div className="rise mt-5 max-w-lg space-y-5 sm:mt-8 sm:space-y-8 [--rise-order:2] lg:col-start-1 lg:row-start-3 lg:self-start">
+              <TryDemo />
+              <div>
+                <SignInButtons />
+                <p className="mt-3 text-label text-ink-3">
+                  Signing in creates your account. Then: a group, an API key, one curl.
+                </p>
               </div>
             </div>
 
-            <TimeAxisPreview className="rise [--rise-order:3] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
+            <p className="rise mt-8 max-w-prose text-body text-ink-2 [--rise-order:1] lg:col-start-1 lg:row-start-2 lg:mt-6">
+              metrion collects CPU, memory, disk, network and per-container metrics once a minute
+              and lines every reading up against the same clock, so a CPU spike and a network spike
+              read as one instant, not two dashboards you have to cross-reference by hand.
+            </p>
 
-            <div className="rise max-w-lg [--rise-order:4] lg:self-start">
-              <SignInButtons />
-              <p className="mt-4 text-label text-ink-3">
-                Signing in creates your account. Then: a group, an API key, one curl.
-              </p>
-            </div>
+            <TimeAxisPreview className="rise mt-8 [--rise-order:3] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-center" />
           </div>
         </section>
 

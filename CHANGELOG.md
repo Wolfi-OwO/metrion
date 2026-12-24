@@ -11,6 +11,7 @@ large displays.
   narrow screens, and very wide screens put lists and history side by side.
 - Phone layouts, touch targets and motion were reworked; "projects" are now
   called "groups" in the interface.
+- On phones the demo and all sign-in providers fit on the first screen.
 - Fixed: a chart headed "boolean", graph arrows over the root cause label, and a
   blank page in Safari on a plain-http localhost install.
 
