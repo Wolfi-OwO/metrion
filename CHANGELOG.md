@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.0 - 2026-12-24
+
+Minor release: the viewer's screens were reworked on phone, desktop and very
+large displays.
+
+- Groups and Status show the last 24 hours of every application on one clock
+  that can be dragged across, and metric charts mark the status changes.
+- The landing page chart can be dragged, dependency graphs run top to bottom on
+  narrow screens, and very wide screens put lists and history side by side.
+- Phone layouts, touch targets and motion were reworked; "projects" are now
+  called "groups" in the interface.
+- Fixed: a chart headed "boolean", graph arrows over the root cause label, and a
+  blank page in Safari on a plain-http localhost install.
+
 ## v0.6.5 - 2026-11-24
 
 Patch release: root, agent, ingest, evaluator, shared and db packages go to
