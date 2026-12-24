@@ -168,7 +168,7 @@ export function ProjectList({
       {/* Explains the two things the drawing cannot say for itself: the order
           and the dashed end of every sparkline. */}
       {detailed && (
-        <p className="mt-3 text-meta text-ink-3">
+        <p className="mt-3 max-w-prose text-meta text-ink-3">
           Sorted by health, then latest data. Activity is samples per hour (UTC); the dashed end is
           the current hour, still filling.
         </p>

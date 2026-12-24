@@ -1,23 +1,27 @@
 ---
-summary: Blue/green grouping fix shipped in v0.5.1 and verified in production; v0.5.2 followed with docs; GitHub releases created for v0.3.0 to v0.5.2.
-updated: 2026-10-10
+summary: UI round on branch ui-rounds (draggable landing chart, phone layouts, motion); committed locally, not pushed or released, waiting for a look on localhost.
+updated: 2026-12-24
 ---
 
 # Session handoff
 
 ## Goal
 
-Fix an application card stuck on Critical / "no data", and stop blue and green showing as two dashboards.
+Make every screen of the viewer look and move like a finished product on phone and desktop, keeping its identity.
 
 ## State
 
-Done: migration 0023, evaluator and viewer changes, tests, v0.5.1 and v0.5.2 tagged and deployed, evaluator hand-deployed with a backup, stale status rows deleted, 0 of 29 thresholds non-ok, GitHub release pages created for v0.3.0 to v0.5.2, docs/ai bootstrapped.
-Blocked: the pod toggle was never checked in a browser.
+Done on `ui-rounds` (local commits only): draggable shared-clock chart on the landing page, top-to-bottom dependency
+graph where it does not fit sideways, phone layout of the metrics screen, compact control sizes keyed to the pointer
+instead of the width, motion for things that open or change, "projects" wording renamed to "groups", read-only key page
+in the demo, hard line breaks on the legal pages.
+Not done: nothing pushed, merged, released or deployed.
+Still open from October: the pods toggle on the metrics page was never checked in a browser.
 
 ## Next step
 
-Open the metrics page for the affected application and confirm one service entry and the pods checkbox.
+Look at the app on localhost, then decide about a release.
 
 ## Open questions
 
-Should CI deploy the evaluator? The old "Before v0.2.0" CHANGELOG block was kept as written, only renamed.
+Should CI deploy the evaluator?

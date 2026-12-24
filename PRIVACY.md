@@ -1,10 +1,10 @@
 # Privacy Policy (Datenschutzerklärung)
 
-**metrion — server supervision platform**
-**Effective:** 2026-10-03
+**metrion — server supervision platform**\
+**Effective:** 2026-10-03\
 **Last updated:** 2026-10-03
 
-Controller: Phillip Kofler, Fürnitz, Kärnten, Österreich
+Controller: Phillip Kofler, Fürnitz, Kärnten, Österreich\
 Contact: <koflerphillip@outlook.com>
 
 This is a description of what the software in this repository does. Claims about the code name the file,

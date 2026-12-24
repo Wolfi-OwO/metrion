@@ -3,7 +3,7 @@
  * documents at the repo root.
  *
  * No dependency: it covers exactly the constructs those files use - headings,
- * bold, emphasis, inline code, unordered and ordered lists, one table,
+ * bold, emphasis, inline code, hard line breaks, unordered and ordered lists, one table,
  * horizontal rules, autolinks and paragraphs - and nothing else. The input is
  * trusted repo content, not user input, so the bar here is rendering
  * correctly, not surviving hostile Markdown. It still escapes HTML, because
@@ -93,7 +93,9 @@ export function renderMarkdown(markdown: string): string {
 
   const closeParagraph = (): void => {
     if (paragraph.length > 0) {
-      html.push('<p>' + renderInline(paragraph.join(' ')) + '</p>');
+      // A trailing backslash is Markdown's hard break: an address is three lines, not one sentence.
+      const lines = paragraph.join(' ').split(/\\ /);
+      html.push('<p>' + lines.map(renderInline).join('<br />') + '</p>');
       paragraph = [];
     }
   };
