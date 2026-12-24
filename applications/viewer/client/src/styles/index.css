@@ -259,6 +259,18 @@
 /* The one page container: header, tabs, content and footer all share this
    left edge, so the brand mark, the page title and the first column of every
    list line up at any width. */
+/* 34-inch ultrawide and up: the pages that pair a list with its history get the room for both. */
+@media (min-width: 3000px) {
+  :root {
+    --container-page: 170rem;
+  }
+}
+@media (min-width: 4500px) {
+  :root {
+    --container-page: 240rem;
+  }
+}
+
 @utility page {
   margin-inline: auto;
   width: 100%;

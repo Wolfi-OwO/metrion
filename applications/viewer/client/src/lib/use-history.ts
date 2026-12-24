@@ -6,7 +6,7 @@ import { useRefreshTick } from './use-refresh-tick.ts';
 
 /** The API's ceiling; past it the older part of the window is drawn as unknown. */
 export const EVENT_LIMIT = 200;
-/** Two requests per group, so the panel stops at the groups that need attention most. */
+/** Two requests per group, so the panel starts with the groups that need attention most and grows on demand. */
 export const HISTORY_GROUPS = 6;
 export const HISTORY_MS = 24 * 60 * 60 * 1000;
 
@@ -17,8 +17,8 @@ export interface GroupHistory {
   readonly until: number;
 }
 
-export function useHistory(projects: readonly Project[]) {
-  const shown = projects.slice(0, HISTORY_GROUPS);
+export function useHistory(projects: readonly Project[], limit = HISTORY_GROUPS) {
+  const shown = projects.slice(0, limit);
   // Keyed on which groups, not their order: a refresh re-sorts the list and must not blank the panel.
   const key = shown
     .map((p) => p.id)

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Project } from '../api/client.ts';
 import { HISTORY_GROUPS, useHistory } from '../lib/use-history.ts';
 import { Ghost } from './ghost.tsx';
@@ -17,7 +18,8 @@ export function HistoryPanel({
   visible?: ReadonlySet<string>;
   linked?: boolean;
 }) {
-  const history = useHistory(projects);
+  const [limit, setLimit] = useState(HISTORY_GROUPS);
+  const history = useHistory(projects, limit);
 
   if (!history.data) {
     if (history.phase === 'error') {
@@ -45,10 +47,14 @@ export function HistoryPanel({
   return (
     <>
       {groups.length > 0 && <StatusTimeline groups={groups} linked={linked} />}
-      {projects.length > HISTORY_GROUPS && (
-        <p className="mt-2 text-label text-ink-3">
-          History covers the {HISTORY_GROUPS} groups that need attention most, of {projects.length}.
-        </p>
+      {projects.length > limit && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink-3">
+          History covers {limit} of {projects.length} groups with applications, those needing
+          attention first.
+          <Button variant="quiet" onClick={() => setLimit(limit + HISTORY_GROUPS)}>
+            Show {Math.min(HISTORY_GROUPS, projects.length - limit)} more
+          </Button>
+        </div>
       )}
     </>
   );

@@ -280,32 +280,37 @@ function Loaded({
         </p>
       )}
 
-      <div className={SECTION}>
-        {shown.length > 0 ? (
-          <ProjectList rows={shown} now={now} detailed={summaries !== null} readOnly={readOnly} />
-        ) : (
-          <div className="rounded-surface border border-dashed border-line-strong px-6 py-8">
-            <p className="text-heading font-semibold tracking-tight text-ink">
-              No group matches “{query.trim()}”
-            </p>
-            <p className="mt-1 text-body text-ink-2">
-              Filtering looks at names and slugs. All {projects.length} groups are still there.
-            </p>
-            <Button className="mt-4" onClick={onClearQuery}>
-              Clear filter
-            </Button>
+      <div className="min-[3000px]:grid min-[3000px]:grid-cols-2 min-[3000px]:items-start min-[3000px]:gap-8">
+        <div className={SECTION}>
+          {shown.length > 0 ? (
+            <ProjectList rows={shown} now={now} detailed={summaries !== null} readOnly={readOnly} />
+          ) : (
+            <div className="rounded-surface border border-dashed border-line-strong px-6 py-8">
+              <p className="text-heading font-semibold tracking-tight text-ink">
+                No group matches “{query.trim()}”
+              </p>
+              <p className="mt-1 text-body text-ink-2">
+                Filtering looks at names and slugs. All {projects.length} groups are still there.
+              </p>
+              <Button className="mt-4" onClick={onClearQuery}>
+                Clear filter
+              </Button>
+            </div>
+          )}
+        </div>
+        {shown.length > 0 && (
+          <div className="enter mt-10 min-[3000px]:mt-6">
+            <HistoryPanel
+              // A group with no applications has no line to draw, so it must not use up a slot.
+              projects={rows
+                .filter((row) => row.summary?.applicationCount !== 0)
+                .map((row) => row.project)}
+              visible={new Set(shown.map((row) => row.project.id))}
+              linked
+            />
           </div>
         )}
       </div>
-      {shown.length > 0 && (
-        <div className="enter mt-10">
-          <HistoryPanel
-            projects={rows.map((row) => row.project)}
-            visible={new Set(shown.map((row) => row.project.id))}
-            linked
-          />
-        </div>
-      )}
     </>
   );
 }

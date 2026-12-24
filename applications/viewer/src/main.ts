@@ -62,7 +62,15 @@ app.set('query parser', 'simple');
 // `middlewares/canonical-host.ts`.
 app.use(canonicalHost);
 
-app.use(helmet());
+// Over plain http (a localhost install only, see `requirePublicBaseUrl`) Safari obeys
+// `upgrade-insecure-requests` even for localhost and shows a blank page.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: config.publicBaseUrl.startsWith('http:') ? { upgradeInsecureRequests: null } : {},
+    },
+  }),
+);
 
 // `credentials: true` and a real allowlist, not `*` - `GET /api/v1/me` and
 // the project/key endpoints now read a session cookie (issue #7, Task 6), so
