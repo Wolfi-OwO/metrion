@@ -80,9 +80,11 @@ export function groupByUnit(
 
   const byUnit = new Map<string | null, SeriesResult[]>();
   for (const result of withData) {
-    const bucket = byUnit.get(result.unit);
+    // Senders write both words; one strip for them, not two.
+    const unit = result.unit === 'boolean' ? 'bool' : result.unit;
+    const bucket = byUnit.get(unit);
     if (bucket) bucket.push(result);
-    else byUnit.set(result.unit, [result]);
+    else byUnit.set(unit, [result]);
   }
 
   const groups: ChartGroup[] = [];

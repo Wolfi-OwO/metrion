@@ -1,0 +1,38 @@
+import { useEffect } from 'react';
+import { fetchProjectStatus, fetchStatusEvents, type StatusEvent } from '../api/client.ts';
+import type { ApplicationStatus, Project } from '../api/client.ts';
+import { useLoader } from './use-loader.ts';
+import { useRefreshTick } from './use-refresh-tick.ts';
+
+/** The API's ceiling; past it the older part of the window is drawn as unknown. */
+export const EVENT_LIMIT = 200;
+/** Two requests per group, so the panel stops at the groups that need attention most. */
+export const HISTORY_GROUPS = 6;
+export const HISTORY_MS = 24 * 60 * 60 * 1000;
+
+export interface GroupHistory {
+  readonly project: Project;
+  readonly applications: readonly ApplicationStatus[];
+  readonly events: readonly StatusEvent[];
+  readonly until: number;
+}
+
+export function useHistory(projects: readonly Project[]) {
+  const shown = projects.slice(0, HISTORY_GROUPS);
+  const loader = useLoader(`history/${shown.map((p) => p.id).join(',')}`, (signal) =>
+    Promise.all(
+      shown.map(async (project): Promise<GroupHistory> => {
+        const [applications, events] = await Promise.all([
+          fetchProjectStatus(project.id, signal),
+          fetchStatusEvents(project.id, signal, EVENT_LIMIT),
+        ]);
+        return { project, applications, events, until: Date.now() };
+      }),
+    ),
+  );
+  const tick = useRefreshTick();
+  useEffect(() => {
+    if (tick > 0) loader.reload();
+  }, [tick, loader.reload]);
+  return loader;
+}

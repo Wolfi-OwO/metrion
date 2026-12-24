@@ -13,6 +13,7 @@ import { groupByUnit } from '../lib/groups.ts';
 import { chooseStepSeconds, RANGE_PRESETS, rangeFor } from '../lib/range.ts';
 import type { AuthState } from '../lib/use-auth.ts';
 import { useLoader } from '../lib/use-loader.ts';
+import { useMarks } from '../lib/use-marks.ts';
 import { useNow } from '../lib/use-now.ts';
 import { useProject } from '../lib/use-projects.ts';
 import { useRefreshTick } from '../lib/use-refresh-tick.ts';
@@ -117,6 +118,8 @@ function ProjectMetricsPanel({
       : null,
     attempt,
   );
+
+  const marks = useMarks(project.id, active?.resource, active?.subResource);
 
   // Per-pod mode returns the same metric name once per container; the chart
   // keys lines by name, so the container is folded into it
@@ -286,6 +289,7 @@ function ProjectMetricsPanel({
             <MetricChart
               key={group.unit ?? 'unitless'}
               group={group}
+              marks={marks}
               range={range}
               showAxis={index === groups.length - 1}
             />

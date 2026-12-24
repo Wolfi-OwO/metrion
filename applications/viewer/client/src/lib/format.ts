@@ -37,6 +37,7 @@ export function formatValue(value: number, unit: string | null): string {
     case 'percent':
       return `${trim(value, 1)}%`;
     case 'bool':
+    case 'boolean':
       return value >= 0.5 ? 'yes' : 'no';
     case 'bytes': {
       const scaled = binary(value);
@@ -74,7 +75,7 @@ export function formatAxisValue(value: number, unit: string | null): string {
       : `${trim(scaled.value, 1)} ${scaled.suffix}`;
   }
   if (unit === 'bool') return value >= 0.5 ? 'yes' : 'no';
-  if (Math.abs(value) >= 10_000) return `${trim(value / 1000, 0)}k`;
+  if (Math.abs(value) >= 1000) return `${trim(value / 1000, 1)}k`;
   return trim(value, Math.abs(value) >= 10 ? 0 : 2);
 }
 

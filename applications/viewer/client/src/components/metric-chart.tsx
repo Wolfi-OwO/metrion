@@ -1,3 +1,4 @@
+import type { Mark } from '../lib/use-marks.ts';
 import { useRootScale } from '../lib/root-scale.ts';
 import { UnitIcon } from './icon.tsx';
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import {
   ComposedChart,
   Line,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -171,10 +173,12 @@ export function MetricChart({
   group,
   range,
   showAxis,
+  marks = [],
 }: {
   group: ChartGroup;
   range: TimeRange;
   showAxis: boolean;
+  marks?: readonly Mark[];
 }) {
   const scale = useRootScale();
   const spanMs = range.to.getTime() - range.from.getTime();
@@ -302,6 +306,24 @@ export function MetricChart({
               />
             ))}
 
+            {marks
+              .filter((mark) => group.series.some((series) => series.name === mark.metricName))
+              .map((mark) => (
+                <ReferenceLine
+                  key={`${mark.at}-${mark.metricName}`}
+                  x={mark.at}
+                  stroke={`var(--color-status-${mark.state})`}
+                  strokeDasharray="2 3"
+                  label={{
+                    value: mark.state,
+                    // A short incident has both ends a few pixels apart, so its two words take opposite corners.
+                    position: mark.state === 'ok' ? 'insideBottomLeft' : 'insideTopLeft',
+                    fill: 'var(--color-ink-2)',
+                    fontSize: 'var(--text-meta)',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                />
+              ))}
             <XAxis
               dataKey="t"
               type="number"

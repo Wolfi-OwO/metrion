@@ -69,6 +69,30 @@ const CONTAINERS: Record<string, Record<string, Shape>> = {
 
 const UPTIME: Record<string, number> = { 'shop-web': 42, 'shop-api': 68, 'shop-db': 6 };
 
+/** One made-up incident, seven hours back: the API slowed past its warning and recovered. */
+const HOUR = 3_600_000;
+function incident(now: number): { from: number; to: number } {
+  const from = Math.floor(now / HOUR) * HOUR - 7 * HOUR;
+  return { from, to: from + 25 * 60_000 };
+}
+
+function thresholdFor(app: string) {
+  return {
+    id: `demo-threshold-${app}`,
+    applicationId: app,
+    subResource: null,
+    metricName: 'uptime.latency',
+    direction: 'above',
+    warningValue: 90,
+    criticalValue: 250,
+    consecutiveBreaches: 3,
+    windowSeconds: 180,
+    enabled: true,
+    createdAt: '2026-12-08T12:59:12.932Z',
+    updatedAt: '2026-12-08T12:59:12.932Z',
+  };
+}
+
 function shapeFor(resource: string, subResource: string | null, name: string): Shape | null {
   if (name === 'container.restarts' || name === 'container.oomKilled') {
     return { unit: name === 'container.restarts' ? 'count' : 'bool', base: 0, swing: 0 };
@@ -107,6 +131,10 @@ function series(params: URLSearchParams) {
     const first = Math.ceil(from / 1000 / step) * step;
     for (let t = first; t * 1000 <= to; t += step) {
       let value = shape.base + shape.swing * wave(seed, t);
+      const slow = incident(Date.now());
+      if (resource === 'shop-api' && name === 'uptime.latency') {
+        if (t * 1000 >= slow.from && t * 1000 < slow.to) value += 60;
+      }
       if (shape.min !== undefined) value = Math.max(shape.min, value);
       if (shape.max !== undefined) value = Math.min(shape.max, value);
       points.push({
@@ -199,7 +227,22 @@ function demoGet(path: string, params: URLSearchParams): unknown {
   if (path === '/api/v1/resources') return resources();
   if (path === '/api/v1/metrics') return series(params);
   if (path === '/api/v1/assistant') return { enabled: true, ready: true, messages: [] };
-  if (path.endsWith('/status/events')) return { events: [] };
+  if (path.endsWith('/status/events')) {
+    const slow = incident(now.getTime());
+    const event = (at: number, fromState: string, toState: string, value: number) => ({
+      id: `demo-event-${at}`,
+      applicationId: 'demo-app-api',
+      thresholdId: 'demo-threshold-demo-app-api',
+      metricName: 'uptime.latency',
+      fromState,
+      toState,
+      value,
+      at: new Date(at).toISOString(),
+    });
+    return {
+      events: [event(slow.to, 'warning', 'ok', 71), event(slow.from, 'ok', 'warning', 128)],
+    };
+  }
   if (path.endsWith('/status')) {
     return {
       applications: APPS.map((a) => ({
@@ -209,7 +252,19 @@ function demoGet(path: string, params: URLSearchParams): unknown {
         status: 'ok',
         effectiveStatus: 'ok',
         causedBy: null,
-        thresholds: [],
+        thresholds: [
+          {
+            id: `demo-threshold-${a.id}`,
+            metricName: 'uptime.latency',
+            state: 'ok',
+            reason: 'threshold',
+            value: UPTIME[a.key] ?? null,
+            since:
+              a.key === 'shop-api'
+                ? new Date(incident(now.getTime()).to).toISOString()
+                : '2026-12-08T12:59:12.932Z',
+          },
+        ],
         lastCheck: { ok: true, at: minute },
       })),
     };
@@ -224,7 +279,7 @@ function demoGet(path: string, params: URLSearchParams): unknown {
       ),
     };
   }
-  if (path.endsWith('/thresholds')) return { thresholds: [] };
+  if (path.endsWith('/thresholds')) return { thresholds: APPS.map((a) => thresholdFor(a.id)) };
   if (path.endsWith('/keys')) return { keys: [] };
   return null;
 }

@@ -253,6 +253,8 @@ h1 { margin-top: 0; font-size: 1.75rem; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.0625rem; }
 a { color: var(--accent); text-underline-offset: 2px; }
+/* Inline padding widens the finger target without moving the line of text. */
+@media (pointer: coarse) { main a { padding-block: 0.8125rem; } }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 code {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace; font-size: 0.875em;

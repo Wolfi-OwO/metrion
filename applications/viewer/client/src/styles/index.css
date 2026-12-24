@@ -679,3 +679,11 @@ summary {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+
+/* A link inside a sentence is one line tall. Vertical padding on an inline box widens what a finger can hit
+   without moving a single line of text. */
+@media (pointer: coarse) {
+  p a:not([class*='min-h-']) {
+    padding-block: 0.9375rem;
+  }
+}

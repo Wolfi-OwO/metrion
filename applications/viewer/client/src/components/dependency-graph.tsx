@@ -444,142 +444,146 @@ export function DependencyGraph({
       .filter((dep): dep is ApplicationStatus => dep !== undefined)
       .map(appLabel);
 
+  // Wide screens keep the graph and the picked application's detail in view together.
   return (
-    <div>
-      {layout.nodes.length > 0 ? (
-        <>
-          <div className="overflow-x-auto rounded-surface border border-line bg-surface p-4 md:p-6">
-            {/* Measured, not the viewport: the space inside the card is what the graph has to fit. */}
-            <div ref={box} />
-            <div
-              className="relative mx-auto"
-              style={{ width: layout.width * scale, height: layout.height * scale }}
-            >
-              <svg
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0"
-                width={layout.width * scale}
-                height={layout.height * scale}
-                viewBox={`0 0 ${layout.width} ${layout.height}`}
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start xl:gap-4">
+      <div className="min-w-0">
+        {layout.nodes.length > 0 ? (
+          <>
+            <div className="overflow-x-auto rounded-surface border border-line bg-surface p-4 md:p-6">
+              {/* Measured, not the viewport: the space inside the card is what the graph has to fit. */}
+              <div ref={box} />
+              <div
+                className="relative mx-auto"
+                style={{ width: layout.width * scale, height: layout.height * scale }}
               >
-                <defs>
-                  {(['ok', 'warning', 'critical'] as const).map((status) => (
-                    <marker
-                      key={status}
-                      id={`dependency-arrow-${status}`}
-                      viewBox="0 0 8 8"
-                      refX="7"
-                      refY="4"
-                      markerWidth="6"
-                      markerHeight="6"
-                      orient="auto-start-reverse"
-                    >
-                      <path d="M0 0 L8 4 L0 8 Z" fill={EDGE_COLOUR[status]} />
-                    </marker>
-                  ))}
-                </defs>
-                {layout.edges.map((edge) => {
-                  const from = appById.get(edge.source);
-                  const to = appById.get(edge.target);
-                  // An outage travels along an edge when both ends are unhealthy.
-                  const carried: Status =
-                    from && to && from.effectiveStatus !== 'ok' && to.effectiveStatus !== 'ok'
-                      ? from.effectiveStatus
-                      : 'ok';
-                  const incident = focusId === edge.source || focusId === edge.target;
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0"
+                  width={layout.width * scale}
+                  height={layout.height * scale}
+                  viewBox={`0 0 ${layout.width} ${layout.height}`}
+                >
+                  <defs>
+                    {(['ok', 'warning', 'critical'] as const).map((status) => (
+                      <marker
+                        key={status}
+                        id={`dependency-arrow-${status}`}
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="6"
+                        markerHeight="6"
+                        orient="auto-start-reverse"
+                      >
+                        <path d="M0 0 L8 4 L0 8 Z" fill={EDGE_COLOUR[status]} />
+                      </marker>
+                    ))}
+                  </defs>
+                  {layout.edges.map((edge) => {
+                    const from = appById.get(edge.source);
+                    const to = appById.get(edge.target);
+                    // An outage travels along an edge when both ends are unhealthy.
+                    const carried: Status =
+                      from && to && from.effectiveStatus !== 'ok' && to.effectiveStatus !== 'ok'
+                        ? from.effectiveStatus
+                        : 'ok';
+                    const incident = focusId === edge.source || focusId === edge.target;
+                    return (
+                      <path
+                        key={`${edge.source}>${edge.target}`}
+                        d={edgePath(edge.points, vertical)}
+                        fill="none"
+                        stroke={EDGE_COLOUR[carried]}
+                        strokeWidth={EDGE_WIDTH[carried]}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeDasharray={carried === 'ok' ? undefined : '4 4'}
+                        className={carried === 'ok' ? undefined : 'edge-flow'}
+                        markerEnd={`url(#dependency-arrow-${carried})`}
+                        style={{
+                          opacity: focusId && !incident ? 0.2 : 1,
+                          transition: 'opacity var(--duration-fast) var(--ease-instrument)',
+                        }}
+                      />
+                    );
+                  })}
+                </svg>
+                {layout.nodes.map((node) => {
+                  const app = appById.get(node.id);
+                  if (!app) return null;
                   return (
-                    <path
-                      key={`${edge.source}>${edge.target}`}
-                      d={edgePath(edge.points, vertical)}
-                      fill="none"
-                      stroke={EDGE_COLOUR[carried]}
-                      strokeWidth={EDGE_WIDTH[carried]}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeDasharray={carried === 'ok' ? undefined : '4 4'}
-                      className={carried === 'ok' ? undefined : 'edge-flow'}
-                      markerEnd={`url(#dependency-arrow-${carried})`}
+                    <GraphNode
+                      key={node.id}
+                      app={app}
+                      selected={selectedId === node.id}
+                      dimmed={
+                        neighborIds !== null && node.id !== focusId && !neighborIds.has(node.id)
+                      }
+                      dependsOn={depNames(node.id)}
+                      onSelect={() => select(node.id)}
+                      onHover={(on) => setHovered(on ? node.id : null)}
+                      now={now}
                       style={{
-                        opacity: focusId && !incident ? 0.2 : 1,
-                        transition: 'opacity var(--duration-fast) var(--ease-instrument)',
+                        position: 'absolute',
+                        left: node.x * scale,
+                        top: node.y * scale,
+                        width: nodeWidth * scale,
+                        minHeight: NODE_HEIGHT * scale,
                       }}
                     />
                   );
                 })}
-              </svg>
-              {layout.nodes.map((node) => {
-                const app = appById.get(node.id);
+              </div>
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-ink-3">
+                <span>Arrows point from a dependency to what depends on it.</span>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="h-0.5 w-5 bg-status-critical" />
+                  an outage is travelling along this edge
+                </span>
+              </p>
+            </div>
+          </>
+        ) : (
+          <div className="rounded-surface border border-dashed border-line-strong p-6">
+            <p className="text-body font-medium text-ink">No connections yet</p>
+            <p className="mt-1 max-w-prose text-body text-ink-2">
+              Select an application below and choose what it depends on. Once an edge exists this
+              becomes a graph, and an outage in a dependency shows up on everything downstream of
+              it.
+            </p>
+          </div>
+        )}
+
+        {layout.isolated.length > 0 && (
+          <div className="mt-6">
+            <h3 className="text-label font-medium text-ink-2">
+              {layout.nodes.length > 0 ? 'Not connected' : 'Applications'}{' '}
+              <span className="font-mono text-ink-3">{layout.isolated.length}</span>
+            </h3>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {layout.isolated.map((id) => {
+                const app = appById.get(id);
                 if (!app) return null;
                 return (
                   <GraphNode
-                    key={node.id}
+                    key={id}
                     app={app}
-                    selected={selectedId === node.id}
-                    dimmed={
-                      neighborIds !== null && node.id !== focusId && !neighborIds.has(node.id)
-                    }
-                    dependsOn={depNames(node.id)}
-                    onSelect={() => select(node.id)}
-                    onHover={(on) => setHovered(on ? node.id : null)}
+                    selected={selectedId === id}
+                    dependsOn={[]}
+                    onSelect={() => select(id)}
                     now={now}
-                    style={{
-                      position: 'absolute',
-                      left: node.x * scale,
-                      top: node.y * scale,
-                      width: nodeWidth * scale,
-                      minHeight: NODE_HEIGHT * scale,
-                    }}
                   />
                 );
               })}
             </div>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-ink-3">
-              <span>Arrows point from a dependency to what depends on it.</span>
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className="h-0.5 w-5 bg-status-critical" />
-                an outage is travelling along this edge
-              </span>
-            </p>
           </div>
-        </>
-      ) : (
-        <div className="rounded-surface border border-dashed border-line-strong p-6">
-          <p className="text-body font-medium text-ink">No connections yet</p>
-          <p className="mt-1 max-w-prose text-body text-ink-2">
-            Select an application below and choose what it depends on. Once an edge exists this
-            becomes a graph, and an outage in a dependency shows up on everything downstream of it.
-          </p>
-        </div>
-      )}
-
-      {layout.isolated.length > 0 && (
-        <div className="mt-6">
-          <h3 className="text-label font-medium text-ink-2">
-            {layout.nodes.length > 0 ? 'Not connected' : 'Applications'}{' '}
-            <span className="font-mono text-ink-3">{layout.isolated.length}</span>
-          </h3>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {layout.isolated.map((id) => {
-              const app = appById.get(id);
-              if (!app) return null;
-              return (
-                <GraphNode
-                  key={id}
-                  app={app}
-                  selected={selectedId === id}
-                  dependsOn={[]}
-                  onSelect={() => select(id)}
-                  now={now}
-                />
-              );
-            })}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <section
         aria-label="Selected application"
-        className="mt-6 rounded-surface border border-line bg-surface p-4 md:p-6"
+        className="mt-6 rounded-surface border border-line bg-surface p-4 md:p-6 xl:mt-0"
       >
         {selected ? (
           <>

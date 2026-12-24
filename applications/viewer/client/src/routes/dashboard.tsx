@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ApiError, createProject, type MeResponse, type Project } from '../api/client.ts';
 import { AccountBar } from '../components/account-bar.tsx';
 import { Field } from '../components/field.tsx';
+import { StatusTimeline } from '../components/status-timeline.tsx';
 import { OverviewBand, OverviewBandSkeleton } from '../components/overview-band.tsx';
 import { ProjectList, ProjectListSkeleton } from '../components/project-list.tsx';
 import { ProjectsEmpty } from '../components/projects-empty.tsx';
@@ -15,6 +16,7 @@ import {
   totalsOf,
   verdictOf,
 } from '../lib/dashboard.ts';
+import { useHistory } from '../lib/use-history.ts';
 import { useNow } from '../lib/use-now.ts';
 import { useProjects, useProjectsSummary } from '../lib/use-projects.ts';
 import { useRefreshTick } from '../lib/use-refresh-tick.ts';
@@ -296,7 +298,19 @@ function Loaded({
           </div>
         )}
       </div>
+      {shown.length > 0 && <History projects={shown.map((row) => row.project)} />}
     </>
+  );
+}
+
+/** The groups that need attention first, on one clock. Left out quietly if it cannot load: the list says it all. */
+function History({ projects }: { projects: readonly Project[] }) {
+  const history = useHistory(projects);
+  if (!history.data || history.data.length === 0) return null;
+  return (
+    <div className="enter mt-10">
+      <StatusTimeline groups={history.data} linked />
+    </div>
   );
 }
 

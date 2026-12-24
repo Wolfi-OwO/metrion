@@ -1,3 +1,5 @@
+import { StatusTimeline } from '../components/status-timeline.tsx';
+import { useHistory } from '../lib/use-history.ts';
 import { useEffect, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import {
@@ -236,6 +238,11 @@ const STATUS_TEXT: Record<Status, string> = {
 };
 const STATUS_WORD: Record<Status, string> = { ok: 'ok', warning: 'warning', critical: 'critical' };
 
+function GroupTimeline({ project }: { project: Project }) {
+  const history = useHistory([project]);
+  return history.data ? <StatusTimeline groups={history.data} /> : null;
+}
+
 function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean }) {
   const status = useLoader(`status/${project.id}`, (signal) =>
     fetchProjectStatus(project.id, signal),
@@ -330,6 +337,10 @@ function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean
           <Count status="critical" value={summary.counts.critical} />
           <Count status="warning" value={summary.counts.warning} />
           <Count status="ok" value={summary.counts.ok} />
+        </div>
+
+        <div className="mt-10">
+          <GroupTimeline project={project} />
         </div>
 
         <section className="mt-12" aria-labelledby="dependencies-heading">
