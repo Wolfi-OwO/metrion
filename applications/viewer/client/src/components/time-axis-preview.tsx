@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 /**
  * The landing page's one demonstration: three metrics on one clock. Moving the single cursor moves all three readings
@@ -65,6 +65,7 @@ function reading(strip: (typeof STRIPS)[number], index: number): string {
 export function TimeAxisPreview({ className = '' }: { className?: string }) {
   const [index, setIndex] = useState(HOME);
   const at = index / (SAMPLES - 1);
+  const fingerFrom = useRef(0);
 
   // A drag or a tap, never the bare touch-down: that also starts every vertical scroll past the figure.
   const scrub = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -92,7 +93,13 @@ export function TimeAxisPreview({ className = '' }: { className?: string }) {
       <div
         aria-hidden="true"
         onClick={scrub}
-        onPointerMove={scrub}
+        onPointerDown={(event) => (fingerFrom.current = event.clientX)}
+        onPointerMove={(event) => {
+          // A finger has to travel sideways first: the few moves that precede a vertical scroll must not count.
+          if (event.pointerType !== 'touch' || Math.abs(event.clientX - fingerFrom.current) > 8) {
+            scrub(event);
+          }
+        }}
         className="relative cursor-ew-resize touch-pan-y select-none rounded-control peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent"
       >
         <div className="space-y-4">
