@@ -183,7 +183,6 @@
   --z-footer: 20;
   --z-popover: 30;
 
-  --tracking-eyebrow: 0.08em;
   /* Instrument Sans is already tightly set; Tailwind's stock -0.025em made the
      display headline's letters touch. */
   --tracking-tight: -0.01em;
@@ -646,7 +645,18 @@ a[class*='rounded-control'] {
   transition-property: color, background-color, border-color, opacity, transform;
 }
 
-button:not(:disabled):active,
-a[class*='rounded-control']:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active,
+  a[class*='rounded-control']:active {
+    transform: scale(0.97);
+  }
+}
+
+/* The press state above is the feedback, so the browser's grey tap flash is not needed, and no double-tap zoom wait. */
+a,
+button,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }

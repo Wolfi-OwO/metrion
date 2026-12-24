@@ -112,13 +112,13 @@ export function OverviewBand({
       }
       distribution={
         <>
-          <dl className="flex flex-wrap gap-x-6 gap-y-1">
+          <dl className="flex flex-wrap gap-x-6 gap-y-1 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2">
             {LEGEND.map(({ status, label, tone }) => {
               const value = totals[status];
               return (
                 <div
                   key={status}
-                  className="flex items-baseline gap-2 rounded-control px-2 py-1"
+                  className="flex items-baseline gap-2 rounded-control px-2 py-1 max-sm:justify-between max-sm:gap-1"
                   style={
                     value > 0
                       ? {

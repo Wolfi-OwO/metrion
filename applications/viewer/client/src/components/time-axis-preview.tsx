@@ -66,7 +66,8 @@ export function TimeAxisPreview({ className = '' }: { className?: string }) {
   const [index, setIndex] = useState(HOME);
   const at = index / (SAMPLES - 1);
 
-  const scrub = (event: React.PointerEvent<HTMLDivElement>) => {
+  // A drag or a tap, never the bare touch-down: that also starts every vertical scroll past the figure.
+  const scrub = (event: React.MouseEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
     setIndex(Math.round(ratio * (SAMPLES - 1)));
@@ -90,7 +91,7 @@ export function TimeAxisPreview({ className = '' }: { className?: string }) {
       {/* `pan-y`: a vertical swipe still scrolls the page, only a horizontal one moves the clock. */}
       <div
         aria-hidden="true"
-        onPointerDown={scrub}
+        onClick={scrub}
         onPointerMove={scrub}
         className="relative cursor-ew-resize touch-pan-y select-none rounded-control peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent"
       >
