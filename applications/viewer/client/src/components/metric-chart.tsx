@@ -1,3 +1,4 @@
+import { useRootScale } from '../lib/root-scale.ts';
 import { UnitIcon } from './icon.tsx';
 import { useState } from 'react';
 import {
@@ -175,6 +176,7 @@ export function MetricChart({
   range: TimeRange;
   showAxis: boolean;
 }) {
+  const scale = useRootScale();
   const spanMs = range.to.getTime() - range.from.getTime();
   // Hiding a series is a reading aid (a noisy neighbour drowns a quiet line),
   // not a filter: the numbers, the axis and the screen-reader text keep
@@ -317,7 +319,7 @@ export function MetricChart({
             <YAxis
               // Fixed, and the same on every strip, so the plot areas line up.
               // 64 fits the widest label this formatter produces ("512 MiB").
-              width={64}
+              width={64 * scale}
               interval={0}
               domain={[0, axis.max]}
               ticks={axis.ticks}

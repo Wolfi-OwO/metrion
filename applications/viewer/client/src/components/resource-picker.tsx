@@ -87,7 +87,7 @@ export function ResourcePicker({
   );
 
   return (
-    <div className="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-6">
+    <div className="grid w-full grid-cols-2 max-[22.5rem]:grid-cols-1 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-6">
       <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor="server-picker" className="text-label text-ink-2">
           Server
@@ -158,7 +158,7 @@ export function ResourcePicker({
       </div>
 
       {podCount > 1 && (
-        <label className="col-span-2 flex min-h-11 flex-wrap items-center gap-2 text-label text-ink-2 fine:min-h-9">
+        <label className="col-span-2 max-[22.5rem]:col-span-1 flex min-h-11 flex-wrap items-center gap-2 text-label text-ink-2 fine:min-h-9">
           <input
             type="checkbox"
             checked={value.allPods === true}

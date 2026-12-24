@@ -66,7 +66,7 @@ function ProjectRow({ row, now, readOnly }: { row: DashboardRow; now: number; re
             the two buttons below sit above it (`relative`). */}
         <Link
           to={`/projects/${project.id}`}
-          className="block min-h-11 after:absolute after:inset-0 xl:min-h-0"
+          className="block min-h-11 after:absolute after:inset-0 fine:xl:min-h-0"
         >
           <span className="block truncate text-body font-medium text-ink">{project.name}</span>
           <span className="block truncate font-mono text-meta text-ink-3">{project.slug}</span>

@@ -1,3 +1,4 @@
+import { useRootScale } from '../lib/root-scale.ts';
 import { useMemo, useState, useCallback, useRef } from 'react';
 import {
   ApiError,
@@ -378,10 +379,13 @@ export function DependencyGraph({
   const edgeSignature = edges.map((edge) => `${edge.source}>${edge.target}`).join('|');
   // `edges` is rebuilt every render; its signature is the real dependency.
   const [box, width] = useWidth();
+  const scale = useRootScale();
   const wide = useMemo(() => layoutGraph(ids, edges), [ids.join(','), edgeSignature]);
   // Too wide for the space it has: flow top to bottom instead, with nodes narrow enough for two side by side.
-  const vertical = width > 0 && wide.width > width;
-  const nodeWidth = vertical ? Math.max(120, Math.min(NODE_WIDTH, (width - 16) / 2)) : NODE_WIDTH;
+  // The layout is computed in unscaled pixels and drawn scaled, so it grows with the type.
+  const room = width / scale;
+  const vertical = width > 0 && wide.width > room;
+  const nodeWidth = vertical ? Math.max(120, Math.min(NODE_WIDTH, (room - 16) / 2)) : NODE_WIDTH;
   const layout = useMemo(
     () => (vertical ? layoutGraph(ids, edges, { vertical, nodeWidth }) : wide),
     [wide, vertical, nodeWidth],
@@ -449,13 +453,14 @@ export function DependencyGraph({
             <div ref={box} />
             <div
               className="relative mx-auto"
-              style={{ width: layout.width, height: layout.height }}
+              style={{ width: layout.width * scale, height: layout.height * scale }}
             >
               <svg
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 left-0"
-                width={layout.width}
-                height={layout.height}
+                width={layout.width * scale}
+                height={layout.height * scale}
+                viewBox={`0 0 ${layout.width} ${layout.height}`}
               >
                 <defs>
                   {(['ok', 'warning', 'critical'] as const).map((status) => (
@@ -519,10 +524,10 @@ export function DependencyGraph({
                     now={now}
                     style={{
                       position: 'absolute',
-                      left: node.x,
-                      top: node.y,
-                      width: nodeWidth,
-                      minHeight: NODE_HEIGHT,
+                      left: node.x * scale,
+                      top: node.y * scale,
+                      width: nodeWidth * scale,
+                      minHeight: NODE_HEIGHT * scale,
                     }}
                   />
                 );

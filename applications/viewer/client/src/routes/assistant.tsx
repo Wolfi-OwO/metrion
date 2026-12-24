@@ -125,7 +125,10 @@ export default function AssistantRoute() {
   }, [auth.status]);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    // An empty chat has nothing to follow: scrolling then pushed the page heading off a short screen.
+    if (!chat?.messages.length && !sending) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    end.current?.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' });
   }, [chat?.messages.length, sending]);
 
   if (auth.status === 'loading')
@@ -215,7 +218,7 @@ export default function AssistantRoute() {
       <AccountBar email={auth.user.email} demo={auth.user.demo} onSignedOut={auth.refresh}>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center text-label text-ink-2 hover:text-ink"
+          className="inline-flex min-h-11 min-w-11 items-center text-label text-ink-2 hover:text-ink"
         >
           Groups
         </Link>
@@ -261,7 +264,12 @@ export default function AssistantRoute() {
                 <p className="text-body text-ink-2">Try one of these, or write your own.</p>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTIONS.map((s) => (
-                    <Button key={s} onClick={() => send(s)} disabled={offline || sending}>
+                    <Button
+                      key={s}
+                      className="max-w-full py-2 text-left whitespace-normal!"
+                      onClick={() => send(s)}
+                      disabled={offline || sending}
+                    >
                       {s}
                     </Button>
                   ))}
@@ -286,7 +294,7 @@ export default function AssistantRoute() {
         ) : null}
 
         <form
-          className="sticky bottom-(--footer-h) flex gap-2 bg-bg py-2"
+          className="sticky bottom-(--footer-h) short:static flex gap-2 bg-bg py-2"
           onSubmit={(event) => {
             event.preventDefault();
             send(text);

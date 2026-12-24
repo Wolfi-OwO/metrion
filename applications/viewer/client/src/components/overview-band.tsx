@@ -101,7 +101,7 @@ export function OverviewBand({
             )}
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-heading font-semibold tracking-tight text-ink">
+            <h2 className="text-heading font-semibold tracking-tight text-ink">
               {verdict.headline}
             </h2>
             <p className="truncate text-label text-ink-3">

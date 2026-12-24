@@ -43,7 +43,7 @@ export function ProjectHeader({
 }) {
   return (
     <header
-      className={`border-b border-line bg-surface${sticky ? ' md:sticky md:top-0 md:z-(--z-sticky)' : ''}`}
+      className={`border-b border-line bg-surface${sticky ? ' md:sticky md:top-0 md:z-(--z-sticky) short:static' : ''}`}
     >
       <AccountBar email={email} demo={demo} onSignedOut={onSignedOut}>
         <nav
@@ -52,7 +52,7 @@ export function ProjectHeader({
         >
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-ink max-sm:hidden fine:min-h-0"
+            className="inline-flex min-h-11 min-w-11 items-center transition-colors duration-(--duration-fast) hover:text-ink max-sm:hidden fine:min-h-0 fine:min-w-0"
           >
             Groups
           </Link>

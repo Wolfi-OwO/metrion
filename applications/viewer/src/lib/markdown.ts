@@ -228,15 +228,17 @@ export function renderDocumentPage(title: string, lang: string, bodyHtml: string
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 1rem/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
+@media (min-width: 2200px) and (min-height: 1200px) { html { font-size: 112.5%; } }
+@media (min-width: 3000px) and (min-height: 1700px) { html { font-size: 150%; } }
 header.site { background: var(--surface); border-bottom: 1px solid var(--line); }
 header.site nav {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.5rem;
   max-width: 46rem; margin: 0 auto; padding: 0.5rem 1.5rem; font-size: 0.875rem;
 }
-header.site a { color: var(--ink-2); text-decoration: none; padding: 0.625rem 0; }
+header.site a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--ink-2); text-decoration: none; }
 header.site a:hover { color: var(--ink); }
 header.site a.brand {
   display: inline-flex; align-items: center; gap: 0.5rem; margin-right: auto;

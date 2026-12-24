@@ -58,8 +58,8 @@ export function AccountBar({
   };
 
   return (
-    <div className="flex items-center gap-x-4 page py-1 sm:gap-x-6">
-      <div className="flex min-w-0 items-center gap-x-4">
+    <div className="flex items-center gap-x-4 page py-1 max-[22.5rem]:gap-x-2 sm:gap-x-6">
+      <div className="flex min-w-0 items-center gap-x-4 max-[22.5rem]:gap-x-2">
         <Brand />
         {children}
       </div>

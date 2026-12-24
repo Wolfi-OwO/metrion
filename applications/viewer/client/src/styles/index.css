@@ -74,6 +74,9 @@
 /* A mouse on a wide screen may have smaller controls; a finger keeps 44px whatever the width. */
 @custom-variant fine (@media (min-width: 48rem) and (pointer: fine));
 
+/* A phone on its side: fixed bars would leave a third of the screen for the page, so they scroll away. */
+@custom-variant short (@media (max-height: 30rem));
+
 @theme {
   /* Dark is the default: the tokens Tailwind generates utilities from. The
      light theme below overrides the same custom properties on :root, which is
@@ -143,16 +146,16 @@
        label    controls, table headers, eyebrows, mono values */
   --text-display: clamp(2rem, 1.2rem + 3vw, 3rem);
   --text-display--line-height: 1.08;
-  --text-page: 24px;
-  --text-page--line-height: 32px;
-  --text-heading: 16px;
-  --text-heading--line-height: 24px;
-  --text-body: 14px;
-  --text-body--line-height: 22px;
-  --text-label: 12px;
-  --text-label--line-height: 20px;
-  --text-meta: 12px;
-  --text-meta--line-height: 20px;
+  --text-page: 1.5rem;
+  --text-page--line-height: 2rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.25rem;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.25rem;
 
   /* Two radii and a pill. Controls are what a cursor lands on; surfaces are
      what holds them. */
@@ -174,7 +177,7 @@
      at 1920 - measured, not felt. The container now only stops growing at
      1920px, so up to that width the margin IS the gutter. */
   --spacing-gutter: clamp(16px, 2.5vw, 32px);
-  --container-page: 1920px;
+  --container-page: 120rem;
 
   /* Stacking, one ladder: sticky page chrome < the pinned footer < popovers
      (the footer's Legal menu, tooltips). Nothing else may take a z-index, so
@@ -269,11 +272,11 @@
    phone; 41px = the 40px row + the border from `lg`, the same bar height as the other apps.
    The inset is the iPhone home indicator (0 unless the page is standalone). */
 :root {
-  --footer-h: calc(45px + env(safe-area-inset-bottom, 0px));
+  --footer-h: calc(2.8125rem + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 1024px) {
   :root {
-    --footer-h: calc(41px + env(safe-area-inset-bottom, 0px));
+    --footer-h: calc(2.5625rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -288,6 +291,19 @@ html {
   /* Stops iOS from inflating text in landscape and keeps the measured type
      scale true. */
   -webkit-text-size-adjust: 100%;
+}
+
+/* Large and 4K monitors are read from further away than a laptop: type, spacing and the page width
+   grow together because all of them are in rem. */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1700px) {
+  html {
+    font-size: 150%;
+  }
 }
 
 body {
@@ -608,6 +624,7 @@ input:focus-visible + span {
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
+  min-height: 2.75rem;
 }
 .skip-link:focus {
   transform: none;

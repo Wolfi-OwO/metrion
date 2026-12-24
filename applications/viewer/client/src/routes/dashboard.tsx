@@ -152,7 +152,10 @@ export default function DashboardRoute({
       <header className="border-b border-line bg-surface">
         <AccountBar email={user.email} demo={user.demo} onSignedOut={onSignedOut}>
           {!user.demo && (
-            <Link to="/assistant" className="text-ink-2 hover:text-ink">
+            <Link
+              to="/assistant"
+              className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink fine:min-h-0"
+            >
               Assistant
             </Link>
           )}
