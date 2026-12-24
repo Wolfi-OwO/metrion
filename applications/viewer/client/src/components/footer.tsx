@@ -107,7 +107,7 @@ function LegalDisclosure() {
       {open && (
         <div
           id="footer-legal"
-          className="absolute right-0 bottom-full z-(--z-popover) mb-2 w-64 rounded-surface border border-line bg-surface p-2 shadow-popover"
+          className="popover-in absolute right-0 bottom-full z-(--z-popover) mb-2 w-64 rounded-surface border border-line bg-surface p-2 shadow-popover"
         >
           <LegalLinks onNavigate={() => setOpen(false)} className="flex flex-col" />
           <p className="border-t border-line px-2 pt-2 pb-1 text-meta text-ink-3">{COPYRIGHT}</p>
@@ -133,7 +133,7 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Wolfi-OwO/metrion, version ${__APP_VERSION__}, source on GitHub`}
-          className="group inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="group inline-flex min-h-11 items-center rounded-lg fine:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-bg px-2.5 py-1 font-mono leading-5 text-ink-3 transition-colors duration-200 group-hover:border-accent">
             <CodeIcon />

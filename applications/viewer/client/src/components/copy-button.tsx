@@ -30,7 +30,15 @@ export function CopyButton({
       variant="quiet"
       onClick={() => void copyText(typeof text === 'function' ? text() : text).then(setCopied)}
     >
-      <span aria-live="polite">{copied ? 'Copied' : label}</span>
+      <span aria-live="polite">
+        {/* Keyed so the confirmation arrives as a new word, not a silent swap. */}
+        <span
+          key={String(copied)}
+          className={`inline-block ${copied ? 'enter text-text-success' : ''}`}
+        >
+          {copied ? 'Copied' : label}
+        </span>
+      </span>
     </Button>
   );
 }

@@ -52,7 +52,7 @@ export function ProjectHeader({
         >
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-ink max-sm:hidden md:min-h-0"
+            className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-ink max-sm:hidden fine:min-h-0"
           >
             Groups
           </Link>

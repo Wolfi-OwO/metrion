@@ -116,7 +116,7 @@ function EdgeEditor({
           {candidates.map((app) => (
             <label
               key={app.id}
-              className="flex min-h-11 items-center gap-3 text-body text-ink md:min-h-8"
+              className="flex min-h-11 items-center gap-3 text-body text-ink fine:min-h-8"
             >
               <input
                 type="checkbox"
@@ -255,7 +255,7 @@ function GraphNode({
         // here would silently drop the class's border/background easing.
         transition: 'opacity var(--duration-fast) var(--ease-instrument)',
       }}
-      className={`group relative flex min-h-11 flex-col justify-center overflow-hidden rounded-control border py-2 pr-3 pl-4 text-left transition-colors md:min-h-0 ${
+      className={`group relative flex min-h-11 flex-col justify-center overflow-hidden rounded-control border py-2 pr-3 pl-4 text-left transition-colors fine:min-h-0 ${
         selected
           ? 'border-accent bg-accent/8'
           : isRoot
@@ -267,7 +267,9 @@ function GraphNode({
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1 ${STRIPE[app.effectiveStatus]}`}
       />
-      <span className="line-clamp-2 text-body font-medium break-words text-ink">{appLabel(app)}</span>
+      <span className="line-clamp-2 text-body font-medium break-words text-ink">
+        {appLabel(app)}
+      </span>
       <span
         className={`flex flex-wrap items-center gap-x-2 text-label ${
           app.effectiveStatus === 'ok'
@@ -316,7 +318,7 @@ function NameList({
                 <button
                   type="button"
                   onClick={() => onSelect(id)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-raised px-3 text-label text-ink transition-colors hover:border-control md:min-h-8"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-raised px-3 text-label text-ink transition-colors hover:border-control fine:min-h-8"
                 >
                   <span
                     aria-hidden="true"

@@ -71,6 +71,9 @@
   `npm run contrast` (scripts/contrast.mjs), for both themes. Change a value
   here and that script tells you whether it still clears 4.5:1.
 */
+/* A mouse on a wide screen may have smaller controls; a finger keeps 44px whatever the width. */
+@custom-variant fine (@media (min-width: 48rem) and (pointer: fine));
+
 @theme {
   /* Dark is the default: the tokens Tailwind generates utilities from. The
      light theme below overrides the same custom properties on :root, which is
@@ -499,36 +502,43 @@ input:focus-visible + span {
    moving anything. */
 @layer components {
   .ghost {
+    position: relative;
+    overflow: hidden;
     display: inline-block;
     vertical-align: top;
     border-radius: var(--radius-control);
     background-color: var(--color-raised);
+  }
+
+  /* The light band is its own layer moved by transform, so a screenful of placeholders costs no repaint. */
+  .ghost::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 60%;
     background-image: linear-gradient(
       90deg,
-      transparent 0%,
-      color-mix(in srgb, var(--color-ink) 7%, transparent) 50%,
-      transparent 100%
+      transparent,
+      color-mix(in srgb, var(--color-ink) 7%, transparent),
+      transparent
     );
-    background-repeat: no-repeat;
-    background-size: 60% 100%;
     animation: ghost-shimmer calc(var(--duration-base) * 6) var(--ease-instrument) infinite;
   }
 }
 @keyframes ghost-shimmer {
   from {
-    background-position: -120% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: 220% 0;
+    transform: translateX(200%);
   }
 }
 /* Reduced motion gets the static tone and no travelling band. The blanket rule
    above would only freeze the shimmer mid-sweep. */
 @media (prefers-reduced-motion: reduce) {
   @layer components {
-    .ghost {
-      animation: none;
-      background-image: none;
+    .ghost::after {
+      display: none;
     }
   }
 }
@@ -605,4 +615,38 @@ input:focus-visible + span {
 }
 main:focus {
   outline: none;
+}
+
+/* Things that open in answer to a press. Each starts from where it came: a disclosure's body from under its summary,
+   the footer menu from the corner its button is in. */
+details[open] > :not(summary) {
+  animation: rise-in var(--duration-base) var(--ease-instrument) both;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.popover-in {
+  transform-origin: bottom right;
+  animation: popover-in var(--duration-fast) var(--ease-instrument);
+}
+
+/* A status that flips while you watch. */
+.status-changed {
+  animation: popover-in var(--duration-base) var(--ease-instrument) 2;
+}
+
+/* A finger gets the press it can see under itself. */
+button:not(:disabled),
+a[class*='rounded-control'] {
+  transition-property: color, background-color, border-color, opacity, transform;
+}
+
+button:not(:disabled):active,
+a[class*='rounded-control']:active {
+  transform: scale(0.97);
 }

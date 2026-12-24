@@ -18,6 +18,7 @@ import {
   formatTick,
   formatTimestamp,
   formatValue,
+  unitTitle,
   niceAxis,
 } from '../lib/format.ts';
 import type { GridRow, TimeRange } from '../lib/range.ts';
@@ -201,15 +202,15 @@ export function MetricChart({
   return (
     <section className="border-t border-line py-4 first:border-t-0">
       <header className="page flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <h2 className="flex items-center gap-2 font-mono text-label tracking-eyebrow text-ink-2 uppercase">
+        <h2 className="flex items-center gap-2 text-label font-semibold text-ink">
           <UnitIcon unit={group.unit} />
-          {group.unit ?? 'unitless'}
+          {unitTitle(group.unit)}
         </h2>
-        <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+        <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-0 max-sm:w-full">
           {group.series.map((series) => {
             const off = hidden.has(series.name);
             return (
-              <li key={series.name}>
+              <li key={series.name} className="max-sm:w-full">
                 {/* A button, so the legend is also the control: a chip that
                     names the series, shows its last reading and its range, and
                     hides its line on click. `whitespace-nowrap` keeps "4 330
@@ -218,13 +219,13 @@ export function MetricChart({
                   type="button"
                   onClick={() => toggle(series.name)}
                   aria-pressed={!off}
-                  className={`flex min-h-11 items-center gap-2 rounded-control px-2 whitespace-nowrap transition-colors hover:bg-raised md:min-h-7 ${
+                  className={`flex min-h-11 items-center gap-2 rounded-control px-2 whitespace-nowrap transition-colors max-sm:w-full hover:bg-raised fine:min-h-7 ${
                     off ? 'opacity-45' : ''
                   }`}
                 >
                   <SeriesSwatch series={series} />
                   <span className="font-mono text-label text-ink-2">{series.name}</span>
-                  <span className="font-mono text-label text-ink">
+                  <span className="font-mono text-label text-ink max-sm:ml-auto">
                     {series.last === null ? '-' : formatValue(series.last, group.unit)}
                   </span>
                   {series.min !== null && series.max !== null && series.min !== series.max && (
@@ -243,7 +244,10 @@ export function MetricChart({
           The svg <title> above names the chart; this carries the readings. */}
       <p className="sr-only">{describe(group)}</p>
 
-      <div className={`page ${showAxis ? 'h-44' : 'h-36'}`}>
+      {/* A yes/no line carries one bit, so it gets less height than a measurement. */}
+      <div
+        className={`page ${group.unit === 'bool' ? (showAxis ? 'h-28' : 'h-20') : showAxis ? 'h-44' : 'h-36'}`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={group.rows}

@@ -177,3 +177,15 @@ export function formatDuration(seconds: number): string {
   if (seconds < 86_400) return `${seconds / 3600} h`;
   return `${seconds / 86_400} d`;
 }
+
+const UNIT_TITLES: Record<string, string> = {
+  percent: 'Percent',
+  count: 'Count',
+  'bytes/s': 'Bytes per second',
+  bool: 'Yes or no',
+};
+
+/** A strip's heading. A unit that is already a symbol ("MiB", "ms") is left alone: its case carries meaning. */
+export function unitTitle(unit: string | null): string {
+  return unit === null ? 'No unit' : (UNIT_TITLES[unit] ?? unit);
+}

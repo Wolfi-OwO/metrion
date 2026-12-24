@@ -160,7 +160,7 @@ export default function DashboardRoute({
       </header>
       <main id="main" tabIndex={-1} className="flex-1">
         <div className="enter page py-8">
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 md:min-h-9">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 fine:min-h-9">
             <h1 className="mr-auto text-page font-semibold tracking-tight text-ink">Groups</h1>
             {filterable && <ProjectFilter inputRef={filterRef} query={query} onChange={setQuery} />}
             {showNew && (
@@ -325,7 +325,7 @@ function ProjectFilter({
             event.currentTarget.blur();
           }
         }}
-        className="min-h-11 w-full rounded-control border border-control bg-surface pr-8 pl-3 font-mono text-label text-ink placeholder:text-ink-3 md:min-h-9"
+        className="min-h-11 w-full rounded-control border border-control bg-surface pr-8 pl-3 font-mono text-label text-ink placeholder:text-ink-3 fine:min-h-9"
       />
       <kbd
         aria-hidden="true"

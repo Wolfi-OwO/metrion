@@ -301,7 +301,7 @@ function ProjectMetricsPanel({
         <div className="border-t border-line py-4">
           <div className="page text-meta text-ink-3">
             <details className="group">
-              <summary className="flex min-h-11 list-none items-center gap-2 text-label text-ink-2 transition-colors hover:text-ink md:min-h-8 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 list-none items-center gap-2 text-label text-ink-2 transition-colors hover:text-ink fine:min-h-8 [&::-webkit-details-marker]:hidden">
                 <ChevronIcon className="shrink-0 text-ink-3 transition-transform group-open:rotate-90" />
                 How to read this data
               </summary>

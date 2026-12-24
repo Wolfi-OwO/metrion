@@ -44,7 +44,7 @@ export function Field({
         id={id}
         aria-invalid={error != null}
         aria-describedby={describedBy}
-        className={`min-h-11 rounded-control border border-control bg-surface px-3 font-mono text-label text-ink placeholder:text-ink-3 aria-[invalid=true]:border-status-critical md:min-h-9 ${inputClassName}`}
+        className={`min-h-11 rounded-control border border-control bg-surface px-3 font-mono text-label text-ink placeholder:text-ink-3 aria-[invalid=true]:border-status-critical fine:min-h-9 ${inputClassName}`}
         {...inputProps}
       />
       {error && (

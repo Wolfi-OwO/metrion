@@ -211,8 +211,8 @@ function ProjectRowSkeleton() {
         </div>
       </div>
       <div className="col-span-2 grid grid-cols-2 gap-2 md:flex md:justify-end xl:col-span-1">
-        <Ghost className="h-11 md:h-9 md:w-24" />
-        <Ghost className="h-11 md:h-9 md:w-20" />
+        <Ghost className="h-11 fine:h-9 md:w-24" />
+        <Ghost className="h-11 fine:h-9 md:w-20" />
       </div>
     </li>
   );

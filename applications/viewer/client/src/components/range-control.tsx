@@ -19,12 +19,12 @@ export function RangeControl({
   onChange: (next: RangePreset) => void;
 }) {
   return (
-    <fieldset className="flex items-center gap-1 rounded-control bg-raised p-1">
+    <fieldset className="flex items-center gap-1 rounded-control bg-raised p-1 max-sm:w-full">
       <legend className="sr-only">Time range</legend>
       {RANGE_PRESETS.map((preset) => {
         const selected = preset.id === value.id;
         return (
-          <label key={preset.id} className="relative">
+          <label key={preset.id} className="relative max-sm:flex-1">
             <input
               type="radio"
               name="range"
@@ -38,7 +38,7 @@ export function RangeControl({
               className="peer sr-only"
             />
             <span
-              className={`flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-control px-3 font-mono text-label transition-colors md:min-h-7 md:min-w-0 ${
+              className={`flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-control px-3 font-mono text-label transition-colors fine:min-h-7 fine:min-w-0 ${
                 selected ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
               }`}
             >

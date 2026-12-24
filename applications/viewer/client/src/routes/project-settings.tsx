@@ -145,7 +145,7 @@ function JustCreatedKey({ apiKey, onDone }: { apiKey: string; onDone: () => void
             autoComplete="off"
             value={apiKey}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-h-11 w-full min-w-0 flex-1 rounded-control border border-control bg-bg px-3 font-mono text-label text-ink sm:w-auto md:min-h-9"
+            className="min-h-11 w-full min-w-0 flex-1 rounded-control border border-control bg-bg px-3 font-mono text-label text-ink sm:w-auto fine:min-h-9"
           />
           <CopyButton text={apiKey} />
         </div>
@@ -231,7 +231,7 @@ export default function ProjectSettingsRoute() {
 
   return (
     <ProjectShell auth={auth} lookup={lookup} projectId={projectId ?? ''}>
-      {(project) => (
+      {(project, _email, _onSignedOut, demo) => (
         <main id="main" tabIndex={-1} className="enter page flex-1 py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -244,7 +244,7 @@ export default function ProjectSettingsRoute() {
                 write.
               </p>
             </div>
-            {!justCreated && (keysLoading || keys.length > 0) && (
+            {!demo && !justCreated && (keysLoading || keys.length > 0) && (
               <Button
                 variant="primary"
                 onClick={() => handleCreate(project)}
@@ -312,17 +312,20 @@ export default function ProjectSettingsRoute() {
                   No keys for this group yet
                 </h3>
                 <p className="mt-2 max-w-prose text-body text-ink-2">
-                  A collector needs one to send metrics here. The key is shown once, right after you
-                  create it - copy it before you leave the page.
+                  {demo
+                    ? 'The demo is read-only, so it cannot create one. In your own group a key is shown once, right after you create it.'
+                    : 'A collector needs one to send metrics here. The key is shown once, right after you create it - copy it before you leave the page.'}
                 </p>
-                <Button
-                  className="mt-6"
-                  variant="primary"
-                  onClick={() => handleCreate(project)}
-                  loading={creating}
-                >
-                  {creating ? 'Creating…' : 'Create your first key'}
-                </Button>
+                {!demo && (
+                  <Button
+                    className="mt-6"
+                    variant="primary"
+                    onClick={() => handleCreate(project)}
+                    loading={creating}
+                  >
+                    {creating ? 'Creating…' : 'Create your first key'}
+                  </Button>
+                )}
               </div>
             )}
 
