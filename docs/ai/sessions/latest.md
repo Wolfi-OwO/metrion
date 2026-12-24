@@ -15,6 +15,7 @@ Done on `ui-rounds` (local commits only): draggable shared-clock chart on the la
 graph where it does not fit sideways, phone layout of the metrics screen, compact control sizes keyed to the pointer
 instead of the width, motion for things that open or change, "projects" wording renamed to "groups", read-only key page
 in the demo, hard line breaks on the legal pages.
+Screen sizes from 320x568 to 5120x1440 checked; fixed bars scroll away in short landscape and type scales up on 4K.
 Not done: nothing pushed, merged, released or deployed.
 Still open from October: the pods toggle on the metrics page was never checked in a browser.
 
