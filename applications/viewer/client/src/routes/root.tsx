@@ -2,10 +2,10 @@ import { useOutletContext } from 'react-router-dom';
 import { PublicHeader } from '../components/public-header.tsx';
 import type { AuthState } from '../lib/use-auth.ts';
 import DashboardRoute from './dashboard.tsx';
-import LandingRoute from './landing.tsx';
+import LoginRoute from './login.tsx';
 
 /**
- * `/` is one URL with two screens behind it: the marketing landing page for
+ * `/` is one URL with two screens behind it: the sign-in screen for
  * a signed-out visitor, the project list for a signed-in one. Splitting them
  * into two routes would need a redirect either way for a bookmark to `/`,
  * which is worse than the one status check this does instead.
@@ -35,5 +35,5 @@ export default function RootRoute() {
     return <DashboardRoute user={auth.user} onSignedOut={auth.refresh} />;
   }
 
-  return <LandingRoute />;
+  return <LoginRoute />;
 }

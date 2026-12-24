@@ -13,7 +13,7 @@ import type { Status } from '../api/client.ts';
  *   load-bearing there rather than decoration, and why it keeps its own
  *   shape instead of joining the stroke family above.
  *
- * The three OAuth provider marks in `routes/landing.tsx` are NOT here: they
+ * The three OAuth provider marks in `routes/login.tsx` are NOT here: they
  * are licensed brand marks under each provider's own guidelines, not this
  * app's icon language, and stay exactly where and as they are.
  */

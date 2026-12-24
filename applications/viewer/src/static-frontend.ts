@@ -42,7 +42,7 @@ const SERVER_PATH_SEGMENTS = new Set(['api', 'docs', 'openapi.json']);
  */
 const LANDING_SNAPSHOT =
   '<div data-prerender style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">' +
-  '<h1>One shared time axis for every server you run.</h1>' +
+  '<h1>Sign in to metrion</h1><p>One shared time axis for every server you run.</p>' +
   '<p>metrion collects CPU, memory, disk, network and per-container metrics once a minute and lines every reading up against the same clock, so a CPU spike and a network spike read as one instant, not two dashboards you have to cross-reference by hand.</p></div>';
 
 /** Fills the empty root of the built index.html for "/" only; every other path keeps the file as built. */
