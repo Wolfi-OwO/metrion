@@ -48,7 +48,9 @@ export default function AboutRoute() {
               <div>
                 <p className="text-label text-ink-3">
                   Signing in creates your account. Then: a group, an API key, one curl.{' '}
-                  <Link to="/">Sign in</Link>
+                  <Link to="/" className="font-medium text-ink underline">
+                    Sign in
+                  </Link>
                 </p>
               </div>
             </div>
