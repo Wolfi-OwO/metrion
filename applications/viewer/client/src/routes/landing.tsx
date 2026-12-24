@@ -1,5 +1,6 @@
 import { CodeSnippet } from '../components/code-snippet.tsx';
 import { PublicHeader } from '../components/public-header.tsx';
+import { TimeAxisPreview } from '../components/time-axis-preview.tsx';
 import { buttonClassName } from '../components/states.tsx';
 
 /**
@@ -110,111 +111,14 @@ function SignInButtons() {
 /** The demo is a route of this app with bundled data: no sign-in, no session, nothing to fail. */
 function TryDemo() {
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <a href="/demo" className={buttonClassName('primary')}>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a href="/demo" className={`${buttonClassName('primary')} max-sm:w-full`}>
         Try the demo
       </a>
       <p className="text-label text-ink-3">
         No account. Sample data from a made-up server, read-only.
       </p>
     </div>
-  );
-}
-
-/** A small deterministic wave: `spike` is where the shared event lands, so
- * the three strips below can all show it at the same x - the whole pitch. */
-function wave(seed: number, amplitude: number, spikeHeight: number, width: number, height: number) {
-  const points: string[] = [];
-  const count = 48;
-  for (let i = 0; i <= count; i += 1) {
-    const x = (i / count) * width;
-    const t = i / count;
-    const base = 0.35 + 0.12 * Math.sin(t * 9 + seed) + 0.06 * Math.sin(t * 23 + seed * 2);
-    const spike = Math.exp(-(((t - 0.7) / 0.035) ** 2)) * spikeHeight;
-    const y = height - (base * amplitude + spike) * height;
-    points.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`);
-  }
-  return points.join(' ');
-}
-
-const PREVIEW_STRIPS = [
-  {
-    name: 'cpu.usage',
-    value: '83%',
-    color: 'var(--color-series-1)',
-    dash: undefined,
-    seed: 1,
-    spike: 0.5,
-  },
-  {
-    name: 'memory.used',
-    value: '6.4 GiB',
-    color: 'var(--color-series-2)',
-    dash: '5 3',
-    seed: 4,
-    spike: 0.22,
-  },
-  {
-    name: 'net.rx',
-    value: '24 MiB/s',
-    color: 'var(--color-series-3)',
-    dash: '2 3',
-    seed: 7,
-    spike: 0.55,
-  },
-] as const;
-
-/**
- * The hero's right half: three strips on one clock with a crosshair through
- * the same instant, drawn the way the product draws them. A CPU spike, a
- * memory step and a network burst line up because they share an axis - the
- * pitch of the headline, shown rather than described. Static SVG, not
- * recharts: nothing here is interactive, and the chart library is payload a
- * signed-out visitor has not earned yet.
- */
-function TimeAxisPreview() {
-  const width = 440;
-  const height = 64;
-  const crosshair = 0.7 * width;
-  return (
-    <figure
-      className="relative rounded-surface border border-line bg-surface p-4 shadow-raised md:p-6"
-      aria-label="Three metrics - CPU usage, memory used and network receive rate - plotted on one shared time axis with a crosshair through a single instant"
-    >
-      <div className="space-y-4" aria-hidden="true">
-        {PREVIEW_STRIPS.map((strip) => (
-          <div key={strip.name}>
-            <div className="flex items-baseline justify-between font-mono text-label">
-              <span className="text-ink-2">{strip.name}</span>
-              <span className="text-ink">{strip.value}</span>
-            </div>
-            <svg viewBox={`0 0 ${width} ${height}`} className="mt-1 w-full">
-              {[16, 32, 48].map((y) => (
-                <line key={y} x1="0" y1={y} x2={width} y2={y} stroke="var(--color-line)" />
-              ))}
-              <path
-                d={wave(strip.seed, 0.8, strip.spike, width, height)}
-                fill="none"
-                stroke={strip.color}
-                strokeWidth="1.5"
-                strokeDasharray={strip.dash}
-              />
-              <line
-                x1={crosshair}
-                y1="0"
-                x2={crosshair}
-                y2={height}
-                stroke="var(--color-control)"
-              />
-            </svg>
-          </div>
-        ))}
-      </div>
-      <figcaption className="mt-4 flex items-center justify-between font-mono text-label text-ink-3">
-        <span>one clock, three metrics</span>
-        <span>14:32</span>
-      </figcaption>
-    </figure>
   );
 }
 
@@ -225,30 +129,33 @@ export default function LandingRoute() {
         <span className="font-mono text-meta text-ink-3">v{__APP_VERSION__}</span>
       </PublicHeader>
 
-      <main id="main" tabIndex={-1} className="enter flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <section className="border-b border-line">
-          <div className="page grid gap-12 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
-            <div>
-              <h1 className="max-w-[20ch] text-display font-semibold tracking-tight text-balance text-ink">
+          {/* Source order is the phone order: the claim, the demonstration of it, then signing in. On a wide screen
+              the demonstration sits beside both. */}
+          <div className="page grid gap-x-16 gap-y-10 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:content-center lg:py-12">
+            <div className="lg:self-end">
+              <h1 className="rise max-w-[20ch] text-display font-semibold tracking-tight text-balance text-ink">
                 One shared time axis for every server you run.
               </h1>
-              <p className="mt-6 max-w-prose text-body text-ink-2">
+              <p className="rise mt-6 max-w-prose text-body text-ink-2 [--rise-order:1]">
                 metrion collects CPU, memory, disk, network and per-container metrics once a minute
                 and lines every reading up against the same clock, so a CPU spike and a network
                 spike read as one instant, not two dashboards you have to cross-reference by hand.
               </p>
-              <div className="mt-8 max-w-lg">
+              <div className="rise mt-8 [--rise-order:2]">
                 <TryDemo />
-                <div className="mt-8">
-                  <SignInButtons />
-                </div>
-                <p className="mt-4 text-label text-ink-3">
-                  Signing in creates your account. Then: a group, an API key, one curl.
-                </p>
               </div>
             </div>
 
-            <TimeAxisPreview />
+            <TimeAxisPreview className="rise [--rise-order:3] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
+
+            <div className="rise max-w-lg [--rise-order:4] lg:self-start">
+              <SignInButtons />
+              <p className="mt-4 text-label text-ink-3">
+                Signing in creates your account. Then: a group, an API key, one curl.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -279,7 +186,7 @@ export default function LandingRoute() {
             <p className="mt-4">
               <a
                 href="https://github.com/Wolfi-OwO/metrion#readme"
-                className="text-body font-medium text-accent underline-offset-2 hover:underline"
+                className="inline-flex min-h-11 items-center text-body font-medium text-accent underline-offset-2 hover:underline"
               >
                 Setup steps on GitHub
               </a>
