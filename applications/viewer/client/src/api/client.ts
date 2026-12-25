@@ -376,10 +376,14 @@ export interface StatusEvent {
   readonly at: string;
 }
 
-export function fetchStatusEvents(projectId: string, signal: AbortSignal): Promise<StatusEvent[]> {
+export function fetchStatusEvents(
+  projectId: string,
+  signal: AbortSignal,
+  limit = 50,
+): Promise<StatusEvent[]> {
   return getJson<{ events: StatusEvent[] }>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/status/events`,
-    new URLSearchParams(),
+    new URLSearchParams({ limit: String(limit) }),
     signal,
   ).then((body) => body.events);
 }

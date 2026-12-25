@@ -1,3 +1,4 @@
+import { HistoryPanel } from '../components/history-panel.tsx';
 import { useEffect, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import {
@@ -332,24 +333,30 @@ function ProjectStatusPanel({ project, demo }: { project: Project; demo: boolean
           <Count status="ok" value={summary.counts.ok} />
         </div>
 
-        <section className="mt-12" aria-labelledby="dependencies-heading">
-          <h2
-            id="dependencies-heading"
-            className="text-heading font-semibold tracking-tight text-ink"
-          >
-            Dependencies
-          </h2>
-          <p className="mt-1 mb-4 max-w-prose text-body text-ink-2">
-            Effective status folds in everything an application depends on, so an outage shows up
-            downstream of its cause.
-          </p>
-          <DependencyGraph
-            projectId={project.id}
-            applications={applications}
-            onChanged={status.reload}
-            readOnly={demo}
-          />
-        </section>
+        <div className="min-[3000px]:grid min-[3000px]:grid-cols-2 min-[3000px]:items-start min-[3000px]:gap-8">
+          <div className="mt-10">
+            <HistoryPanel projects={[project]} />
+          </div>
+
+          <section className="mt-12 min-[3000px]:mt-10" aria-labelledby="dependencies-heading">
+            <h2
+              id="dependencies-heading"
+              className="text-heading font-semibold tracking-tight text-ink"
+            >
+              Dependencies
+            </h2>
+            <p className="mt-1 mb-4 max-w-prose text-body text-ink-2">
+              Effective status folds in everything an application depends on, so an outage shows up
+              downstream of its cause.
+            </p>
+            <DependencyGraph
+              projectId={project.id}
+              applications={applications}
+              onChanged={status.reload}
+              readOnly={demo}
+            />
+          </section>
+        </div>
 
         <section className="mt-12" aria-labelledby="applications-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">

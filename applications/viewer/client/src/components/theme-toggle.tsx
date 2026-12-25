@@ -15,7 +15,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-raised hover:text-ink md:h-9 md:w-9"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-raised hover:text-ink fine:h-9 fine:w-9"
     >
       {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
     </button>

@@ -62,7 +62,7 @@ export type ButtonTone = 'default' | 'danger';
 // 44px tall on a phone (a finger), 36px from md up (a cursor). One height
 // rule for every button, so no control in the app is under the touch minimum.
 const BUTTON_BASE =
-  'inline-flex min-h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 text-label font-medium transition-colors md:min-h-9 md:px-3 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-70';
+  'inline-flex min-h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 text-label font-medium transition-colors fine:min-h-9 fine:px-3 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-70';
 
 // Primary is the one filled brand-colour button on a screen. Secondary is a
 // raised chip. Quiet has no chrome at all until hovered - most buttons in a

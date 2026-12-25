@@ -9,7 +9,7 @@ export function Brand() {
   return (
     <Link
       to="/"
-      className="inline-flex min-h-11 items-center gap-2 text-heading font-semibold tracking-tight text-ink md:min-h-9"
+      className="inline-flex min-h-11 items-center gap-2 text-heading font-semibold tracking-tight text-ink fine:min-h-9"
     >
       <svg
         viewBox="0 0 20 20"

@@ -31,7 +31,7 @@ import { Button } from './states.tsx';
 // number inputs whose hint/error swap rather than stack (`Field` always
 // shows description and error together, which does not fit that toggle).
 const CONTROL_CLASS =
-  'min-h-11 w-full rounded-control border border-control bg-surface px-3 font-mono text-label text-ink md:min-h-9';
+  'min-h-11 w-full rounded-control border border-control bg-surface px-3 font-mono text-label text-ink fine:min-h-9';
 
 function fieldsFrom(threshold?: Threshold): ThresholdFormFields {
   return {
@@ -184,7 +184,7 @@ function ThresholdEditor({
 
       <fieldset className="mb-3 flex flex-col gap-2">
         <legend className="mb-1 text-label text-ink-2">Direction</legend>
-        <label className="flex min-h-11 items-start gap-3 text-body text-ink md:min-h-0">
+        <label className="flex min-h-11 items-start gap-3 text-body text-ink fine:min-h-0">
           <input
             type="radio"
             name="threshold-direction"
@@ -198,7 +198,7 @@ function ThresholdEditor({
             threshold.
           </span>
         </label>
-        <label className="flex min-h-11 items-start gap-3 text-body text-ink md:min-h-0">
+        <label className="flex min-h-11 items-start gap-3 text-body text-ink fine:min-h-0">
           <input
             type="radio"
             name="threshold-direction"
@@ -307,7 +307,7 @@ function ThresholdEditor({
         </div>
       </div>
 
-      <label className="mb-4 flex min-h-11 items-center gap-3 text-body text-ink md:min-h-0">
+      <label className="mb-4 flex min-h-11 items-center gap-3 text-body text-ink fine:min-h-0">
         <input
           className="h-4 w-4 accent-accent"
           type="checkbox"

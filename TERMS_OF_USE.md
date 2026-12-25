@@ -1,6 +1,6 @@
 # Terms of Use (Nutzungsbedingungen)
 
-**metrion — server supervision platform**
+**metrion — server supervision platform**\
 Effective: 2026-10-03
 
 Operator: Phillip Kofler, Fürnitz, Kärnten, Österreich — see `IMPRESSUM.md`.

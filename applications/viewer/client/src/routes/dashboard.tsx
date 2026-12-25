@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ApiError, createProject, type MeResponse, type Project } from '../api/client.ts';
 import { AccountBar } from '../components/account-bar.tsx';
 import { Field } from '../components/field.tsx';
+import { HistoryPanel } from '../components/history-panel.tsx';
 import { OverviewBand, OverviewBandSkeleton } from '../components/overview-band.tsx';
 import { ProjectList, ProjectListSkeleton } from '../components/project-list.tsx';
 import { ProjectsEmpty } from '../components/projects-empty.tsx';
@@ -152,7 +153,10 @@ export default function DashboardRoute({
       <header className="border-b border-line bg-surface">
         <AccountBar email={user.email} demo={user.demo} onSignedOut={onSignedOut}>
           {!user.demo && (
-            <Link to="/assistant" className="text-ink-2 hover:text-ink">
+            <Link
+              to="/assistant"
+              className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink fine:min-h-0"
+            >
               Assistant
             </Link>
           )}
@@ -160,7 +164,7 @@ export default function DashboardRoute({
       </header>
       <main id="main" tabIndex={-1} className="flex-1">
         <div className="enter page py-8">
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 md:min-h-9">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 fine:min-h-9">
             <h1 className="mr-auto text-page font-semibold tracking-tight text-ink">Groups</h1>
             {filterable && <ProjectFilter inputRef={filterRef} query={query} onChange={setQuery} />}
             {showNew && (
@@ -276,20 +280,34 @@ function Loaded({
         </p>
       )}
 
-      <div className={SECTION}>
-        {shown.length > 0 ? (
-          <ProjectList rows={shown} now={now} detailed={summaries !== null} readOnly={readOnly} />
-        ) : (
-          <div className="rounded-surface border border-dashed border-line-strong px-6 py-8">
-            <p className="text-heading font-semibold tracking-tight text-ink">
-              No group matches “{query.trim()}”
-            </p>
-            <p className="mt-1 text-body text-ink-2">
-              Filtering looks at names and slugs. All {projects.length} groups are still there.
-            </p>
-            <Button className="mt-4" onClick={onClearQuery}>
-              Clear filter
-            </Button>
+      <div className="min-[3000px]:grid min-[3000px]:grid-cols-2 min-[3000px]:items-start min-[3000px]:gap-8">
+        <div className={SECTION}>
+          {shown.length > 0 ? (
+            <ProjectList rows={shown} now={now} detailed={summaries !== null} readOnly={readOnly} />
+          ) : (
+            <div className="rounded-surface border border-dashed border-line-strong px-6 py-8">
+              <p className="text-heading font-semibold tracking-tight text-ink">
+                No group matches “{query.trim()}”
+              </p>
+              <p className="mt-1 text-body text-ink-2">
+                Filtering looks at names and slugs. All {projects.length} groups are still there.
+              </p>
+              <Button className="mt-4" onClick={onClearQuery}>
+                Clear filter
+              </Button>
+            </div>
+          )}
+        </div>
+        {shown.length > 0 && (
+          <div className="enter mt-10 min-[3000px]:mt-6">
+            <HistoryPanel
+              // A group with no applications has no line to draw, so it must not use up a slot.
+              projects={rows
+                .filter((row) => row.summary?.applicationCount !== 0)
+                .map((row) => row.project)}
+              visible={new Set(shown.map((row) => row.project.id))}
+              linked
+            />
           </div>
         )}
       </div>
@@ -325,7 +343,7 @@ function ProjectFilter({
             event.currentTarget.blur();
           }
         }}
-        className="min-h-11 w-full rounded-control border border-control bg-surface pr-8 pl-3 font-mono text-label text-ink placeholder:text-ink-3 md:min-h-9"
+        className="min-h-11 w-full rounded-control border border-control bg-surface pr-8 pl-3 font-mono text-label text-ink placeholder:text-ink-3 fine:min-h-9"
       />
       <kbd
         aria-hidden="true"

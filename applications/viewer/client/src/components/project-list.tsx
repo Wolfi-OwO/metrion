@@ -66,7 +66,7 @@ function ProjectRow({ row, now, readOnly }: { row: DashboardRow; now: number; re
             the two buttons below sit above it (`relative`). */}
         <Link
           to={`/projects/${project.id}`}
-          className="block min-h-11 after:absolute after:inset-0 xl:min-h-0"
+          className="block min-h-11 after:absolute after:inset-0 fine:xl:min-h-0"
         >
           <span className="block truncate text-body font-medium text-ink">{project.name}</span>
           <span className="block truncate font-mono text-meta text-ink-3">{project.slug}</span>
@@ -168,7 +168,7 @@ export function ProjectList({
       {/* Explains the two things the drawing cannot say for itself: the order
           and the dashed end of every sparkline. */}
       {detailed && (
-        <p className="mt-3 text-meta text-ink-3">
+        <p className="mt-3 max-w-prose text-meta text-ink-3">
           Sorted by health, then latest data. Activity is samples per hour (UTC); the dashed end is
           the current hour, still filling.
         </p>
@@ -211,8 +211,8 @@ function ProjectRowSkeleton() {
         </div>
       </div>
       <div className="col-span-2 grid grid-cols-2 gap-2 md:flex md:justify-end xl:col-span-1">
-        <Ghost className="h-11 md:h-9 md:w-24" />
-        <Ghost className="h-11 md:h-9 md:w-20" />
+        <Ghost className="h-11 fine:h-9 md:w-24" />
+        <Ghost className="h-11 fine:h-9 md:w-20" />
       </div>
     </li>
   );

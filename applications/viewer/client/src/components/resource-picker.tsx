@@ -45,7 +45,7 @@ const KIND_LABELS: ReadonlyArray<readonly [prefix: string, label: string]> = [
 // control language, plus the truncation and hover this one needs for a value
 // that can be a full hostname.
 const SELECT_CLASS =
-  'min-h-11 max-w-64 truncate rounded-control border border-control bg-surface px-3 font-mono text-label text-ink transition-colors hover:border-ink-3 md:min-h-9';
+  'min-h-11 w-full min-w-0 sm:w-auto sm:max-w-64 truncate rounded-control border border-control bg-surface px-3 font-mono text-label text-ink transition-colors hover:border-ink-3 fine:min-h-9';
 
 /** Which `ScopeIcon` a sub-resource's prefix stands for; `host` covers the
  * whole-server option and anything with no recognised prefix. */
@@ -87,8 +87,8 @@ export function ResourcePicker({
   );
 
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-      <div className="flex flex-col gap-1">
+    <div className="grid w-full grid-cols-2 max-[22.5rem]:grid-cols-1 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-6">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor="server-picker" className="text-label text-ink-2">
           Server
         </label>
@@ -109,7 +109,7 @@ export function ResourcePicker({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor="scope-picker" className="text-label text-ink-2">
           Showing
         </label>
@@ -158,7 +158,7 @@ export function ResourcePicker({
       </div>
 
       {podCount > 1 && (
-        <label className="flex min-h-11 items-center gap-2 text-label text-ink-2 md:min-h-9">
+        <label className="col-span-2 max-[22.5rem]:col-span-1 flex min-h-11 flex-wrap items-center gap-2 text-label text-ink-2 fine:min-h-9">
           <input
             type="checkbox"
             checked={value.allPods === true}

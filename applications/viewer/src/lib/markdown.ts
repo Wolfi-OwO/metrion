@@ -3,7 +3,7 @@
  * documents at the repo root.
  *
  * No dependency: it covers exactly the constructs those files use - headings,
- * bold, emphasis, inline code, unordered and ordered lists, one table,
+ * bold, emphasis, inline code, hard line breaks, unordered and ordered lists, one table,
  * horizontal rules, autolinks and paragraphs - and nothing else. The input is
  * trusted repo content, not user input, so the bar here is rendering
  * correctly, not surviving hostile Markdown. It still escapes HTML, because
@@ -93,7 +93,9 @@ export function renderMarkdown(markdown: string): string {
 
   const closeParagraph = (): void => {
     if (paragraph.length > 0) {
-      html.push('<p>' + renderInline(paragraph.join(' ')) + '</p>');
+      // A trailing backslash is Markdown's hard break: an address is three lines, not one sentence.
+      const lines = paragraph.join(' ').split(/\\ /);
+      html.push('<p>' + lines.map(renderInline).join('<br />') + '</p>');
       paragraph = [];
     }
   };
@@ -226,15 +228,17 @@ export function renderDocumentPage(title: string, lang: string, bodyHtml: string
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 1rem/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
+@media (min-width: 2200px) and (min-height: 1200px) { html { font-size: 112.5%; } }
+@media (min-width: 3000px) and (min-height: 1700px) { html { font-size: 150%; } }
 header.site { background: var(--surface); border-bottom: 1px solid var(--line); }
 header.site nav {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.5rem;
   max-width: 46rem; margin: 0 auto; padding: 0.5rem 1.5rem; font-size: 0.875rem;
 }
-header.site a { color: var(--ink-2); text-decoration: none; padding: 0.625rem 0; }
+header.site a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--ink-2); text-decoration: none; }
 header.site a:hover { color: var(--ink); }
 header.site a.brand {
   display: inline-flex; align-items: center; gap: 0.5rem; margin-right: auto;
@@ -249,6 +253,8 @@ h1 { margin-top: 0; font-size: 1.75rem; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.0625rem; }
 a { color: var(--accent); text-underline-offset: 2px; }
+/* Inline padding widens the finger target without moving the line of text. */
+@media (pointer: coarse) { main a { padding-block: 0.8125rem; } }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 code {
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace; font-size: 0.875em;

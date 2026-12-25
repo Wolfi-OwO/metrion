@@ -20,7 +20,7 @@ export default function App() {
   const auth = useAuth();
 
   return (
-    <div className="flex min-h-dvh flex-col pb-(--footer-h)">
+    <div className="flex min-h-dvh flex-col pb-(--footer-h) short:pb-0">
       <RouteErrorBoundary>
         <Outlet context={auth} />
       </RouteErrorBoundary>

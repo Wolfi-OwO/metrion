@@ -6,13 +6,13 @@ Offenlegung gemäß **§ 5 ECG** und **§ 25 MedienG**, Österreich.
 
 Phillip Kofler
 
-Oberrainer Straße 53b
-9586 Fürnitz
+Oberrainer Straße 53b\
+9586 Fürnitz\
 Österreich
 
 ## Kontakt
 
-E-Mail: <koflerphillip@outlook.com>
+E-Mail: <koflerphillip@outlook.com>\
 Web: <https://metrion.woofi-developments.at> · <https://github.com/Wolfi-OwO>
 
 ## Unternehmensangaben

@@ -1,3 +1,5 @@
+import type { Mark } from '../lib/use-marks.ts';
+import { useRootScale } from '../lib/root-scale.ts';
 import { UnitIcon } from './icon.tsx';
 import { useState } from 'react';
 import {
@@ -6,6 +8,7 @@ import {
   ComposedChart,
   Line,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,6 +21,7 @@ import {
   formatTick,
   formatTimestamp,
   formatValue,
+  unitTitle,
   niceAxis,
 } from '../lib/format.ts';
 import type { GridRow, TimeRange } from '../lib/range.ts';
@@ -128,6 +132,16 @@ function describe(group: ChartGroup): string {
   return `${unit}. ${parts.join('. ')}.`;
 }
 
+/** Names only the trouble marks with room for a word; the newest of a cluster wins and every line is still drawn. */
+function labelled(marks: readonly Mark[], gap: number): { mark: Mark; label: boolean }[] {
+  let taken = Number.POSITIVE_INFINITY;
+  return [...marks].reverse().map((mark) => {
+    const label = mark.state !== 'ok' && taken - mark.at >= gap;
+    if (label) taken = mark.at;
+    return { mark, label };
+  });
+}
+
 /**
  * An x-axis label that cannot poke out of the plot: the first is left-aligned
  * to its tick, the last right-aligned, the rest centred. The default centred
@@ -169,11 +183,14 @@ export function MetricChart({
   group,
   range,
   showAxis,
+  marks = [],
 }: {
   group: ChartGroup;
   range: TimeRange;
   showAxis: boolean;
+  marks?: readonly Mark[];
 }) {
+  const scale = useRootScale();
   const spanMs = range.to.getTime() - range.from.getTime();
   // Hiding a series is a reading aid (a noisy neighbour drowns a quiet line),
   // not a filter: the numbers, the axis and the screen-reader text keep
@@ -201,15 +218,15 @@ export function MetricChart({
   return (
     <section className="border-t border-line py-4 first:border-t-0">
       <header className="page flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <h2 className="flex items-center gap-2 font-mono text-label tracking-eyebrow text-ink-2 uppercase">
+        <h2 className="flex items-center gap-2 text-label font-semibold text-ink">
           <UnitIcon unit={group.unit} />
-          {group.unit ?? 'unitless'}
+          {unitTitle(group.unit)}
         </h2>
-        <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+        <ul className="flex flex-wrap items-baseline gap-x-2 gap-y-0 max-sm:w-full">
           {group.series.map((series) => {
             const off = hidden.has(series.name);
             return (
-              <li key={series.name}>
+              <li key={series.name} className="max-sm:w-full">
                 {/* A button, so the legend is also the control: a chip that
                     names the series, shows its last reading and its range, and
                     hides its line on click. `whitespace-nowrap` keeps "4 330
@@ -218,13 +235,13 @@ export function MetricChart({
                   type="button"
                   onClick={() => toggle(series.name)}
                   aria-pressed={!off}
-                  className={`flex min-h-11 items-center gap-2 rounded-control px-2 whitespace-nowrap transition-colors hover:bg-raised md:min-h-7 ${
+                  className={`flex min-h-11 items-center gap-2 rounded-control px-2 whitespace-nowrap transition-colors max-sm:w-full hover:bg-raised fine:min-h-7 ${
                     off ? 'opacity-45' : ''
                   }`}
                 >
                   <SeriesSwatch series={series} />
                   <span className="font-mono text-label text-ink-2">{series.name}</span>
-                  <span className="font-mono text-label text-ink">
+                  <span className="font-mono text-label text-ink max-sm:ml-auto">
                     {series.last === null ? '-' : formatValue(series.last, group.unit)}
                   </span>
                   {series.min !== null && series.max !== null && series.min !== series.max && (
@@ -243,7 +260,10 @@ export function MetricChart({
           The svg <title> above names the chart; this carries the readings. */}
       <p className="sr-only">{describe(group)}</p>
 
-      <div className={`page ${showAxis ? 'h-44' : 'h-36'}`}>
+      {/* A yes/no line carries one bit, so it gets less height than a measurement. */}
+      <div
+        className={`page ${group.unit === 'bool' ? (showAxis ? 'h-28' : 'h-20') : showAxis ? 'h-44' : 'h-36'}`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={group.rows}
@@ -260,7 +280,8 @@ export function MetricChart({
             // The margins are identical on every strip, including the ones
             // with a hidden axis: the plot areas have to start and end at the
             // same x or reading a spike down the stack stops working.
-            margin={{ top: 8, right: 4, bottom: 8, left: 0 }}
+            // The labels grow with the root type on a television; fixed margins would cut them in half.
+            margin={{ top: 8 * scale, right: 4 * scale, bottom: 8 * scale, left: 0 }}
           >
             <CartesianGrid stroke="var(--color-line)" strokeDasharray="0" vertical={false} />
 
@@ -296,6 +317,31 @@ export function MetricChart({
               />
             ))}
 
+            {labelled(
+              // In per-pod mode a series is called `metric · pod`.
+              marks.filter((mark) =>
+                group.series.some((series) => series.name.split(' · ')[0] === mark.metricName),
+              ),
+              spanMs * 0.07,
+            ).map(({ mark, label }) => (
+              <ReferenceLine
+                key={`${mark.at}-${mark.metricName}`}
+                x={mark.at}
+                stroke={`var(--color-status-${mark.state})`}
+                strokeDasharray="2 3"
+                label={
+                  label
+                    ? {
+                        value: mark.state,
+                        position: 'insideTopLeft',
+                        fill: 'var(--color-ink-2)',
+                        fontSize: 'var(--text-meta)',
+                        fontFamily: 'var(--font-mono)',
+                      }
+                    : undefined
+                }
+              />
+            ))}
             <XAxis
               dataKey="t"
               type="number"
@@ -303,6 +349,7 @@ export function MetricChart({
               domain={[range.from.getTime(), range.to.getTime()]}
               hide={!showAxis}
               tickFormatter={(value: number) => formatTick(value, spanMs)}
+              height={30 * scale}
               tick={<TimeTick />}
               tickLine={false}
               axisLine={{ stroke: 'var(--color-line)' }}
@@ -313,7 +360,7 @@ export function MetricChart({
             <YAxis
               // Fixed, and the same on every strip, so the plot areas line up.
               // 64 fits the widest label this formatter produces ("512 MiB").
-              width={64}
+              width={64 * scale}
               interval={0}
               domain={[0, axis.max]}
               ticks={axis.ticks}
@@ -362,8 +409,11 @@ export function MetricChart({
                   name={series.name}
                   dataKey={(row: GridRow) => row.values[series.name]}
                   stroke={series.color}
-                  strokeWidth={STROKE_WIDTH}
-                  strokeDasharray={series.dash}
+                  strokeWidth={STROKE_WIDTH * scale}
+                  strokeDasharray={series.dash
+                    ?.split(' ')
+                    .map((n) => Number(n) * scale)
+                    .join(' ')}
                   dot={false}
                   activeDot={{ r: 3, strokeWidth: 0 }}
                   // Off deliberately: a line that draws itself on every

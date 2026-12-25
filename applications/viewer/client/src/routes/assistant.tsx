@@ -16,7 +16,7 @@ import { Button } from '../components/states.tsx';
 import type { AuthState } from '../lib/use-auth.ts';
 
 const SUGGESTIONS = [
-  'How are my projects doing?',
+  'How are my groups doing?',
   'Warn me when CPU goes above 80 and alert above 95',
   'Which thresholds do I have?',
 ];
@@ -125,7 +125,10 @@ export default function AssistantRoute() {
   }, [auth.status]);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    // An empty chat has nothing to follow: scrolling then pushed the page heading off a short screen.
+    if (!chat?.messages.length && !sending) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    end.current?.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' });
   }, [chat?.messages.length, sending]);
 
   if (auth.status === 'loading')
@@ -213,17 +216,20 @@ export default function AssistantRoute() {
   return (
     <>
       <AccountBar email={auth.user.email} demo={auth.user.demo} onSignedOut={auth.refresh}>
-        <Link to="/" className="text-ink-2 hover:text-ink">
-          Projects
+        <Link
+          to="/"
+          className="inline-flex min-h-11 min-w-11 items-center text-label text-ink-2 hover:text-ink"
+        >
+          Groups
         </Link>
       </AccountBar>
       <main id="main" tabIndex={-1} className="page flex flex-1 flex-col gap-4 py-6">
         <header className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-heading text-ink">Assistant</h1>
+            <h1 className="text-page font-semibold tracking-tight text-ink">Assistant</h1>
             <p className="text-body text-ink-2">
-              Ask how your projects are doing, or tell it which alerts to set. It runs on this
-              server; nothing you write leaves it.
+              Ask how your groups are doing, or tell it which alerts to set. It runs on this server;
+              nothing you write leaves it.
             </p>
           </div>
           {chat && chat.messages.length > 0 ? <Button onClick={clear}>Clear chat</Button> : null}
@@ -258,7 +264,12 @@ export default function AssistantRoute() {
                 <p className="text-body text-ink-2">Try one of these, or write your own.</p>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTIONS.map((s) => (
-                    <Button key={s} onClick={() => send(s)} disabled={offline || sending}>
+                    <Button
+                      key={s}
+                      className="max-w-full py-2 text-left whitespace-normal!"
+                      onClick={() => send(s)}
+                      disabled={offline || sending}
+                    >
                       {s}
                     </Button>
                   ))}
@@ -283,7 +294,7 @@ export default function AssistantRoute() {
         ) : null}
 
         <form
-          className="sticky bottom-(--footer-h) flex gap-2 bg-bg py-2"
+          className="sticky bottom-(--footer-h) short:static flex gap-2 bg-bg py-2"
           onSubmit={(event) => {
             event.preventDefault();
             send(text);

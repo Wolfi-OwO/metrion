@@ -37,6 +37,7 @@ export function formatValue(value: number, unit: string | null): string {
     case 'percent':
       return `${trim(value, 1)}%`;
     case 'bool':
+    case 'boolean':
       return value >= 0.5 ? 'yes' : 'no';
     case 'bytes': {
       const scaled = binary(value);
@@ -74,7 +75,7 @@ export function formatAxisValue(value: number, unit: string | null): string {
       : `${trim(scaled.value, 1)} ${scaled.suffix}`;
   }
   if (unit === 'bool') return value >= 0.5 ? 'yes' : 'no';
-  if (Math.abs(value) >= 10_000) return `${trim(value / 1000, 0)}k`;
+  if (Math.abs(value) >= 1000) return `${trim(value / 1000, 1)}k`;
   return trim(value, Math.abs(value) >= 10 ? 0 : 2);
 }
 
@@ -176,4 +177,16 @@ export function formatDuration(seconds: number): string {
   if (seconds < 3600) return `${seconds / 60} min`;
   if (seconds < 86_400) return `${seconds / 3600} h`;
   return `${seconds / 86_400} d`;
+}
+
+const UNIT_TITLES: Record<string, string> = {
+  percent: 'Percent',
+  count: 'Count',
+  'bytes/s': 'Bytes per second',
+  bool: 'Yes or no',
+};
+
+/** A strip's heading. A unit that is already a symbol ("MiB", "ms") is left alone: its case carries meaning. */
+export function unitTitle(unit: string | null): string {
+  return unit === null ? 'No unit' : (UNIT_TITLES[unit] ?? unit);
 }

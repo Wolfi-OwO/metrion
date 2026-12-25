@@ -29,7 +29,7 @@ import { ChevronIcon, CodeIcon } from './icon.tsx';
  * bar is one 45px row: the version pill and one 44px control.
  */
 const LINK =
-  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-2 transition-colors duration-200 hover:text-ink lg:min-h-0 lg:px-0';
+  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-2 transition-colors duration-200 hover:text-ink lg:px-0 fine:lg:min-h-0';
 
 function LegalLinks({ onNavigate, className }: { onNavigate?: () => void; className: string }) {
   return (
@@ -90,7 +90,7 @@ function LegalDisclosure() {
   }, [open]);
 
   return (
-    <div ref={root} className="relative lg:hidden">
+    <div ref={root} className="relative xl:hidden">
       <button
         ref={button}
         type="button"
@@ -107,7 +107,7 @@ function LegalDisclosure() {
       {open && (
         <div
           id="footer-legal"
-          className="absolute right-0 bottom-full z-(--z-popover) mb-2 w-64 rounded-surface border border-line bg-surface p-2 shadow-popover"
+          className="popover-in absolute right-0 bottom-full z-(--z-popover) mb-2 w-64 rounded-surface border border-line bg-surface p-2 shadow-popover"
         >
           <LegalLinks onNavigate={() => setOpen(false)} className="flex flex-col" />
           <p className="border-t border-line px-2 pt-2 pb-1 text-meta text-ink-3">{COPYRIGHT}</p>
@@ -121,10 +121,10 @@ export function Footer() {
   return (
     <footer
       aria-label="Site"
-      className="fixed inset-x-0 bottom-0 z-(--z-footer) h-(--footer-h) border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)]"
+      className="fixed inset-x-0 bottom-0 z-(--z-footer) h-(--footer-h) short:static border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)]"
     >
-      <div className="flex h-full items-center justify-between px-4 text-[13px] sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:justify-items-center lg:gap-x-4 lg:px-8">
-        <p className="hidden whitespace-nowrap text-ink-2 lg:block lg:justify-self-start">
+      <div className="flex h-full items-center justify-between px-4 text-[0.8125rem] sm:px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:justify-items-center xl:gap-x-4 xl:px-8">
+        <p className="hidden whitespace-nowrap text-ink-2 xl:block xl:justify-self-start">
           {COPYRIGHT}
         </p>
 
@@ -133,22 +133,24 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Wolfi-OwO/metrion, version ${__APP_VERSION__}, source on GitHub`}
-          className="group inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="group inline-flex min-h-11 items-center rounded-lg fine:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-bg px-2.5 py-1 font-mono leading-5 text-ink-3 transition-colors duration-200 group-hover:border-accent">
+          <span className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-bg px-2.5 py-1 font-mono leading-5 whitespace-nowrap text-ink-3 transition-colors duration-200 group-hover:border-accent">
             <CodeIcon />
             <span className="text-ink" aria-hidden="true">
               Wolfi-OwO/metrion
             </span>
-            <span aria-hidden="true" className="text-line">
+            <span aria-hidden="true" className="text-line max-[22.5rem]:hidden">
               ·
             </span>
-            <span aria-hidden="true">v{__APP_VERSION__}</span>
+            <span aria-hidden="true" className="max-[22.5rem]:hidden">
+              v{__APP_VERSION__}
+            </span>
           </span>
         </a>
 
         <LegalDisclosure />
-        <LegalLinks className="hidden items-center gap-x-4 lg:flex lg:justify-self-end" />
+        <LegalLinks className="hidden items-center gap-x-4 xl:flex xl:justify-self-end" />
       </div>
     </footer>
   );

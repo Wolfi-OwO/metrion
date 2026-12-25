@@ -137,3 +137,8 @@ test('renderMarkdown handles the constructs these documents actually use', () =>
   // No raw markers left behind.
   assert.equal(html.includes('**'), false, html);
 });
+
+test('a trailing backslash breaks the line, a plain newline does not', () => {
+  assert.equal(renderMarkdown('Street 1\\\nTown\n'), '<p>Street 1<br />Town</p>');
+  assert.equal(renderMarkdown('a wrapped\nsentence\n'), '<p>a wrapped sentence</p>');
+});

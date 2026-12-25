@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Status } from '../api/client.ts';
 import { StatusIcon } from './icon.tsx';
 import { STATUS_LABEL } from '../lib/status.ts';
@@ -12,9 +13,12 @@ const STATUS_CLASS: Record<Status, string> = {
 };
 
 export function StatusBadge({ status, className = '' }: { status: Status; className?: string }) {
+  // Only a change is worth a movement: a badge that arrives with the page stays still, one that flips lands once.
+  const [first] = useState(status);
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-pill py-px pr-2 pl-2 text-label font-medium ${STATUS_CLASS[status]} ${className}`}
+      key={status}
+      className={`inline-flex items-center gap-1 rounded-pill py-px pr-2 pl-2 text-label font-medium ${STATUS_CLASS[status]} ${status === first ? '' : 'status-changed'} ${className}`}
     >
       <StatusIcon status={status} />
       {STATUS_LABEL[status]}

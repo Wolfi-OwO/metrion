@@ -12,6 +12,7 @@ import './styles/index.css';
 
 // Measured: one 758 kB bundle (231 kB compressed) held the charts and the code highlighter for every visitor, so the
 // landing page paid for screens it never shows. The project screens load when first opened.
+const AboutRoute = lazy(() => import('./routes/about.tsx'));
 const AssistantRoute = lazy(() => import('./routes/assistant.tsx'));
 const ProjectMetricsRoute = lazy(() => import('./routes/project-metrics.tsx'));
 const ProjectSettingsRoute = lazy(() => import('./routes/project-settings.tsx'));
@@ -36,6 +37,7 @@ createRoot(root).render(
             path Express does not otherwise own. */}
           <Route element={<App />}>
             <Route index element={<RootRoute />} />
+            <Route path="about" element={<AboutRoute />} />
             <Route path="assistant" element={<AssistantRoute />} />
             <Route path="projects/:projectId" element={<ProjectMetricsRoute />} />
             <Route path="projects/:projectId/status" element={<ProjectStatusRoute />} />
