@@ -17,6 +17,7 @@ export function getPool(): Pool {
   // 10s cap: the unauthenticated public-status reads share this pool with the
   // API-key-authenticated write path, so one slow aggregate must not be able
   // to pin a connection indefinitely.
-  pool ??= createPool(undefined, { statementTimeoutMs: 10_000 });
+  // Share of the connection budget, see `packages/db/src/pool.ts`.
+  pool ??= createPool(undefined, { max: 4, queueTimeoutMs: 5_000, statementTimeoutMs: 10_000 });
   return pool;
 }

@@ -25,6 +25,8 @@ import type { Pool } from 'pg';
 let pool: Pool | null = null;
 
 export function getPool(): Pool {
-  pool ??= createPool();
+  // Share of the connection budget, see `packages/db/src/pool.ts`. At least 2: the demo feed holds one connection
+  // for its advisory lock while it queries on another.
+  pool ??= createPool(undefined, { max: 5, queueTimeoutMs: 5_000, statementTimeoutMs: 15_000 });
   return pool;
 }

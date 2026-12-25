@@ -1,3 +1,4 @@
+import { cachedRead, summaryTtlMs } from '../lib/read-cache.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 import type { CreateApiKeyBody, CreateProjectBody } from '../schemas/projects.schemas.js';
@@ -68,19 +69,26 @@ async function insertProjectWithUniqueSlug(
 }
 
 export async function listProjects(req: Request, res: Response): Promise<void> {
-  const { rows } = await getPool().query(
-    `SELECT id, name, slug, default_resource AS "defaultResource", created_at AS "createdAt"
+  const { rows } = await cachedRead(`projects:${req.userId}`, () =>
+    getPool().query(
+      `SELECT id, name, slug, default_resource AS "defaultResource", created_at AS "createdAt"
        FROM projects
       WHERE owner_user_id = $1 AND NOT hidden
       ORDER BY created_at`,
-    [req.userId],
+      [req.userId],
+    ),
   );
   res.status(200).json({ projects: rows });
 }
 
 export async function getProjectsSummary(req: Request, res: Response): Promise<void> {
   // Same ownership seam as every other read: only the session-derived ids.
-  const projects = await loadProjectsSummary(scopeProjectIds(req, undefined));
+  const ids = scopeProjectIds(req, undefined);
+  const projects = await cachedRead(
+    `summary:${ids.join()}`,
+    () => loadProjectsSummary(ids),
+    summaryTtlMs(),
+  );
   res.status(200).json({ projects });
 }
 

@@ -1,3 +1,4 @@
+import { isDatabaseBusy } from '@metrion/db/dist/errors.js';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { isProduction } from '../config/index.js';
 
@@ -86,12 +87,7 @@ export function notFound(req: Request, _res: Response, next: NextFunction): void
   next(new NotFoundError(`No route matches this ${req.method} request.`));
 }
 
-export function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction,
-): void {
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: err.name,
@@ -130,6 +126,21 @@ export function errorHandler(
     return;
   }
 
+  // The cause goes to the log, the code and message only: `detail` can quote row values.
+  const cause = { dbCode: (err as { code?: unknown } | null)?.code, reason: message };
+
+  if (isDatabaseBusy(err)) {
+    req.log?.warn(cause, 'database busy');
+    res.setHeader('Retry-After', '2');
+    res.status(503).json({
+      error: 'ServiceUnavailableError',
+      message: 'Service Unavailable',
+      statusCode: 503,
+    });
+    return;
+  }
+
+  req.log?.error(cause, 'request failed');
   res.status(500).json({
     error: 'InternalServerError',
     message: isProduction ? 'Internal Server Error' : message,

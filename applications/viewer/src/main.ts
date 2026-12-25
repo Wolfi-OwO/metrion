@@ -16,6 +16,7 @@ import {
 import { LEGAL_PATHS } from './routes/legal.routes.js';
 import { routes } from './routes/index.js';
 import { demoReadOnly } from './middlewares/demo-read-only.js';
+import { clearReadCache } from './lib/read-cache.js';
 import { startDemoFeed } from './demo/demo-service.js';
 import { getPool } from './lib/db.js';
 import { mountFrontend } from './static-frontend.js';
@@ -156,6 +157,14 @@ app.use(
 // route added later is covered without opting in.
 app.use(sameOrigin);
 app.use(demoReadOnly);
+// Whoever just changed something reads their own change: drop the cached reads before and after the write.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+    clearReadCache();
+    res.on('finish', clearReadCache);
+  }
+  next();
+});
 
 app.use(routes);
 
@@ -170,8 +179,10 @@ app.use(errorHandler);
 const isMainModule = process.argv[1] === fileURLToPath(import.meta.url);
 
 if (isMainModule) {
-  app.listen(config.port, () => {
+  const server = app.listen(config.port, () => {
     logger.info(`Viewer listening on port ${config.port}.`);
   });
+  // Longer than the reverse proxy keeps an idle connection (Caddy: 2 min), so it never reuses one Node just closed.
+  server.keepAliveTimeout = 125_000;
   if (config.demoEnabled) startDemoFeed(getPool(), (message) => logger.warn(message));
 }

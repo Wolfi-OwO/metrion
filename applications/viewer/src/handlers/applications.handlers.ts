@@ -1,3 +1,4 @@
+import { cachedRead } from '../lib/read-cache.js';
 import type { Request, Response } from 'express';
 import type { PoolClient } from 'pg';
 import { getPool } from '../lib/db.js';
@@ -30,7 +31,9 @@ function pgErrorCode(err: unknown): string | undefined {
 export async function listApplications(req: Request, res: Response): Promise<void> {
   const projectId = req.params.id!;
   const projectIds = scopeProjectIds(req, projectId);
-  const statuses = await getApplicationStatuses(projectIds);
+  const statuses = await cachedRead(`applications:${projectIds.join()}`, () =>
+    getApplicationStatuses(projectIds),
+  );
   res.status(200).json({
     applications: statuses.map((app) => ({
       id: app.id,
@@ -286,7 +289,9 @@ export async function replaceDependencies(req: Request, res: Response): Promise<
 export async function getProjectStatus(req: Request, res: Response): Promise<void> {
   const projectId = req.params.id!;
   const projectIds = scopeProjectIds(req, projectId);
-  const statuses = await getApplicationStatuses(projectIds);
+  const statuses = await cachedRead(`applications:${projectIds.join()}`, () =>
+    getApplicationStatuses(projectIds),
+  );
   const applications = statuses.map(({ projectId: _projectId, ...app }) => app);
   res.status(200).json({ applications });
 }
@@ -295,6 +300,8 @@ export async function getProjectStatusEvents(req: Request, res: Response): Promi
   const projectId = req.params.id!;
   const projectIds = scopeProjectIds(req, projectId);
   const query = req.query as unknown as StatusEventsQuery;
-  const events = await getStatusEvents(projectIds, query.limit);
+  const events = await cachedRead(`events:${projectIds.join()}:${query.limit}`, () =>
+    getStatusEvents(projectIds, query.limit),
+  );
   res.status(200).json({ events });
 }
