@@ -1,6 +1,6 @@
 ---
 summary: Tasks in flight, blocked and next.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Active tasks
@@ -16,4 +16,4 @@ updated: 2026-12-24
 ## Next
 
 - Decide whether the evaluator should be deployed by CI instead of by hand.
-- Optional: ADR in docs/adr for the grouping, if the repo wants it beside docs/ai.
+- Collect database container metrics again (none since the database moved).
