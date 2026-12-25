@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.0 - 2026-12-25
 
 Minor release: the viewer's screens were reworked on phone, desktop and very
 large displays.
