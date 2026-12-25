@@ -127,7 +127,10 @@ export function OverviewBand({
                       : undefined
                   }
                 >
-                  <dt className="flex items-center gap-2 text-label text-ink-3">
+                  {/* The dimmest ink is unreadable on the tint a non-zero count gets. */}
+                  <dt
+                    className={`flex items-center gap-2 text-label ${value > 0 ? 'text-ink-2' : 'text-ink-3'}`}
+                  >
                     <span className={value > 0 ? tone : 'text-ink-3'}>
                       <StatusIcon status={status} />
                     </span>

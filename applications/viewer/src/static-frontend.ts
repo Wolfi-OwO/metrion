@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -36,34 +36,8 @@ const ASSETS_DIR = join(CLIENT_DIST, 'assets') + sep;
  */
 const SERVER_PATH_SEGMENTS = new Set(['api', 'docs', 'openapi.json']);
 
-/**
- * The text a crawler reads on the landing page before any script runs, visually hidden because the app replaces it on
- * mount. Without it the first response holds about seven words and no heading. Same words as client/src/routes/landing.tsx.
- */
-const LANDING_SNAPSHOT =
-  '<div data-prerender style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">' +
-  '<h1>Sign in to metrion</h1><p>One shared time axis for every server you run.</p>' +
-  '<p>metrion collects CPU, memory, disk, network and per-container metrics once a minute and lines every reading up against the same clock, so a CPU spike and a network spike read as one instant, not two dashboards you have to cross-reference by hand.</p></div>';
-
-/** Fills the empty root of the built index.html for "/" only; every other path keeps the file as built. */
-export function renderIndex(template: string, pathname: string): string {
-  if (pathname !== '/') return template;
-  return template.replace(
-    '<div id="root"></div>',
-    () => `<div id="root">${LANDING_SNAPSHOT}</div>`,
-  );
-}
-
 export function mountFrontend(app: Express): void {
   if (!existsSync(CLIENT_DIST)) return;
-
-  // Read once: index.html only changes with a deploy, and a failed read falls back to sending the file untouched.
-  let template: string | undefined;
-  try {
-    template = readFileSync(join(CLIENT_DIST, 'index.html'), 'utf8');
-  } catch {
-    template = undefined;
-  }
 
   // `index: false` so the static handler never answers `/` itself - the
   // fallback below owns that, and one owner is easier to reason about than
@@ -84,10 +58,6 @@ export function mountFrontend(app: Express): void {
       return;
     }
     res.set('Cache-Control', REVALIDATE);
-    if (template === undefined) {
-      res.sendFile(join(CLIENT_DIST, 'index.html'));
-      return;
-    }
-    res.type('html').send(renderIndex(template, req.path));
+    res.sendFile(join(CLIENT_DIST, 'index.html'));
   });
 }

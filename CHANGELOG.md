@@ -5,6 +5,8 @@
 Minor release: the viewer's screens were reworked on phone, desktop and very
 large displays.
 
+- Fixed: the status labels in the groups overview were hard to read on their tinted background.
+- Removed server code meant to add text for search engines to `/`, which had done nothing since the loading spinner.
 - Groups and Status show the last 24 hours of every application on one clock
   that can be dragged across, and metric charts mark the status changes.
 - The chart on the about page can be dragged, dependency graphs run top to bottom on
