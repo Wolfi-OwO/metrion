@@ -6,14 +6,32 @@
 //   npm run build && DATABASE_URL=postgres://metrion:metrion@localhost:5432/metrion npm run migrate -w packages/db
 //   node scripts/load-check.mjs poll 1000    # users polling every 60 s, like the client does
 //   node scripts/load-check.mjs burst 500    # users with no pause between page loads
+//   DB_LATENCY_MS=2 node scripts/load-check.mjs burst 500    # with the database a network hop away
 //
 // Local only: it sets passwords on the database roles and creates throwaway accounts.
-/* global fetch, performance, AbortSignal, setInterval, clearInterval, URL */
+/* global fetch, setTimeout, performance, AbortSignal, setInterval, clearInterval, URL */
 import { spawn } from 'node:child_process';
+import { connect, createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const [mode = 'poll', usersArg = '500'] = process.argv.slice(2);
+// The proxy runs as its own process, so the load generator cannot slow it down.
+if (mode === 'proxy') {
+  const delay = Number(usersArg) / 2;
+  createServer((client) => {
+    const server = connect(5432, '127.0.0.1');
+    for (const [from, to] of [
+      [client, server],
+      [server, client],
+    ]) {
+      from.on('data', (chunk) => setTimeout(() => to.writable && to.write(chunk), delay));
+      from.on('close', () => setTimeout(() => to.destroy(), delay));
+      from.on('error', () => {});
+    }
+  }).listen(18432);
+  await new Promise(() => {});
+}
 const USERS = Number(usersArg);
 const ACCOUNTS = 100;
 const INTERVAL_MS = mode === 'poll' ? 60_000 : 0;
@@ -22,7 +40,11 @@ const PORTS = [18081, 18082];
 const INGEST_PORT = 18090;
 const root = fileURLToPath(new URL('..', import.meta.url));
 const ADMIN_URL = 'postgres://metrion:metrion@localhost:5432/metrion';
-const roleUrl = (role) => `postgres://${role}:loadcheck@localhost:5432/metrion`;
+// The production database is on another server: the services reach it through a proxy that adds that round trip.
+const LATENCY_MS = Number(process.env.DB_LATENCY_MS || 0);
+const PROXY_PORT = 18432;
+const roleUrl = (role) =>
+  `postgres://${role}:loadcheck@localhost:${LATENCY_MS ? PROXY_PORT : 5432}/metrion`;
 
 process.env.DATABASE_URL = ADMIN_URL;
 process.env.PUBLIC_BASE_URL = `http://localhost:${PORTS[0]}`;
@@ -98,6 +120,14 @@ function start(entry, env) {
   child.stderr.on('data', note);
   children.push(child);
   return child;
+}
+if (LATENCY_MS) {
+  children.push(
+    spawn('node', [fileURLToPath(import.meta.url), 'proxy', String(LATENCY_MS)], {
+      stdio: 'inherit',
+    }),
+  );
+  await sleep(500);
 }
 for (const port of PORTS) {
   start('applications/viewer/dist/main.js', {
@@ -188,6 +218,16 @@ async function user(n) {
   const base = `http://localhost:${PORTS[n % PORTS.length]}/api/v1`;
   const own = `${base}/projects/${account.project}`;
   await sleep(Math.random() * Math.min(INTERVAL_MS || 2000, DURATION_MS / 2));
+  // Demo visitors sign in the way the button does, each with a session of their own.
+  let { cookie } = account;
+  if (n % 2 === 0) {
+    const signIn = await fetch(`http://localhost:${PORTS[n % PORTS.length]}/auth/demo`, {
+      method: 'POST',
+      headers: { origin: process.env.PUBLIC_BASE_URL },
+    });
+    statuses.set(`login ${signIn.status}`, (statuses.get(`login ${signIn.status}`) ?? 0) + 1);
+    cookie = signIn.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+  }
   while (Date.now() < end) {
     await Promise.all(
       [
@@ -197,7 +237,7 @@ async function user(n) {
         `${own}/applications`,
         `${own}/status`,
         `${own}/thresholds`,
-      ].map((url) => request(url, account.cookie)),
+      ].map((url) => request(url, cookie)),
     );
     if (INTERVAL_MS) await sleep(Math.min(INTERVAL_MS, Math.max(0, end - Date.now())));
   }
@@ -228,6 +268,7 @@ console.log(
     mode,
     users: USERS,
     seconds: DURATION_MS / 1000,
+    dbLatencyMs: LATENCY_MS,
     requests: times.length,
     perSecond: Math.round(times.length / (DURATION_MS / 1000)),
     statuses: Object.fromEntries(statuses),

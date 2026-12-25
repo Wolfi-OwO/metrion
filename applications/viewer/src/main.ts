@@ -157,11 +157,13 @@ app.use(
 // route added later is covered without opting in.
 app.use(sameOrigin);
 app.use(demoReadOnly);
-// Whoever just changed something reads their own change: drop the cached reads before and after the write.
+// Whoever just changed something reads their own change. Only a successful write by a signed-in user counts: a
+// login or a refused request changes nothing shown, and clearing for those would empty the cache under load.
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
-    clearReadCache();
-    res.on('finish', clearReadCache);
+    res.on('finish', () => {
+      if (req.userId && res.statusCode < 400) clearReadCache();
+    });
   }
   next();
 });

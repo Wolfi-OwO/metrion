@@ -1,5 +1,5 @@
 ---
-summary: v0.9.0 released (switched-off containers, graph card overlap); production approval pending; thresholds and evaluator updated on the server.
+summary: PR #74 (500s under load) is open and held; merge and release wait for the user's go-ahead. v0.9.0 is live.
 updated: 2026-12-25
 ---
 
@@ -7,20 +7,20 @@ updated: 2026-12-25
 
 ## Goal
 
-Stop healthy applications showing Critical for missing container data, stop dependency graph cards overlapping, and give every monitored service a threshold.
+Stop the dashboard answering 500 under load and handle 500 to 1000 concurrent users.
 
 ## State
 
-Done: PR #70 released as v0.9.0 (staging serves it); evaluator deployed by hand with a backup; rules for containers that no longer exist removed; uptime, latency and container rules added from 14-day backtests; all enabled rules reported ok right after. Graph checked at 25 viewport sizes on demo data with temporary long names.
-Pending: the user's approval of the production deploy.
-Staging is green again: the server copy of the staging script had lost its readiness wait loop when the database moved.
-No rules for: staging containers, containers the server's collector does not send, and the database containers, which report nothing since the database moved.
-Not tested: the signed-in production page was not opened.
+Done: cause found (a second viewer replica was refused database connections), fix, tests and load check in PR #74,
+decision 0003. v0.9.0 is in production.
+Held: do not merge or release until the user says so; a green main build restarts staging on the server being measured.
+Not checked: the reverse proxy and the production server under load.
 
 ## Next step
 
-After approval, check that production's `/api/info` says v0.9.0 and look at the dependency graph once.
+On the go-ahead: merge #74, release v0.9.1 (the CHANGELOG section is written), leave the production approval to the user.
+Then copy the evaluator to the server by hand, with the rebuilt `packages/db`.
 
 ## Open questions
 
-Should CI deploy the evaluator? Should the collector also send the remaining containers? The staging scripts in `scripts/staging` still describe a local database, while the copies on the server use the database server; compare before reinstalling.
+Should CI deploy the evaluator? Database containers still report nothing to monitoring.

@@ -1,3 +1,4 @@
+import { cachedRead } from '../lib/read-cache.js';
 import type { NextFunction, Request, Response } from 'express';
 import { readSessionCookie, resolveSessionUserId } from '../auth/session.js';
 import { getPool } from '../lib/db.js';
@@ -90,9 +91,14 @@ export async function resolveProjectIdsFromSession(req: Request): Promise<string
   }
   if (!userId) return [];
 
-  const { rows } = await getPool().query<{ id: string }>(
-    'SELECT id FROM projects WHERE owner_user_id = $1 AND NOT hidden',
-    [userId],
+  const { rows } = await cachedRead(
+    `owned:${userId}`,
+    () =>
+      getPool().query<{ id: string }>(
+        'SELECT id FROM projects WHERE owner_user_id = $1 AND NOT hidden',
+        [userId],
+      ),
+    0,
   );
   return rows.map((row) => row.id);
 }

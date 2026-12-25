@@ -7,7 +7,7 @@ import './with-origin.ts';
 
 // A load test put more connections on the database than it has: a second replica was refused and answered 500.
 const REAL = 'postgres://metrion:metrion@localhost:5432/metrion';
-process.env['DATABASE_URL'] = `${REAL}?application_name=overload-test`;
+process.env['DATABASE_URL'] = `${REAL}?application_name=overload-test-${process.pid}`;
 process.env['DB_POOL_MAX'] = '2';
 process.env['DB_POOL_QUEUE_TIMEOUT_MS'] = '1000';
 process.env['CORS_ALLOWED_ORIGINS'] = 'https://example.test';
@@ -105,9 +105,30 @@ test('many parallel requests stay inside the pool and load the summary once', as
   // Two queries per request identify the caller; the summary's own run once, not 40 times.
   assert.ok(queries <= 40 * 2 + 8, `expected the summary to be cached, saw ${queries} queries`);
   const { rows } = await admin.query<{ n: string }>(
-    "SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = 'overload-test'",
+    'SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = $1',
+    [`overload-test-${process.pid}`],
   );
   assert.ok(Number(rows[0]!.n) <= 2, `pool cap exceeded: ${rows[0]!.n} connections`);
+});
+
+test('only a successful signed-in write empties the cache', async () => {
+  clearReadCache();
+  let loads = 0;
+  const probe = () => cachedRead('probe', async () => ++loads, 60_000);
+  assert.equal(await probe(), 1);
+
+  await (await fetch(`${baseUrl}/auth/demo`, { method: 'POST' })).arrayBuffer();
+  const refused = await fetch(`${baseUrl}/api/v1/projects`, { method: 'POST' });
+  assert.equal(refused.status, 401);
+  assert.equal(await probe(), 1, 'a login or a refused write keeps the cache');
+
+  const created = await fetch(`${baseUrl}/api/v1/projects`, {
+    method: 'POST',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: `overload write ${process.pid}` }),
+  });
+  assert.equal(created.status, 201);
+  assert.equal(await probe(), 2);
 });
 
 test('a full database is recognised as busy', async () => {

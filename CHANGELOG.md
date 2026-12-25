@@ -8,7 +8,8 @@ Patch release.
 - Fixed: a busy or unreachable database now answers 503 with `Retry-After` instead of 500, and the cause is logged.
 - Fixed: an idle connection dropped by the database no longer stops the process.
 - Fixed: project summary, status, events, applications, thresholds and project list are cached for a few seconds (summary 10 s, the rest 3 s), so many viewers of one project cost one query.
-- Fixed: every project-scoped read looked the session up twice.
+- Fixed: every project-scoped read looked the session up twice, and requests arriving together now share one session and ownership lookup.
+- Changed: the viewer keeps an idle connection open longer than the reverse proxy does, so the proxy never reuses one that was just closed.
 - Added: `scripts/load-check.mjs`, a local load check with two viewer replicas, ingest and evaluator against the production connection limit.
 
 ## v0.9.0 - 2026-12-25
