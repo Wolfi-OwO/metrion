@@ -91,6 +91,26 @@ export function candidateState(
 }
 
 /**
+ * A rule for every container discovers them from the data, so it also remembers ones that were switched off on purpose
+ * (a staging stack, a database that moved away) and would hold them at critical/no_data for ever. While the same rule
+ * still hears from other containers, the collector is alive and a silent one counts as off. A rule that names its
+ * container, the host-level series (key ''), and a rule that hears nothing at all still report missing data.
+ */
+export function isSwitchedOff(
+  threshold: { readonly subResource: string | null },
+  subResourceKey: string,
+  aggregate: Aggregate | null,
+  reportingKeys: number,
+): boolean {
+  return (
+    aggregate === null &&
+    threshold.subResource === null &&
+    subResourceKey.startsWith('container:') &&
+    reportingKeys > 0
+  );
+}
+
+/**
  * Hysteresis, per the issue's step 5: a candidate different from the stored
  * state increments `breachCount`; the change only commits once it reaches
  * `consecutiveBreaches`, at which point the counter resets for the next
@@ -303,11 +323,10 @@ export async function runEvaluationCycle(pool: Pool): Promise<CommittedEvent[]> 
 
     for (const key of keys) {
       const storedRow = storedByKey.get(key);
-      const candidate = candidateState(
-        threshold,
-        aggregateByKey.get(key) ?? null,
-        storedRow !== undefined,
-      );
+      const aggregate = aggregateByKey.get(key) ?? null;
+      const candidate = isSwitchedOff(threshold, key, aggregate, aggregates.length)
+        ? { state: 'ok' as const, reason: 'threshold' as const, value: null }
+        : candidateState(threshold, aggregate, storedRow !== undefined);
       const fromState = storedRow?.state ?? 'ok';
       const hysteresis = applyHysteresis(
         fromState,

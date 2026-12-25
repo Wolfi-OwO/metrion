@@ -123,7 +123,8 @@ export async function getApplicationStatuses(
        JOIN thresholds t
          ON t.project_id = a.project_id AND (t.application_id = a.id OR t.application_id IS NULL)
        JOIN threshold_status ts ON ts.threshold_id = t.id
-      WHERE a.project_id = ANY($1)`,
+      -- The evaluator skips a disabled rule, so its last result would stay on the page for ever.
+      WHERE a.project_id = ANY($1) AND t.enabled`,
     [projectIds],
   );
 
