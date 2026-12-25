@@ -13,6 +13,7 @@ large displays.
   called "groups" in the interface.
 - Signed-out visitors get a plain sign-in screen with a demo button and links to
   the docs and to running it yourself. The former landing page moved to `/about`.
+- Laid out and scaled for televisions from a 960x540 browser up to 8K.
 - Fixed: a chart headed "boolean", graph arrows over the root cause label, and a
   blank page in Safari on a plain-http localhost install.
 

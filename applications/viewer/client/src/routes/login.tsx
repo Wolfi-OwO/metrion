@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/public-header.tsx';
 import { buttonClassName } from '../components/states.tsx';
+import { TimeAxisPreview } from '../components/time-axis-preview.tsx';
 
 const PROVIDERS: ReadonlyArray<{ readonly id: string; readonly label: string }> = [
   { id: 'google', label: 'Google' },
@@ -82,25 +83,41 @@ export default function LoginRoute() {
         <span className="font-mono text-meta text-ink-3">v{__APP_VERSION__}</span>
       </PublicHeader>
 
-      <main id="main" tabIndex={-1} className="flex flex-1 items-center">
-        <div className="page py-4 sm:py-12">
-          <div className="rise mx-auto max-w-sm">
+      {/* One column on a phone. On a wide screen two full-height halves, the product on the left, so the window is
+          filled and not a narrow strip of form in the dark. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex flex-1 flex-col lg:grid lg:grid-cols-2 tv:grid tv:grid-cols-2"
+      >
+        <div className="page flex flex-1 flex-col justify-center py-4 sm:py-8 lg:order-2 tv:order-2 tv:py-3">
+          <div className="rise mx-auto w-full max-w-sm">
             <h1 className="text-page font-semibold tracking-tight text-ink">Sign in to metrion</h1>
-            <p className="mt-1 text-label text-ink-2">
+            <p className="mt-1 text-label text-ink-2 lg:hidden tv:hidden">
               One shared time axis for every server you run.
             </p>
 
             {/* Real navigations to `GET /auth/:provider`, which redirects to the provider, so plain anchors. */}
-            <div className="mt-4 grid gap-2" role="group" aria-label="Continue with">
+            <p className="mt-3 hidden text-label text-ink-2 tv:block" aria-hidden="true">
+              Continue with
+            </p>
+            <div
+              className="mt-4 grid gap-2 tv:mt-2 tv:grid-cols-3"
+              role="group"
+              aria-label="Continue with"
+            >
               {PROVIDERS.map((provider) => (
                 <a
                   key={provider.id}
                   href={`/auth/${provider.id}`}
                   rel="nofollow"
-                  className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control"
+                  className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control tv:min-h-14 tv:flex-col tv:gap-1 tv:px-1 tv:text-label"
                 >
                   <ProviderIcon id={provider.id} />
-                  Continue with {provider.label}
+                  <span>
+                    <span className="tv:sr-only">Continue with </span>
+                    {provider.label}
+                  </span>
                 </a>
               ))}
             </div>
@@ -122,6 +139,19 @@ export default function LoginRoute() {
                 </a>
               </nav>
             </div>
+          </div>
+        </div>
+
+        <div className="hidden justify-center px-6 py-4 md:flex lg:order-1 lg:items-center lg:border-r lg:border-line lg:bg-surface lg:px-12 short:hidden tv:order-1 tv:flex tv:items-center tv:border-r tv:border-line tv:bg-surface">
+          <div className="rise w-full max-w-md [--rise-order:2] lg:max-w-2xl">
+            <p className="text-display font-semibold tracking-tight text-balance text-ink max-lg:sr-only tv:not-sr-only">
+              One shared time axis for every server you run.
+            </p>
+            <p className="mt-3 mb-5 max-w-prose text-body text-ink-2 max-lg:hidden tv:block">
+              CPU, memory, disk, network and container metrics, once a minute, read against the same
+              clock.
+            </p>
+            <TimeAxisPreview className="[@media(max-height:40rem)]:hidden" />
           </div>
         </div>
       </main>

@@ -48,7 +48,10 @@ export default function AboutRoute() {
               <div>
                 <p className="text-label text-ink-3">
                   Signing in creates your account. Then: a group, an API key, one curl.{' '}
-                  <Link to="/" className="font-medium text-ink underline">
+                  <Link
+                    to="/"
+                    className="inline-block min-w-11 font-medium text-ink underline pointer-coarse:py-[0.9375rem]"
+                  >
                     Sign in
                   </Link>
                 </p>
