@@ -308,13 +308,6 @@ svg[width='24'][height='8'] {
   height: 0.5rem;
 }
 
-/* A hairline disappears from across a room. */
-@media (min-width: 3800px) and (min-height: 2000px) {
-  .recharts-curve {
-    stroke-width: 0.094rem;
-  }
-}
-
 @utility page {
   margin-inline: auto;
   width: 100%;

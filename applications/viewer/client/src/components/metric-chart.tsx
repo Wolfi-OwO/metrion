@@ -280,7 +280,8 @@ export function MetricChart({
             // The margins are identical on every strip, including the ones
             // with a hidden axis: the plot areas have to start and end at the
             // same x or reading a spike down the stack stops working.
-            margin={{ top: 8, right: 4, bottom: 8, left: 0 }}
+            // The labels grow with the root type on a television; fixed margins would cut them in half.
+            margin={{ top: 8 * scale, right: 4 * scale, bottom: 8 * scale, left: 0 }}
           >
             <CartesianGrid stroke="var(--color-line)" strokeDasharray="0" vertical={false} />
 
@@ -348,6 +349,7 @@ export function MetricChart({
               domain={[range.from.getTime(), range.to.getTime()]}
               hide={!showAxis}
               tickFormatter={(value: number) => formatTick(value, spanMs)}
+              height={30 * scale}
               tick={<TimeTick />}
               tickLine={false}
               axisLine={{ stroke: 'var(--color-line)' }}
@@ -407,8 +409,11 @@ export function MetricChart({
                   name={series.name}
                   dataKey={(row: GridRow) => row.values[series.name]}
                   stroke={series.color}
-                  strokeWidth={STROKE_WIDTH}
-                  strokeDasharray={series.dash}
+                  strokeWidth={STROKE_WIDTH * scale}
+                  strokeDasharray={series.dash
+                    ?.split(' ')
+                    .map((n) => Number(n) * scale)
+                    .join(' ')}
                   dot={false}
                   activeDot={{ r: 3, strokeWidth: 0 }}
                   // Off deliberately: a line that draws itself on every
