@@ -1,5 +1,5 @@
 import { useRootScale } from '../lib/root-scale.ts';
-import { useMemo, useState, useCallback, useRef } from 'react';
+import { useMemo, useState, useCallback, useRef, useLayoutEffect } from 'react';
 import {
   ApiError,
   fetchDependencies,
@@ -268,25 +268,27 @@ function GraphNode({
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1 ${STRIPE[app.effectiveStatus]}`}
       />
-      <span className="line-clamp-2 text-body font-medium break-words text-ink">
-        {appLabel(app)}
-      </span>
-      <span
-        className={`flex flex-wrap items-center gap-x-2 text-label ${
-          app.effectiveStatus === 'ok'
-            ? 'text-ink-3'
-            : app.effectiveStatus === 'warning'
-              ? 'text-status-warning'
-              : 'text-status-critical'
-        }`}
-      >
-        <span className="inline-flex items-center gap-1">
-          <StatusIcon status={app.effectiveStatus} />
-          {STATUS_WORD[app.effectiveStatus]}
+      <span data-node-text className="flex w-full flex-col">
+        <span className="line-clamp-3 text-body font-medium break-words text-ink">
+          {appLabel(app)}
         </span>
-        {isRoot && <span className="text-ink-3">root cause</span>}
+        <span
+          className={`flex flex-wrap items-center gap-x-2 text-label ${
+            app.effectiveStatus === 'ok'
+              ? 'text-ink-3'
+              : app.effectiveStatus === 'warning'
+                ? 'text-status-warning'
+                : 'text-status-critical'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1">
+            <StatusIcon status={app.effectiveStatus} />
+            {STATUS_WORD[app.effectiveStatus]}
+          </span>
+          {isRoot && <span className="text-ink-3">root cause</span>}
+        </span>
+        {raw && <span className="font-mono text-meta text-ink-3">{raw}</span>}
       </span>
-      {raw && <span className="truncate font-mono text-meta text-ink-3">{raw}</span>}
     </button>
   );
 }
@@ -385,10 +387,27 @@ export function DependencyGraph({
   // The layout is computed in unscaled pixels and drawn scaled, so it grows with the type.
   const room = width / scale;
   const vertical = width > 0 && wide.width > room;
-  const nodeWidth = vertical ? Math.max(120, Math.min(NODE_WIDTH, (room - 16) / 2)) : NODE_WIDTH;
-  const nodeHeight = vertical && nodeWidth < 150 ? 104 : NODE_HEIGHT;
+  const nodeWidth = vertical ? Math.max(104, Math.min(NODE_WIDTH, (room - 16) / 2)) : NODE_WIDTH;
+  // A name that wraps makes a card taller than any fixed figure, so the tallest card sets the row pitch. The text block
+  // is measured rather than the button, whose own min-height comes from this figure and would only ever grow.
+  const canvas = useRef<HTMLDivElement>(null);
+  const [tallest, setTallest] = useState(0);
+  useLayoutEffect(() => {
+    const blocks = Array.from(
+      canvas.current?.querySelectorAll<HTMLElement>('[data-node-text]') ?? [],
+    );
+    // 18: the card's vertical padding and border.
+    const measure = () =>
+      setTallest(Math.ceil(Math.max(0, ...blocks.map((block) => block.offsetHeight)) / scale) + 18);
+    measure();
+    // Text can re-wrap with no render at all, when the web font arrives.
+    const observer = new ResizeObserver(measure);
+    blocks.forEach((block) => observer.observe(block));
+    return () => observer.disconnect();
+  });
+  const nodeHeight = Math.max(NODE_HEIGHT, tallest);
   const layout = useMemo(
-    () => (vertical ? layoutGraph(ids, edges, { vertical, nodeWidth, nodeHeight }) : wide),
+    () => layoutGraph(ids, edges, { vertical, nodeWidth, nodeHeight }),
     [wide, vertical, nodeWidth, nodeHeight],
   );
 
@@ -455,6 +474,7 @@ export function DependencyGraph({
               {/* Measured, not the viewport: the space inside the card is what the graph has to fit. */}
               <div ref={box} />
               <div
+                ref={canvas}
                 className="relative mx-auto"
                 style={{ width: layout.width * scale, height: layout.height * scale }}
               >

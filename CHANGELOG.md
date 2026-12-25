@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.0 - 2026-12-25
+
+Minor release.
+
+- Fixed: a rule for every container held a switched-off one (a stopped staging stack, a database that moved) at critical with no data for ever. It now counts as off while other containers under the same rule still report; a rule naming the container still reports it missing.
+- Fixed: a disabled rule kept its last result on the status page.
+- Fixed: cards in the dependency graph overlapped when a name wrapped onto two lines.
+
 ## v0.8.0 - 2026-12-25
 
 Minor release: the viewer's screens were reworked on phone, desktop and very
