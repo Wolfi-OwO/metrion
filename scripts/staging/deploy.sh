@@ -55,7 +55,7 @@ ready() { # service port
     done
     return 1
 }
-ready ingest 8090 && ready staging-viewer 8080 || { echo "staging: ${TAG} never became ready" >&2; "${P[@]}" logs --tail 60 ingest viewer >&2; exit 1; }
+ready ingest 8090 && ready staging-viewer 8080 || { echo "staging: ${TAG} never became ready" >&2; "${P[@]}" logs --tail 60 ingest staging-viewer >&2; exit 1; }
 
 probe staging-viewer "
 (async()=>{
