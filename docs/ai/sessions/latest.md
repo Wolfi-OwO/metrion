@@ -1,5 +1,5 @@
 ---
-summary: UI round on branch ui-rounds (draggable landing chart, phone layouts, motion); released as v0.8.0; the production deploy waits for the owner's approval.
+summary: UI round released as v0.8.0; the staging deploy script on the server reports failure since the database move.
 updated: 2026-12-24
 ---
 
@@ -11,7 +11,7 @@ Make every screen of the viewer look and move like a finished product on phone a
 
 ## State
 
-Done on `ui-rounds` (released in v0.8.0): draggable shared-clock chart on the landing page, top-to-bottom dependency
+Done on `ui-rounds` (released in v0.8.0): draggable shared-clock chart on the sign-in page, top-to-bottom dependency
 graph where it does not fit sideways, phone layout of the metrics screen, compact control sizes keyed to the pointer
 instead of the width, motion for things that open or change, "projects" wording renamed to "groups", read-only key page
 in the demo, hard line breaks on the legal pages, a 24-hour state timeline on Groups and Status (with status changes
@@ -22,7 +22,7 @@ Not tested: a real phone or real Safari (WebKit engine on Linux only).
 
 ## Next step
 
-Approve the production deploy of v0.8.0 in GitHub Actions when ready.
+Fix the deploy script on the server: since the database moved, staging prints "never became ready" the moment the containers start, although it serves the new build.
 
 ## Open questions
 
