@@ -13,7 +13,7 @@ ALTER TABLE metrics SET (
 SELECT add_compression_policy('metrics', INTERVAL '7 days');
 
 -- Replaces the "pre-aggregated hourly rollup blob" upgrade path named in
--- application/viewer/src/services/metrics-service.ts:10-18 - a
+-- applications/viewer/src/services/metrics-service.ts:10-18 - a
 -- materialized, incrementally-refreshed rollup in the same store as the raw
 -- rows, not a second file format to merge with the first.
 CREATE MATERIALIZED VIEW metrics_hourly

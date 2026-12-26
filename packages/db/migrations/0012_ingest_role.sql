@@ -2,7 +2,7 @@
 -- no better a fit: that role can SELECT `sessions`, `users` and `identities`
 -- - session material an internet-facing service has no business reading. A
 -- bug or compromise in ingest should reach only what ingest itself touches.
--- `metrion_ingest` gets exactly what `application/ingest/src` queries.
+-- `metrion_ingest` gets exactly what `applications/ingest/src` queries.
 --
 -- No password is set here, same rule as 0005: a secret never enters a
 -- committed SQL file. Set it once, out of band.

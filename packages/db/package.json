@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
     "migrate": "npm run build && node dist/migrate.js",
-    "test": "npm run build && node --test tests/*.test.ts"
+    "test": "npm run build && node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "pg": "^8.23.0"

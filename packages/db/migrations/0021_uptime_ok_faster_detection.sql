@@ -11,7 +11,7 @@
 --
 -- window_seconds 900 -> 300, consecutive_breaches 2 -> 1, critical_value
 -- 0.8 -> 0.7, warning_value 0.9 -> NULL (drops the intermediate 'warning'
--- step entirely - see application/evaluator/src/evaluate.ts's
+-- step entirely - see applications/evaluator/src/evaluate.ts's
 -- candidateState: a null bound never matches, so direction='below' with
 -- only critical_value set can only ever read 'ok' or 'critical').
 --
@@ -33,7 +33,7 @@
 -- container restart that fails exactly 2 consecutive checks before
 -- coming back) now alerts immediately, with no second-cycle confirmation
 -- to absorb it - the old 2-breach requirement is what used to filter
--- that case out. `application/evaluator/tests/uptime-alerting.test.ts`
+-- that case out. `applications/evaluator/tests/uptime-alerting.test.ts`
 -- proves the new one-flap-silent / two-flaps-alert boundary holds at
 -- 4/5/6 samples; it does not and cannot prove a 2-failure blip never
 -- happens in production, only that this migration's thresholds make it
