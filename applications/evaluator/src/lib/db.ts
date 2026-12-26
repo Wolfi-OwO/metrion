@@ -9,6 +9,8 @@ import type { Pool } from 'pg';
 let pool: Pool | null = null;
 
 export function getPool(): Pool {
-  pool ??= createPool();
+  // Share of the connection budget, see `packages/db/src/pool.ts`. A cycle is in no hurry, so it queues longer
+  // than a web request would.
+  pool ??= createPool(undefined, { max: 2, queueTimeoutMs: 30_000 });
   return pool;
 }

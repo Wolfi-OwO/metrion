@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.1 - 2026-12-25
+
+Patch release.
+
+- Fixed: the dashboard answered 500 under load. Each service opened up to 10 database connections with no queue, so a second viewer replica was refused by the database, and ingest writes and evaluator cycles failed with it. Every service now has its own share of the connection limit (viewer 5 per replica, ingest 4, evaluator 2) and queues for a connection with a timeout.
+- Fixed: a busy or unreachable database now answers 503 with `Retry-After` instead of 500, and the cause is logged.
+- Fixed: an idle connection dropped by the database no longer stops the process.
+- Fixed: project summary, status, events, applications, thresholds and project list are cached for a few seconds (summary 10 s, the rest 3 s), so many viewers of one project cost one query.
+- Fixed: every project-scoped read looked the session up twice, and requests arriving together now share one session and ownership lookup.
+- Changed: the viewer keeps an idle connection open longer than the reverse proxy does, so the proxy never reuses one that was just closed.
+- Added: `scripts/load-check.mjs`, a local load check with two viewer replicas, ingest and evaluator against the production connection limit.
+
 ## v0.9.0 - 2026-12-25
 
 Minor release.

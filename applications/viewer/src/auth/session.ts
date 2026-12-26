@@ -1,3 +1,4 @@
+import { cachedRead } from '../lib/read-cache.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { config } from '../config/index.js';
@@ -116,9 +117,15 @@ export async function createSession(
  * one that never existed, which is what makes `POST /auth/logout` followed
  * by a replay of the old cookie answer 401 rather than 200. */
 export async function resolveSessionUserId(sessionId: string): Promise<string | null> {
-  const { rows } = await getPool().query<{ user_id: string; expires_at: Date }>(
-    'SELECT user_id, expires_at FROM sessions WHERE id = $1',
-    [sessionId],
+  // Shared only while in flight (kept for 0 ms): a page load asks six times at once, and logout stays immediate.
+  const { rows } = await cachedRead(
+    `session:${sessionId}`,
+    () =>
+      getPool().query<{ user_id: string; expires_at: Date }>(
+        'SELECT user_id, expires_at FROM sessions WHERE id = $1',
+        [sessionId],
+      ),
+    0,
   );
   const row = rows[0];
   if (!row || row.expires_at.getTime() <= Date.now()) return null;

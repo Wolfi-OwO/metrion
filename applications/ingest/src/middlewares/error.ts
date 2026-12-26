@@ -1,3 +1,4 @@
+import { isDatabaseBusy } from '@metrion/db/dist/errors.js';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { isProduction } from '../config/index.js';
 
@@ -105,6 +106,21 @@ export function errorHandler(
     return;
   }
 
+  // The cause goes to the log, the code and message only: `detail` can quote row values.
+  const cause = { dbCode: (err as { code?: unknown } | null)?.code, reason: message };
+
+  if (isDatabaseBusy(err)) {
+    console.warn(JSON.stringify({ level: 'WARN', ...cause, message: 'database busy' }));
+    res.setHeader('Retry-After', '2');
+    res.status(503).json({
+      error: 'ServiceUnavailableError',
+      message: 'Service Unavailable',
+      statusCode: 503,
+    });
+    return;
+  }
+
+  console.error(JSON.stringify({ level: 'ERROR', ...cause, message: 'request failed' }));
   res.status(500).json({
     error: 'InternalServerError',
     message: isProduction ? 'Internal Server Error' : message,

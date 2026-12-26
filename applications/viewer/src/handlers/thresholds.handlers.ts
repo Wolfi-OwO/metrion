@@ -1,3 +1,4 @@
+import { cachedRead } from '../lib/read-cache.js';
 import type { Request, Response } from 'express';
 import { getPool } from '../lib/db.js';
 import {
@@ -56,9 +57,11 @@ const THRESHOLD_COLUMNS = `id, application_id, sub_resource, metric_name, direct
 export async function listThresholds(req: Request, res: Response): Promise<void> {
   const projectId = req.params.id!;
   const projectIds = scopeProjectIds(req, projectId);
-  const { rows } = await getPool().query<ThresholdRow>(
-    `SELECT ${THRESHOLD_COLUMNS} FROM thresholds WHERE project_id = ANY($1) ORDER BY created_at`,
-    [projectIds],
+  const { rows } = await cachedRead(`thresholds:${projectIds.join()}`, () =>
+    getPool().query<ThresholdRow>(
+      `SELECT ${THRESHOLD_COLUMNS} FROM thresholds WHERE project_id = ANY($1) ORDER BY created_at`,
+      [projectIds],
+    ),
   );
   res.status(200).json({ thresholds: rows.map(toThresholdJson) });
 }

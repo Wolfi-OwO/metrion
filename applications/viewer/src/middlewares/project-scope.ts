@@ -1,3 +1,4 @@
+import { cachedRead } from '../lib/read-cache.js';
 import type { NextFunction, Request, Response } from 'express';
 import { readSessionCookie, resolveSessionUserId } from '../auth/session.js';
 import { getPool } from '../lib/db.js';
@@ -82,15 +83,22 @@ export function scopeProjectIds(req: Request, projectId: string | undefined): st
 }
 
 export async function resolveProjectIdsFromSession(req: Request): Promise<string[]> {
-  const sessionId = readSessionCookie(req);
-  if (!sessionId) return [];
-
-  const userId = await resolveSessionUserId(sessionId);
+  // `requireSession` has usually run already; asking the database for the same session again is a wasted query.
+  let userId: string | null | undefined = req.userId;
+  if (!userId) {
+    const sessionId = readSessionCookie(req);
+    userId = sessionId ? await resolveSessionUserId(sessionId) : null;
+  }
   if (!userId) return [];
 
-  const { rows } = await getPool().query<{ id: string }>(
-    'SELECT id FROM projects WHERE owner_user_id = $1 AND NOT hidden',
-    [userId],
+  const { rows } = await cachedRead(
+    `owned:${userId}`,
+    () =>
+      getPool().query<{ id: string }>(
+        'SELECT id FROM projects WHERE owner_user_id = $1 AND NOT hidden',
+        [userId],
+      ),
+    0,
   );
   return rows.map((row) => row.id);
 }
