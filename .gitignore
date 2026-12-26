@@ -10,3 +10,4 @@ dist/
 # or mock endpoint during development (mirrors /var/lib/vps-metrics-collector
 # on the server) - never something to commit.
 .local-state/
+.caos/
