@@ -1,6 +1,6 @@
 {
   "name": "@metrion/ingest",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "private": true,
   "description": "One authenticated HTTP endpoint any application in any language can POST metrics to. Per-project API key auth resolves tenancy (ADR 0005); writes go straight to the TimescaleDB hypertable @metrion/db migrates (ADR 0004). No SDK required.",
   "type": "module",
