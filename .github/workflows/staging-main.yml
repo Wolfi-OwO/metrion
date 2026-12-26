@@ -52,8 +52,8 @@ jobs:
           set -euo pipefail
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for svc in ingest viewer; do
-            version=$(node -p "require('./applications/$svc/package.json').version")
-            docker build -f "applications/$svc/Dockerfile" \
+            version=$(node -p "require('./application/$svc/package.json').version")
+            docker build -f "application/$svc/Dockerfile" \
               --build-arg APP_VERSION="$version" --build-arg APP_REVISION="$SHA" \
               --build-arg APP_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               -t "$REGISTRY/metrion-$svc:$TAG" .

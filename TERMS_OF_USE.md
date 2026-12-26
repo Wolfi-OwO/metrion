@@ -31,8 +31,8 @@ callers together; over the limit the answer is `429`. Working around limits is a
 `POST /api/v1/ingest` accepts metrics under a per-project API key
 (`mtr_<prefix>_<secret>`), issued by a signed-in project owner and resolved
 to exactly one project at authentication time — never from anything in the
-request body (`applications/ingest/src/middlewares/api-key.ts:1-60`;
-`docs/adr/0005-api-key-determines-tenancy.md`). There is no shared token and
+request body (`application/ingest/src/middlewares/api-key.ts:1-60`;
+ADR 0005). There is no shared token and
 no unauthenticated write path.
 
 **Who may send.** Only the holder of a valid, unrevoked API key for a given
@@ -76,7 +76,7 @@ rows (`metrics`) and its permanent uptime history (`uptime_samples`,
 endpoint exists yet — only `DELETE /api/v1/keys/:id`, which revokes a key
 without deleting data — so deletion is currently carried out by the
 operator by hand: `metrics` rows by a direct SQL statement, the three
-uptime tables by `scripts/purge-uptime.mjs` (the operator's own erasure
+uptime tables by `organizational/scripts/purge-uptime.mjs` (the operator's own erasure
 tool, database-owner role only) — within the same one-month timeframe used
 for any DSGVO Art 12(3) request (see `PRIVACY.md` section 7).
 

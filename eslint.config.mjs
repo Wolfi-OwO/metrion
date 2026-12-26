@@ -18,7 +18,7 @@ export default tseslint.config(
   {
     // Plain-JS Node scripts aren't covered by the TS override that disables
     // no-undef, so they need the Node globals declared explicitly.
-    files: ['scripts/**/*.mjs'],
+    files: ['organizational/scripts/**/*.mjs'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly' },
     },

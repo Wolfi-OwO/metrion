@@ -33,13 +33,13 @@ jobs:
         include:
           - name: ingest
             context: .
-            file: applications/ingest/Dockerfile
+            file: application/ingest/Dockerfile
           - name: viewer
             context: .
-            file: applications/viewer/Dockerfile
+            file: application/viewer/Dockerfile
           - name: db-tunnel-sidecar
-            context: infra/db-tunnel-sidecar
-            file: infra/db-tunnel-sidecar/Dockerfile
+            context: infrastructure/db-tunnel-sidecar
+            file: infrastructure/db-tunnel-sidecar/Dockerfile
     steps:
       - uses: actions/checkout@v7
 

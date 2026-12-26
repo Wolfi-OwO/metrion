@@ -1,0 +1,163 @@
+name: metrion
+# Production database stack for the Contabo VPS (<VPS-IP>). Run with:
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# This file owns the database, the ingest API and the viewer. Ingest moved here from Azure Container Apps so it
+# reaches the db over the local bridge instead of the SSH tunnel, and the viewer followed on 2026-11-08 for the same
+# reason: nothing of Metron runs on Azure any more except the image registry. See ADR 0004's Hosting section for why
+# the database itself is self-hosted here.
+#
+# ── How this differs from docker-compose.dev.yml ────────────────────────────
+#   * TLS is mandatory (ssl=on, TLSv1.2 minimum, no TCP trust in pg_hba.conf,
+#     set up by db/init/10-tls-hba.sh on first init - see that file). Local
+#     dev never needed a certificate; a database reachable from the public
+#     internet does.
+#   * The port is bound to loopback only (127.0.0.1:5432:5432), not published
+#     to the world - Container Apps never talks to this port directly, it
+#     goes through the db-tunnel sidecar's SSH forward, which lands on
+#     127.0.0.1:5432 as seen from the VPS's own side, same as any other
+#     local client. Publishing to 0.0.0.0 bought nothing real: ufw was doing
+#     all the actual restricting anyway, so this makes that the only
+#     control, not the sole one standing between Postgres and the internet.
+#   * The password comes from a repo-root .env (gitignored, scp'd separately,
+#     chmod 600 on the server, POSTGRES_PASSWORD=...) - never committed.
+#
+services:
+  db:
+    # Same pinned tag as docker-compose.dev.yml and ADR 0004 - never `:latest`.
+    image: timescale/timescaledb-ha:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: metrion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: metrion
+    # shared_buffers/work_mem left at the image's own defaults, per ADR 0004 -
+    # no tuning until a real workload proves a default wrong.
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
+      - -c
+      - ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+      - -c
+      - ssl_min_protocol_version=TLSv1.2
+    volumes:
+      - metrion-db-data:/home/postgres/pgdata/data
+      # Runs once, only when the data directory is empty (the postgres image's
+      # own first-init hook) - rewrites pg_hba.conf to hostssl-only,
+      # scram-sha-256, no TCP trust, no md5 (unix-socket trust is kept for the
+      # image's own tooling, unreachable from outside the container). Never touches an already-initialized
+      # volume, so a restart or an image bump does not re-run it.
+      - ./db/init/10-tls-hba.sh:/docker-entrypoint-initdb.d/10-tls-hba.sh:ro
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U metrion -d metrion']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # A good citizen on a 4 vCPU / 8 GB VPS shared with five other stacks
+    # (see /opt/preussen's docker-compose.prod.yml for the budget reasoning
+    # this mirrors) - the same cap the sibling postgis-based nutrilens-db
+    # container already runs under on this box.
+    mem_limit: 512m
+
+  ingest:
+    image: ghcr.io/wolfi-owo/metrion-ingest:${INGEST_IMAGE_TAG:?INGEST_IMAGE_TAG must be set in .env}
+    restart: unless-stopped
+    mem_limit: 256m
+    # No `ports:` on purpose: Caddy (/opt/portfolio) is the only container
+    # allowed to publish host ports and reaches ingest as metrion-ingest-1:8090
+    # over edge-net.
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # sslmode=require, not verify-full: db/init/10-tls-hba.sh serves the
+      # snakeoil self-signed cert, which has no chain to verify. pg 8.x needs
+      # uselibpqcompat=true for libpq semantics (require = encrypt, no verify).
+      # verify-ca would authenticate nothing anyway: the snakeoil cert's private
+      # key ships inside the public timescaledb-ha image (SECURITY.md).
+      # metrion_ingest (migration 0012): only the grants ingest's own queries
+      # need. Its password is INGEST_DB_PASSWORD in /opt/metrion/.env, set out
+      # of band. The `metrion` superuser stays reserved for migrations.
+      DATABASE_URL: postgres://metrion_ingest:${INGEST_DB_PASSWORD}@db:5432/metrion?sslmode=require&uselibpqcompat=true
+      NODE_ENV: production
+      PORT: '8090'
+    # Liveness touches no DB, so a green check does not prove the DSN works.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8090/api/v1/health/liveness').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - default
+      - edge-net
+
+  viewer:
+    # The viewer (accounts, charts, status pages) moved here from Azure Container Apps next to the database it
+    # always talked to, replacing the SSH-tunnel sidecar with the local bridge. Caddy reaches it as
+    # metrion-viewer-1:8080 over edge-net, like ingest.
+    image: ghcr.io/wolfi-owo/metrion-viewer:${VIEWER_IMAGE_TAG:?VIEWER_IMAGE_TAG must be set in .env}
+    restart: unless-stopped
+    mem_limit: 384m
+    env_file: viewer.env
+    environment:
+      NODE_ENV: production
+      PORT: '8080'
+      LLM_SERVICE_URL: http://burrow-llm:8080
+      # The public "Try the demo" sign-in and its synthetic metrics (ADR 0011).
+      DEMO_ENABLED: 'true'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8080/api/v1/health/liveness').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    networks:
+      - default
+      - edge-net
+      # The assistant's language model (llama.cpp in the burrow stack, `burrow-llm`), reached over its own internal
+      # network: it only ever sees the account's project, metric and threshold names and answers with text.
+      - llm-net
+
+networks:
+  # Pinned so the DOCKER-USER ACCEPT in organizational/metrion-db-firewall/
+  # apply-fw.sh (METRION_DB_BRIDGE_SUBNET in /opt/metrion/fw.env) has a stable
+  # subnet; auto-assigned from a crowded pool (28 br-* bridges here) it could
+  # drift. Keep both values identical.
+  default:
+    ipam:
+      config:
+        - subnet: 172.23.0.0/16
+  # Created once on the host (`docker network create edge-net`), shared with
+  # the portfolio Caddy - see /opt/portfolio/docker-compose.prod.yaml.
+  edge-net:
+    external: true
+  # Owned by the burrow stack (compose names it <project>_llm-net); internal, so it has no route to the internet.
+  llm-net:
+    external: true
+    name: burrow_llm-net
+
+volumes:
+  metrion-db-data:
