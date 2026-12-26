@@ -8,7 +8,7 @@ import type { Pool } from 'pg';
 
 // Proves the faster-detection `uptime.ok` values (2026-10-01, user-accepted
 // trade-off; see organizational/uptime-alerting.md and
-// scripts/seed-thresholds.mjs's uptime.ok block for the full reasoning
+// organizational/scripts/seed-thresholds.mjs's uptime.ok block for the full reasoning
 // history, including the original 900/0.9/0.8/2 version this superseded):
 //   (a) a single failed check among otherwise-passing samples sends 0
 //       emails, holding across the 4/5/6-sample jitter a 300s window

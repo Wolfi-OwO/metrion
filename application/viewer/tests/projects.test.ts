@@ -228,7 +228,7 @@ test('an API key is displayed once at creation and is unreadable afterwards', as
   assert.equal(
     Buffer.compare(rows[0]!.key_hash, createHash('sha256').update(match![2]!, 'utf8').digest()),
     0,
-    'the stored hash must match the secret half of the displayed key, same construction as applications/ingest',
+    'the stored hash must match the secret half of the displayed key, same construction as application/ingest',
   );
 
   // The only place a key is ever returned is this one response - nothing

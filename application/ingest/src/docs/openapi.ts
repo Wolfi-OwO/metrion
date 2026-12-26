@@ -8,7 +8,7 @@ import { ingestBodySchema } from '../schemas/ingest.schemas.js';
  * The request body comes from the same zod schema `middlewares/validate.ts`
  * enforces at runtime, so the published contract cannot drift from what the
  * endpoint accepts - same convention as
- * `applications/viewer/src/docs/openapi.ts`.
+ * `application/viewer/src/docs/openapi.ts`.
  */
 
 function schema(zodSchema: ZodType): object {
@@ -51,7 +51,7 @@ export function buildOpenApiDocument(): object {
       description:
         'Accepts metrics from any application in any language over one authenticated ' +
         'HTTP endpoint - no SDK required. Tenancy is resolved entirely from the API key ' +
-        '(see docs/adr/0005-api-key-determines-tenancy.md); nothing in the request body ' +
+        '(see ADR 0005); nothing in the request body ' +
         'can change which project a row is written to.',
     },
     tags: [

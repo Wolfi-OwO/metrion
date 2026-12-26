@@ -49,7 +49,7 @@ export function parseCaddyAccessLogLines(text: string): CaddyAccessLogLine[] {
  * literally untrusted input this collector touches.
  *
  * Same charset and length bound as `IDENTIFIER` in
- * `applications/viewer/src/schemas/ingest.schemas.ts`, because both are write
+ * `application/viewer/src/schemas/ingest.schemas.ts`, because both are write
  * paths for the same field: without this the collector would accept host keys
  * the HTTP ingest endpoint rejects, so the same value would be valid or not
  * depending only on which door it arrived through. Duplicated as a literal

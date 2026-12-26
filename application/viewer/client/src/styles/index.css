@@ -68,7 +68,7 @@
     3. Three elevations, no more: page, surface (a hairline border), popover.
     4. One easing curve and two durations.
   Every colour is checked against every surface it can sit on by
-  `npm run contrast` (scripts/contrast.mjs), for both themes. Change a value
+  `npm run contrast` (organizational/scripts/contrast.mjs), for both themes. Change a value
   here and that script tells you whether it still clears 4.5:1.
 */
 /* A mouse on a wide screen may have smaller controls; a finger keeps 44px whatever the width. */
@@ -197,7 +197,7 @@
    block on purpose: `data-theme` is the explicit choice (the toggle), the
    media query is the OS preference for a visitor who has not chosen yet, and
    it has to work before any script runs or the page flashes dark on load.
-   scripts/contrast.mjs asserts the two blocks are identical, so they cannot
+   organizational/scripts/contrast.mjs asserts the two blocks are identical, so they cannot
    drift. */
 :root[data-theme='light'] {
   color-scheme: light;

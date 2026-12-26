@@ -7,7 +7,7 @@
  */
 
 /**
- * `applications/viewer/src/schemas/metrics.schemas.ts` rejects any range wider
+ * `application/viewer/src/schemas/metrics.schemas.ts` rejects any range wider
  * than 31 days with a 400. Duplicated as a hard clamp rather than trusted,
  * because a UI that can construct an illegal request has a bug the user sees
  * as "the app is broken".

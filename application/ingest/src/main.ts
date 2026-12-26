@@ -10,8 +10,8 @@ export { logger };
 
 /**
  * The whole startup file: app at module scope, then `listen` only when this
- * file is the entrypoint - same shape as `applications/viewer/src/main.ts`
- * and `applications/agent/src/main.ts`, so a test can import `app` and drive
+ * file is the entrypoint - same shape as `application/viewer/src/main.ts`
+ * and `application/agent/src/main.ts`, so a test can import `app` and drive
  * it over a real socket without a second process.
  */
 export const app = express();

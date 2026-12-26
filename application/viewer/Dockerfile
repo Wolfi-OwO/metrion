@@ -5,7 +5,7 @@
 #
 # Built from the REPOSITORY ROOT, not from this directory, because npm
 # workspaces need the root package.json and lockfile to resolve:
-#   docker build -f applications/viewer/Dockerfile -t metrion-viewer .
+#   docker build -f application/viewer/Dockerfile -t metrion-viewer .
 
 FROM mirror.gcr.io/library/node:22-alpine AS build
 WORKDIR /repo
@@ -15,20 +15,20 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
-COPY applications/agent/package.json applications/agent/
-COPY applications/viewer/package.json applications/viewer/
-COPY applications/viewer/client/package.json applications/viewer/client/
+COPY application/agent/package.json application/agent/
+COPY application/viewer/package.json application/viewer/
+COPY application/viewer/client/package.json application/viewer/client/
 RUN npm ci
 
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages/shared packages/shared
 COPY packages/db packages/db
-COPY applications/viewer applications/viewer
+COPY application/viewer application/viewer
 
 # @metrion/db first: the viewer's tsconfig.build.json references it as a
 # project (tsc -b resolves that reference on disk, same trap the ingest
 # Dockerfile already accounts for), and its own DB access
-# (applications/viewer/src/lib/db.ts) imports @metrion/db at runtime, not just
+# (application/viewer/src/lib/db.ts) imports @metrion/db at runtime, not just
 # at the type level - unlike @metrion/shared, which erases completely.
 #
 # The client is built by Vite and is deliberately outside the root `tsc -b`
@@ -64,14 +64,14 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
-COPY applications/agent/package.json applications/agent/
-COPY applications/viewer/package.json applications/viewer/
-COPY applications/viewer/client/package.json applications/viewer/client/
+COPY application/agent/package.json application/agent/
+COPY application/viewer/package.json application/viewer/
+COPY application/viewer/client/package.json application/viewer/client/
 RUN npm ci --omit=dev --workspace @metrion/viewer --include-workspace-root \
  && npm cache clean --force \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-COPY --from=build /repo/applications/viewer/dist ./dist
+COPY --from=build /repo/application/viewer/dist ./dist
 # Same reason as the ingest Dockerfile: @metrion/db is a real runtime
 # dependency here, not type-only, so the compiled pool.js has to actually be
 # on disk at the workspace symlink's target for `createPool()` to resolve.
@@ -84,7 +84,7 @@ COPY --from=build /repo/packages/db/dist ./packages/db/dist
 RUN echo '{"type":"module"}' > ./dist/package.json
 # The client's built assets, where `static-frontend.ts` looks for them: a
 # `public/` sibling of `dist/`.
-COPY --from=build /repo/applications/viewer/client/dist ./public
+COPY --from=build /repo/application/viewer/client/dist ./public
 
 # The legal documents the /impressum, /privacy, /terms and /third-party-notices routes render. They
 # MUST be in the image: Austrian ECG requires the Impressum to be reachable

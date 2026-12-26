@@ -1,7 +1,8 @@
+name: metrion
 services:
   # Pinned tag, not `:latest` - this is the exact image and tag the
   # production deploy on the Contabo VPS runs, per
-  # docs/adr/0004-postgres-timescaledb-over-append-blob.md. The image ships
+  # ADR 0004. The image ships
   # the TSL community edition (compression, continuous aggregates,
   # add_retention_policy), unlike managed Azure Postgres's Apache-2 build.
   db:

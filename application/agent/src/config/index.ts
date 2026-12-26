@@ -34,7 +34,7 @@ export const config = {
   ingest: {
     /** e.g. `https://metrion-ingest.<domain>/api/v1/ingest`. */
     url: requireEnvUnlessDryRun('METRION_INGEST_URL'),
-    /** `mtr_<prefix>_<secret>` - see docs/adr/0005-api-key-determines-tenancy.md. */
+    /** `mtr_<prefix>_<secret>` - see ADR 0005. */
     apiKey: requireEnvUnlessDryRun('METRION_API_KEY'),
     sendTimeoutMs: Number(process.env.METRION_SEND_TIMEOUT_MS) || 10_000,
   },

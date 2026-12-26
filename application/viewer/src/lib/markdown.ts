@@ -204,7 +204,7 @@ export function renderDocumentPage(title: string, lang: string, bodyHtml: string
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(title)}</title>
 <style>
-/* The same tokens as the app (applications/viewer/client/src/styles/index.css):
+/* The same tokens as the app (application/viewer/client/src/styles/index.css):
    dark by default, light for a visitor whose OS asks for it. This page ships no
    script, so it follows the OS preference only - the app's own toggle is not
    readable here. It also uses the system font stack: the app's font files are

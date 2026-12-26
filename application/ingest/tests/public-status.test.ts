@@ -407,7 +407,7 @@ test('GET .../uptime: full shape for a flagged project, after the continuous agg
 
 test('GET .../uptime: sub_resource never reaches the response, not even as the newest uptime.ok sample for a resource', async () => {
   // `container:<name>` / `requests:<hostname>` is this project's real
-  // convention for sub_resource (applications/agent/src/lib/to-metric-
+  // convention for sub_resource (application/agent/src/lib/to-metric-
   // envelopes.ts) - inserted here as the NEWEST uptime.ok row for netviz, so
   // it is the exact row `queryLatestSamples`' `DISTINCT ON (resource, name)
   // ... ORDER BY time DESC` would have picked, proving this isn't just an

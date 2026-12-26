@@ -168,7 +168,7 @@ export function buildOpenApiDocument(): object {
       description:
         'Reads the minute-by-minute metrics the metrion agent sends, stored in Postgres/TimescaleDB.\n\n' +
         "Every response is scoped to the caller's own projects - see " +
-        'docs/adr/0004-postgres-timescaledb-over-append-blob.md. No client IP, user agent, request ' +
+        'ADR 0004. No client IP, user agent, request ' +
         'path or query string exists anywhere in this pipeline - request metrics are aggregated per ' +
         'hostname only.\n\n' +
         'Writing metrics is done through the separate `@metrion/ingest` service, not this app - ' +

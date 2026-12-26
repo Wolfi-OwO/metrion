@@ -2,7 +2,7 @@
 
 The product frontend: a landing page, a dashboard, a project's metrics view,
 its status/dependencies/thresholds screen and its settings screen, served by
-`applications/viewer` (`static-frontend.ts`) in production and by Vite's dev
+`application/viewer` (`static-frontend.ts`) in production and by Vite's dev
 server (proxying `/api` to `:8080`) locally.
 
 ## Router
@@ -104,7 +104,7 @@ new screens:
 
 `GET /api/v1/resources` and `GET /api/v1/metrics` scope to every project the
 calling session owns (`resolveProjectIdsFromSession` in
-`applications/viewer/src/middlewares/project-scope.ts` unions across all of
+`application/viewer/src/middlewares/project-scope.ts` unions across all of
 them) - there is no `projectId` query parameter for a screen to send. The
 per-project metrics view therefore shows the exact same charts as the
 original single-screen app, unchanged, with a project name in its
@@ -215,7 +215,7 @@ run:
   word next to it, which is what makes the three states distinguishable in
   a greyscale screenshot even though two of the three hues measure close in
   luminance (0.363/0.366/0.263) - shape and text carry that job, not tone.
-- `npm run build --workspace=applications/viewer/client` was run and its
+- `npm run build --workspace=application/viewer/client` was run and its
   output inspected; no console warnings from React or the build about
   invalid ARIA, duplicate ids or similar were produced. `npm test` (18
   cases, including the new threshold-direction-symmetry and cycle-path-

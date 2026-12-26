@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 
 /**
  * One pool for the process, same lazy-singleton wrapper
- * `applications/ingest/src/lib/db.ts` uses - `@metrion/db` exports
+ * `application/ingest/src/lib/db.ts` uses - `@metrion/db` exports
  * `createPool()`, not an instance, so every consumer gets exactly one.
  */
 let pool: Pool | null = null;

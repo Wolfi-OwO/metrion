@@ -10,11 +10,11 @@
   "workspaces": [
     "packages/shared",
     "packages/db",
-    "applications/agent",
-    "applications/ingest",
-    "applications/viewer",
-    "applications/viewer/client",
-    "applications/evaluator"
+    "application/agent",
+    "application/ingest",
+    "application/viewer",
+    "application/viewer/client",
+    "application/evaluator"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
@@ -24,7 +24,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "contrast": "node scripts/contrast.mjs"
+    "contrast": "node organizational/scripts/contrast.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",

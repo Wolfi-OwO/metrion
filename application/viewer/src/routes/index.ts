@@ -15,7 +15,7 @@ import { thresholdsRouter } from './thresholds.routes.js';
  *
  * No ingest route here any more - `POST /api/v1/ingest` moved to the
  * dedicated `@metrion/ingest` service (Task 4), which resolves tenancy from a
- * per-project API key (docs/adr/0005-api-key-determines-tenancy.md) instead
+ * per-project API key (ADR 0005) instead
  * of this app's old single shared `INGEST_TOKEN`.
  */
 export const routes = Router();

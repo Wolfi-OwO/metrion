@@ -7,7 +7,7 @@ import type { Pool } from 'pg';
 /**
  * Matches `docker-compose.dev.yml` / `@metrion/db`'s own local-dev default.
  * Requires `docker compose -f docker-compose.dev.yml up -d` beforehand, same
- * as `packages/db/tests/migrate.test.ts` and `applications/ingest/tests/ingest.test.ts`.
+ * as `packages/db/tests/migrate.test.ts` and `application/ingest/tests/ingest.test.ts`.
  */
 const REAL_DATABASE_URL = 'postgres://metrion:metrion@localhost:5432/metrion';
 

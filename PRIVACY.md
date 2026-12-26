@@ -24,29 +24,29 @@ browser client.
 
 - **agent** — runs on the operator's own VPS (Contabo) once a minute,
   collecting the operator's own infrastructure metrics and sending them to
-  the ingest service (`applications/agent`; role unchanged by
-  `docs/adr/0004-postgres-timescaledb-over-append-blob.md`).
+  the ingest service (`application/agent`; role unchanged by
+  ADR 0004).
 - **ingest** (`metrion-ingest`) — a container on the operator's Contabo VPS
   (the same host as the database), reachable at
   `https://metrion-ingest.woofi-developments.at` behind a Caddy reverse proxy
   that terminates TLS with a Let's Encrypt certificate. It exposes the one
   authenticated write path, `POST /api/v1/ingest`, authenticated per project
   by an API key, never by request content
-  (`applications/ingest/src/middlewares/api-key.ts:1-60`;
-  `docs/adr/0005-api-key-determines-tenancy.md`), and the opt-in public uptime
+  (`application/ingest/src/middlewares/api-key.ts:1-60`;
+  ADR 0005), and the opt-in public uptime
   endpoint described in section 6
-  (`applications/ingest/src/routes/index.ts:57-85`).
+  (`application/ingest/src/routes/index.ts:57-85`).
 - **evaluator** — a service on the Contabo VPS that evaluates project
-  thresholds every minute (`applications/evaluator`); see "Alert email" in
+  thresholds every minute (`application/evaluator`); see "Alert email" in
   section 6.
 - **viewer** (`metrion-viewer`) — an Azure Container App in Azure region West
   Europe (Netherlands), served at `https://metrion.woofi-developments.at`
   (the former `*.azurecontainerapps.io` hostname redirects there,
-  `applications/viewer/src/middlewares/canonical-host.ts`), serving the account-scoped read API, the API documentation site at `/docs`,
+  `application/viewer/src/middlewares/canonical-host.ts`), serving the account-scoped read API, the API documentation site at `/docs`,
   OAuth sign-in and session management
-  (`applications/viewer/src/routes/auth.routes.ts:13-16`), and per-account
+  (`application/viewer/src/routes/auth.routes.ts:13-16`), and per-account
   project/API-key management
-  (`applications/viewer/src/routes/projects.routes.ts:221-248`). It reaches
+  (`application/viewer/src/routes/projects.routes.ts:221-248`). It reaches
   the database over an SSH tunnel sidecar.
 - **viewer client** — a React charts page that reads the public API and, for
   a signed-in user, the account-scoped project/key endpoints.
@@ -54,8 +54,8 @@ browser client.
 Storage: Postgres with the TimescaleDB extension, self-hosted on the
 operator's Contabo VPS (operator runbook, not published),
 replacing the Azure Blob Storage design of the now-superseded
-`docs/adr/0001-append-blob-over-table-storage.md` — see
-`docs/adr/0004-postgres-timescaledb-over-append-blob.md`. The old
+ADR 0001 — see
+ADR 0004. The old
 single-tenant blob-based deployment (`mona-viewer`/`mona-rg`) has since been
 fully decommissioned.
 
@@ -76,7 +76,7 @@ The wire format is unchanged (`packages/shared/src/metric-envelope.ts:16-33`):
 `metrics` hypertable rather than lines in a day-blob, scoped by `project_id`
 (`packages/db/migrations/0003_metrics_hypertable.sql:5-14`). `project_id` is
 resolved once, at authentication, from the presented API key — never from
-anything in the request body (`docs/adr/0005-api-key-determines-tenancy.md`).
+anything in the request body (ADR 0005).
 `value` is always a finite number, enforced on ingest by a zod schema, so no
 free-text field can smuggle anything but a numeric measurement into a row.
 
@@ -84,8 +84,8 @@ free-text field can smuggle anything but a numeric measurement into a row.
 `uptime.` (`uptime.ok`, `uptime.latency`, `uptime.idle`) is written to
 `metrics` as above AND, in the same database transaction, to the permanent
 `uptime_samples` table described in "Uptime history" below
-(`applications/ingest/src/handlers/ingest.handlers.ts:105-164`;
-`docs/adr/0009-permanent-uptime-history-and-range-api.md`). Every other
+(`application/ingest/src/handlers/ingest.handlers.ts:105-164`;
+ADR 0009). Every other
 metric name lands in `metrics` only.
 
 ### Uptime history
@@ -116,7 +116,7 @@ application that ingest auto-registers the first time a key sends a new
 explicitly turned on appears on either public endpoint in section 6.
 
 **Erasure.** The operator can delete an account's or project's
-uptime history using `scripts/purge-uptime.mjs`, run against the
+uptime history using `organizational/scripts/purge-uptime.mjs`, run against the
 database-owner role. It deletes the matching `uptime_samples` and `metrics`
 (`uptime.*` only) rows for a given project/application/time window and
 rebuilds `uptime_daily`/`uptime_incidents` for that window afterward. See
@@ -149,35 +149,35 @@ The application-side guarantee is enforced in four separate places rather than a
 - The Caddy access-log reader types the log line as `status`, `duration` and
   `request.host` only. `request.remote_ip`, `request.headers` and `request.uri`
   exist in the real line and are never named, so there is no filter to bypass
-  (`applications/agent/src/collectors/caddy-requests.ts:14-19`).
+  (`application/agent/src/collectors/caddy-requests.ts:14-19`).
 - The viewer replaces `pino-http`'s request serializer outright. The default
   emits `remoteAddress`, `remotePort`, the full header set, and the query
   string inside `url`; the replacement emits `method` and `path` only, with the
-  query string cut at the `?` (`applications/viewer/src/main.ts:106-112`).
+  query string cut at the `?` (`application/viewer/src/main.ts:106-112`).
 - The 404 handler does not echo `req.originalUrl`, so an unmatched request's
   path and query string never reach a response body
-  (`applications/viewer/src/middlewares/error.ts:71-73`).
+  (`application/viewer/src/middlewares/error.ts:71-73`).
 - The rate limiters do not key on an IP. The ingest write limiter keys on a
   SHA-256 hash of the API key, so the limiter's store never holds the secret
-  either (`applications/ingest/src/routes/index.ts:29-40`); the public uptime
+  either (`application/ingest/src/routes/index.ts:29-40`); the public uptime
   limiter uses one shared bucket, `'public-status'`
-  (`applications/ingest/src/routes/index.ts:57-69`); the viewer's global
+  (`application/ingest/src/routes/index.ts:57-69`); the viewer's global
   limiter keys on the constant `'global'`
-  (`applications/viewer/src/main.ts:82`).
+  (`application/viewer/src/main.ts:82`).
 
 `trust proxy` is set to `1` on both services so that `req.protocol` is honest
 behind the reverse proxy (Caddy for ingest, the Azure ingress for the viewer);
 it is not used to read a forwarded client address
-(`applications/ingest/src/main.ts:19`; `applications/viewer/src/main.ts:21-25`).
+(`application/ingest/src/main.ts:19`; `application/viewer/src/main.ts:21-25`).
 
 **Ingest application log.** The ingest service's own request log records
 `method`, `path` (this service's own route, query string not included),
 `status` and `durationMs`, plus pino's `pid` and container `hostname`, and
-nothing else (`applications/ingest/src/main.ts:23-38`). The error handler
+nothing else (`application/ingest/src/main.ts:23-38`). The error handler
 writes no log line and echoes no request data
-(`applications/ingest/src/middlewares/error.ts`). One debug-level line names
+(`application/ingest/src/middlewares/error.ts`). One debug-level line names
 the `resource` label of an application-bound key whose body disagreed
-(`applications/ingest/src/handlers/ingest.handlers.ts:50`); production runs
+(`application/ingest/src/handlers/ingest.handlers.ts:50`); production runs
 at the default `info` level, so it is not emitted. Both were read from the
 code and the live container log was sampled on 2026-09-20 (`method`, `path`,
 `status`, `durationMs` only). The verification run described below was
@@ -241,7 +241,7 @@ is covered on its own terms there.
 - **Two cookies, both strictly necessary.** `__Host-mtr_session` — an opaque,
   HMAC-signed session id, `HttpOnly`, `Secure`, `SameSite=Lax`. It is the login
   cookie: a persistent cookie that expires 3 days after sign-in, with no
-  sliding renewal (`applications/viewer/src/auth/session.ts`,
+  sliding renewal (`application/viewer/src/auth/session.ts`,
   `SESSION_TTL_MS`). It exists solely to keep a signed-in user signed in between requests to `GET /api/v1/me` and the
   project/key endpoints; nothing else reads or writes it. `__Host-mtr_oauth` —
   the random one-time OAuth `state` value, `HttpOnly`, `Secure`,
@@ -359,19 +359,19 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
 
 ### Retention periods
 
-| Data                                                                  | Period                              | Enforced by                                                                                                                                                                                                                                                                                                                            |
-| --------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metrics (`metrics` hypertable)                                        | 90 days                             | TimescaleDB retention policy; chunks older than 90 days are dropped by the platform (`packages/db/migrations/0004_rollups_and_retention.sql:40-43`).                                                                                                                                                                                   |
-| Uptime history (`uptime_samples`, `uptime_daily`, `uptime_incidents`) | Indefinite while the project exists | Deliberately no TimescaleDB retention policy (`packages/db/migrations/0014_uptime_permanent_store.sql`) — a status page needs real history, not a rolling 90-day window. Deleted on an erasure request via `scripts/purge-uptime.mjs`, run by the operator against the database-owner role (see "Uptime history" above and section 7). |
-| Sessions (`sessions`)                                                 | 3-day TTL from creation             | Checked at read time — an expired `expires_at` is treated as no session (`applications/viewer/src/auth/session.ts`, `SESSION_TTL_MS`). **No scheduled job deletes the row itself once it expires** — it becomes unusable but is not purged; this is an open point below, not a claimed 3-day deletion guarantee.                       |
-| Accounts (`users`/`identities`/`projects`/`api_keys`)                 | Life of the account                 | Deleted on request via section 8's process, or by the operator closing an account by hand. No automatic expiry exists in the schema.                                                                                                                                                                                                   |
-| `status_events`                                                       | 180 days from the event             | Deleted by a scheduled `DELETE` in the evaluator (`packages/db/migrations/0007_thresholds_and_status.sql:48-52`).                                                                                                                                                                                                                      |
-| Weekly full dump (VPS, unencrypted)                                   | 4 weeks                             | Rotation on the host; excludes `users`, `identities`, `api_keys`, `sessions`.                                                                                                                                                                                                                                                          |
-| Nightly account dump (VPS, GPG-encrypted)                             | 14 days                             | Rotation on the host.                                                                                                                                                                                                                                                                                                                  |
+| Data                                                                  | Period                              | Enforced by                                                                                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metrics (`metrics` hypertable)                                        | 90 days                             | TimescaleDB retention policy; chunks older than 90 days are dropped by the platform (`packages/db/migrations/0004_rollups_and_retention.sql:40-43`).                                                                                                                                                                                                  |
+| Uptime history (`uptime_samples`, `uptime_daily`, `uptime_incidents`) | Indefinite while the project exists | Deliberately no TimescaleDB retention policy (`packages/db/migrations/0014_uptime_permanent_store.sql`) — a status page needs real history, not a rolling 90-day window. Deleted on an erasure request via `organizational/scripts/purge-uptime.mjs`, run by the operator against the database-owner role (see "Uptime history" above and section 7). |
+| Sessions (`sessions`)                                                 | 3-day TTL from creation             | Checked at read time — an expired `expires_at` is treated as no session (`application/viewer/src/auth/session.ts`, `SESSION_TTL_MS`). **No scheduled job deletes the row itself once it expires** — it becomes unusable but is not purged; this is an open point below, not a claimed 3-day deletion guarantee.                                       |
+| Accounts (`users`/`identities`/`projects`/`api_keys`)                 | Life of the account                 | Deleted on request via section 8's process, or by the operator closing an account by hand. No automatic expiry exists in the schema.                                                                                                                                                                                                                  |
+| `status_events`                                                       | 180 days from the event             | Deleted by a scheduled `DELETE` in the evaluator (`packages/db/migrations/0007_thresholds_and_status.sql:48-52`).                                                                                                                                                                                                                                     |
+| Weekly full dump (VPS, unencrypted)                                   | 4 weeks                             | Rotation on the host; excludes `users`, `identities`, `api_keys`, `sessions`.                                                                                                                                                                                                                                                                         |
+| Nightly account dump (VPS, GPG-encrypted)                             | 14 days                             | Rotation on the host.                                                                                                                                                                                                                                                                                                                                 |
 
 - **On the VPS:** undelivered samples wait in a local queue capped at 1440
   lines — one day — plus small state files
-  (`applications/agent/src/config/index.ts:48-59`). They are deleted once
+  (`application/agent/src/config/index.ts:48-59`). They are deleted once
   delivered.
 
 ## 6. Processors and recipients
@@ -391,7 +391,7 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
   receives the domain name only, no personal data, not a processor.
 - **Identity providers — Google, Microsoft and GitHub — are separate
   controllers, not Art 28 processors.** Signing in redirects to each
-  provider's own OAuth flow (`applications/viewer/src/auth/providers.ts`);
+  provider's own OAuth flow (`application/viewer/src/auth/providers.ts`);
   each provider processes the sign-in under its own privacy policy and its
   own legal basis, independent of this application. metrion stores only the
   provider's stable subject id and an email address (details below). No
@@ -421,7 +421,7 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
 - **Alert email (built; no mail is sent yet).** An evaluator service on the
   Contabo VPS evaluates project thresholds every minute and, when a
   threshold changes state, composes an email to the project owner's account
-  address (`applications/evaluator/src/mailer.ts`). The evaluator runs in
+  address (`application/evaluator/src/mailer.ts`). The evaluator runs in
   dry-run mode (`EVALUATOR_DRY_RUN=true`): messages are composed in memory
   and never leave the VPS, and no email provider is contracted. Before real
   sending starts, the chosen provider will be named in this section as an
@@ -435,8 +435,8 @@ Nothing is shared with anyone else, sold, or used for advertising.
 the caller's accessible projects from the session cookie before it queries
 anything; an anonymous caller — no cookie, or an invalid one — resolves to
 zero accessible projects and the routes return empty data to anyone without
-a session (`applications/viewer/src/routes/metrics.routes.ts:18-30`;
-`applications/viewer/src/middlewares/project-scope.ts:48-59`). These two
+a session (`application/viewer/src/routes/metrics.routes.ts:18-30`;
+`application/viewer/src/middlewares/project-scope.ts:48-59`). These two
 routes serve a project owner's own ingested data, scoped by session, the
 same Art 6(1)(b) basis as the rest of the account's project data — not a
 public inventory of anything.
@@ -444,8 +444,8 @@ public inventory of anything.
 **The one genuinely public surface is `GET /api/v1/public/projects/:id/uptime`**,
 served by the ingest service on the Contabo VPS at
 `https://metrion-ingest.woofi-developments.at`
-(`applications/ingest/src/routes/index.ts:57-85`;
-`applications/ingest/src/handlers/public-status.handlers.ts`). It has no
+(`application/ingest/src/routes/index.ts:57-85`;
+`application/ingest/src/handlers/public-status.handlers.ts`). It has no
 session or API-key middleware because it has no caller identity to scope by;
 it is rate limited with one shared bucket. Visibility is the project's own
 opt-in, `projects.public_status_enabled`, default `false` — opt-in, not
@@ -456,7 +456,7 @@ written an `uptime.ok` sample AND been individually opted in via
 `applications.public_status_visible` (see "Uptime history" above): the
 application key and display name, uptime percentages (24 hours, 7 days, 30
 days), the latest latency, the time of the last sample and a 90-day daily
-uptime history (`applications/ingest/src/services/public-status-service.ts`). It never
+uptime history (`application/ingest/src/services/public-status-service.ts`). It never
 returns the resource/metric inventory (no CPU, memory or container/host
 names); for every other project it returns the same 404 an unknown id would.
 
@@ -520,7 +520,7 @@ plain tables rebuilt from one (`packages/db/migrations/0003_metrics_hypertable.s
 application role (`metrion_app`, `metrion_ingest`); erasing them is
 therefore always carried out by the operator connected as the
 database-owner role, never by an application code path. For the three
-uptime tables specifically, `scripts/purge-uptime.mjs` is that erasure
+uptime tables specifically, `organizational/scripts/purge-uptime.mjs` is that erasure
 mechanism as of 2026-09-22 — it deletes a project's (or one application's)
 uptime history for a given window and rebuilds `uptime_daily`/
 `uptime_incidents` for that window afterward, run by the operator with the
@@ -534,7 +534,7 @@ alert email, both erased together.
 account-deletion or project-deletion API endpoint yet — the only deletion
 route in the API is `DELETE /api/v1/keys/:id`, which revokes an API key
 without deleting any data
-(`applications/viewer/src/routes/projects.routes.ts:221-248`). A DSAR is
+(`application/viewer/src/routes/projects.routes.ts:221-248`). A DSAR is
 therefore fulfilled manually today: write to the contact address (section
 8), and the operator runs the cascade above directly against the database.
 DSGVO Art 12 requires a working path within the statutory deadline, not a
@@ -618,9 +618,9 @@ that falsifies one of them is a change to this document too.
 - No self-service account/project-deletion API endpoint exists; DSAR
   erasure is currently a manual, operator-run process (section 7). As of
   2026-09-22 the uptime-history part of that process has a real tool
-  (`scripts/purge-uptime.mjs`, section 7's cascade); `metrics` itself still
+  (`organizational/scripts/purge-uptime.mjs`, section 7's cascade); `metrics` itself still
   has none and is deleted with a hand-run SQL statement.
-- `scripts/purge-uptime.mjs` deletes by project/application/window; it has
+- `organizational/scripts/purge-uptime.mjs` deletes by project/application/window; it has
   no bulk "every project this user owns" mode, so an account-wide erasure
   still runs it once per project rather than once per request.
 - Whether Azure Container Apps ingress/diagnostic logging is enabled for

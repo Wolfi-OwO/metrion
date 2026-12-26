@@ -32,7 +32,7 @@ setProjectIdsResolver(resolveProjectIdsFromSession);
 /**
  * The whole startup file: app at module scope, then `listen` only when this
  * file is the entrypoint - the same `isMainModule` shape
- * `applications/agent/src/main.ts` already uses, so a test can import
+ * `application/agent/src/main.ts` already uses, so a test can import
  * `app` and drive it over a real socket without a second process. No
  * `createApp()` factory: there is exactly one app.
  */

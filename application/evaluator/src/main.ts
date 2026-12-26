@@ -22,7 +22,7 @@ export interface CycleResult {
  * One full minute-tick: evaluate every enabled threshold, correlate this
  * cycle's transitions against each affected project's dependency graph,
  * email root-cause digests, then prune old `status_events`. No `.listen()`
- * here - like `applications/agent`, this is a systemd-timer one-shot, so
+ * here - like `application/agent`, this is a systemd-timer one-shot, so
  * this is the whole "startup file" run directly by the timer's ExecStart.
  * Single-owner (`flock -n` in the systemd unit, not in this code) is what
  * makes this safe to always run to completion rather than support overlap.

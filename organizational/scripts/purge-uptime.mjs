@@ -10,7 +10,7 @@
 // never wired into any service.
 //
 // Usage:
-//   DATABASE_URL=<superuser DSN> node scripts/purge-uptime.mjs \
+//   DATABASE_URL=<superuser DSN> node organizational/scripts/purge-uptime.mjs \
 //     <project_id> <resource> <from_iso> <to_iso> [--yes]
 //
 // DATABASE_URL MUST be the `metrion` superuser DSN. Refuses to run against
@@ -27,7 +27,7 @@ const yes = rest.includes('--yes');
 
 if (!projectId || !resource || !fromIso || !toIso) {
   console.error(
-    'usage: DATABASE_URL=<superuser DSN> node scripts/purge-uptime.mjs ' +
+    'usage: DATABASE_URL=<superuser DSN> node organizational/scripts/purge-uptime.mjs ' +
       '<project_id> <resource> <from_iso> <to_iso> [--yes]',
   );
   process.exit(2);

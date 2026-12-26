@@ -8,11 +8,11 @@ import { parseProjectsSummary, type ProjectSummary } from '../lib/summary.ts';
  * `localhost:8080`, and in production this bundle is meant to be served by the
  * same Express app - so there is no base URL to configure and no CORS on
  * either side. That second half is intent, not yet fact: nothing calls
- * `express.static` in `applications/viewer/src` today, and until it does these
+ * `express.static` in `application/viewer/src` today, and until it does these
  * paths only resolve behind the dev proxy.
  */
 
-/** Mirrors `ResourceSummary` in `applications/viewer/src/services/metrics-service.ts`. */
+/** Mirrors `ResourceSummary` in `application/viewer/src/services/metrics-service.ts`. */
 export interface ResourceSummary {
   readonly resource: string;
   readonly subResources: string[];
@@ -154,7 +154,7 @@ async function sendJson<T>(
   return (await response.json()) as T;
 }
 
-/** Mirrors `GET /api/v1/me` in `applications/viewer/src/handlers/auth.handlers.ts`. */
+/** Mirrors `GET /api/v1/me` in `application/viewer/src/handlers/auth.handlers.ts`. */
 export interface MeResponse {
   readonly id: string;
   readonly email: string;
@@ -192,7 +192,7 @@ export function logout(signal: AbortSignal): Promise<void> {
 }
 
 /** Mirrors the row shape `listProjects`/`createProject` return in
- * `applications/viewer/src/handlers/projects.handlers.ts`. */
+ * `application/viewer/src/handlers/projects.handlers.ts`. */
 export interface Project {
   readonly id: string;
   readonly name: string;
@@ -302,7 +302,7 @@ export function fetchSeries(query: SeriesQuery, signal: AbortSignal): Promise<Se
 }
 
 /** Mirrors the row shape `listApiKeys` returns in
- * `applications/viewer/src/handlers/projects.handlers.ts` - metadata only,
+ * `application/viewer/src/handlers/projects.handlers.ts` - metadata only,
  * never the secret or its hash. */
 export interface ApiKeySummary {
   readonly id: string;
@@ -321,7 +321,7 @@ export function fetchApiKeys(projectId: string, signal: AbortSignal): Promise<Ap
 }
 
 /** Mirrors `Status`/`ThresholdStatusEntry`/`ApplicationStatus` in
- * `applications/viewer/src/services/status-service.ts` - the API never
+ * `application/viewer/src/services/status-service.ts` - the API never
  * returns a colour, only one of these three words. `ok` also covers "nothing
  * has evaluated this yet" on a fresh project, same value a genuinely healthy
  * application would answer once thresholds exist for it - see that file's
@@ -527,7 +527,7 @@ export function deleteThreshold(thresholdId: string, signal: AbortSignal): Promi
   );
 }
 
-/** Mirrors `ChatAction` in `applications/viewer/src/services/assistant-service.ts`. */
+/** Mirrors `ChatAction` in `application/viewer/src/services/assistant-service.ts`. */
 export interface AssistantAction {
   readonly type: 'create_threshold' | 'delete_threshold';
   readonly status: 'done' | 'exists' | 'skipped' | 'pending' | 'declined';

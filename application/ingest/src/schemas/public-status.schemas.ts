@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Query schema for `GET /api/v1/public/projects/:id/uptime/range`. Same
- * `isoDate` + range-refine pattern as `applications/viewer/src/schemas/
+ * `isoDate` + range-refine pattern as `application/viewer/src/schemas/
  * metrics.schemas.ts`, but both bounds are optional here (`from` defaults to
  * "whole period", `to` to now) and a bare date is accepted too.
  *

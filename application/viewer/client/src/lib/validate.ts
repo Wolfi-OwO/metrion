@@ -1,6 +1,6 @@
 /**
  * Client-side mirrors of the server's own zod constraints
- * (`applications/viewer/src/schemas/projects.schemas.ts`), for feedback
+ * (`application/viewer/src/schemas/projects.schemas.ts`), for feedback
  * before a round trip. The server re-validates on every request regardless -
  * this exists to fix a mistake before it is submitted, not to replace that
  * check.

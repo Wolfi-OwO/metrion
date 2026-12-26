@@ -1,7 +1,7 @@
 -- Per-application opt-in for the public uptime endpoints (security review
 -- finding 2, 2026-09-21).
 --
--- `registerResources` (applications/ingest/src/handlers/ingest.handlers.ts)
+-- `registerResources` (application/ingest/src/handlers/ingest.handlers.ts)
 -- auto-creates an `applications` row for any resource name an API key sends,
 -- no display name, no review. Both public endpoints
 -- (`services/public-status-service.ts`, `services/public-uptime-range-

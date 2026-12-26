@@ -1,6 +1,6 @@
 /**
  * The only place `process.env` is read - same convention as
- * `applications/agent/src/config/index.ts`. A missing required var fails
+ * `application/agent/src/config/index.ts`. A missing required var fails
  * loudly at process start, not as `undefined` three calls deep into a cycle.
  *
  * `EVALUATOR_DRY_RUN=true` is the escape hatch that lets the evaluator run

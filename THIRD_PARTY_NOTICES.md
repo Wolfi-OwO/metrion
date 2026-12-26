@@ -25,11 +25,11 @@ No third-party production dependencies.
 | split2@4.2.0                | ISC     | https://github.com/mcollina/split2              |
 | xtend@4.0.2                 | MIT     | https://github.com/Raynos/xtend                 |
 
-## applications/agent
+## application/agent
 
 No third-party production dependencies.
 
-## applications/ingest
+## application/ingest
 
 | Package                       | Licence      | Source                                                   |
 | ----------------------------- | ------------ | -------------------------------------------------------- |
@@ -133,7 +133,7 @@ No third-party production dependencies.
 | xtend@4.0.2                   | MIT          | https://github.com/Raynos/xtend                          |
 | zod@4.5.4                     | MIT          | https://github.com/colinhacks/zod                        |
 
-## applications/viewer
+## application/viewer
 
 | Package                                 | Licence      | Source                                                   |
 | --------------------------------------- | ------------ | -------------------------------------------------------- |
@@ -297,7 +297,7 @@ No third-party production dependencies.
 | xtend@4.0.2                             | MIT          | https://github.com/Raynos/xtend                          |
 | zod@4.5.4                               | MIT          | https://github.com/colinhacks/zod                        |
 
-## applications/viewer/client
+## application/viewer/client
 
 | Package                                 | Licence      | Source                                             |
 | --------------------------------------- | ------------ | -------------------------------------------------- |
@@ -352,7 +352,7 @@ No third-party production dependencies.
 | use-sync-external-store@1.6.0           | MIT          | https://github.com/facebook/react                  |
 | victory-vendor@37.3.6                   | MIT AND ISC  | https://github.com/FormidableLabs/victory          |
 
-## applications/evaluator
+## application/evaluator
 
 | Package                     | Licence | Source                                          |
 | --------------------------- | ------- | ----------------------------------------------- |

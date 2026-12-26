@@ -7,7 +7,7 @@ import { UnauthorizedError } from './error.js';
  * endpoints, `POST /auth/logout`). A missing cookie, a tampered cookie, and a
  * cookie naming an expired or already-logged-out session all answer the same
  * 401 - no branch tells a caller which of the three it hit, same reasoning as
- * `applications/ingest`'s `requireApiKey`.
+ * `application/ingest`'s `requireApiKey`.
  */
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace

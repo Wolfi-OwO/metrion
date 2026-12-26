@@ -34,47 +34,43 @@ A small multi-tenant metrics platform: any application, in any language,
 `POST`s numbers to one authenticated ingest endpoint; a viewer reads them
 back as charts. It started as a single-purpose collector for my own Contabo
 VPS and grew a real write API once a second use case (uptime checks from
-`portfolio-webpage`'s status page, see `docs/adr/0007-*.md`) needed the same
+`portfolio-webpage`'s status page) needed the same
 pipeline instead of its own.
-
-New to this - send your first metric in under five minutes with
-[`docs/quickstart/`](docs/quickstart/), one complete copy-pasteable program
-per language, no SDK required.
 
 I built it because three separate things were about to measure the same
 numbers independently (the VPS collector, a planned overload alarm, and a
 planned CPU/RAM tile on my status page) - see
-`docs/adr/0002-one-metrics-source.md` for why that's exactly the kind of
+ADR 0002 for why that's exactly the kind of
 bug I've hit before and why there's now exactly one source instead.
 
-![The public sign-in page of a running metrion install](docs/screenshots/sign-in.png)
+![The public sign-in page of a running metrion install](organizational/screenshots/sign-in.png)
 
-<sub>The sign-in page. **Try it without an account:** press <em>Try the demo</em> at <a href="https://metrion.woofi-developments.at">metrion.woofi-developments.at</a> for a read-only look at a made-up server. A short recording: <a href="docs/demo/metrion-demo.mp4">MP4</a> · <a href="docs/demo/metrion-demo.gif">GIF</a>.</sub>
+<sub>The sign-in page. **Try it without an account:** press <em>Try the demo</em> at <a href="https://metrion.woofi-developments.at">metrion.woofi-developments.at</a> for a read-only look at a made-up server. A short recording: <a href="organizational/screenshots/metrion-demo.mp4">MP4</a> · <a href="organizational/screenshots/metrion-demo.gif">GIF</a>.</sub>
 
-![The demo server's overview: CPU and disk percent, load and network traffic on one shared 24-hour time axis](docs/screenshots/demo-dashboard.png)
+![The demo server's overview: CPU and disk percent, load and network traffic on one shared 24-hour time axis](organizational/screenshots/demo-dashboard.png)
 
-![The demo group's status page: a dependency graph from the shop database to the shop API to the shop web, all healthy](docs/screenshots/demo-status.png)
+![The demo group's status page: a dependency graph from the shop database to the shop API to the shop web, all healthy](organizational/screenshots/demo-status.png)
 
 ## Features
 
 - One authenticated write path, `POST /api/v1/ingest`
-  (`applications/ingest`), that any sender can use with nothing but an HTTP
+  (`application/ingest`), that any sender can use with nothing but an HTTP
   client and a per-project API key (`mtr_<prefix>_<secret>`) - no SDK
   published or implied. Tenancy is resolved from the key alone, never from
-  request content - see `docs/adr/0005-api-key-determines-tenancy.md`.
-- A generic metric envelope (`docs/adr/0003-generic-metric-envelope.md`):
+  request content.
+- A generic metric envelope:
   `{ resource, subResource?, metrics: [{ name, value, unit, timestamp,
 intervalSeconds }] }`. The same shape covers a VPS's CPU%, a container's
   restart count, a website's request latency, or an uptime check's `ok`/`0`
-  boolean - see the uptime convention in `docs/quickstart/README.md`.
-- Writes land in Postgres/TimescaleDB (`docs/adr/0004-postgres-timescaledb-over-append-blob.md`)
+  boolean.
+- Writes land in Postgres/TimescaleDB
   - a real hypertable with continuous aggregates and retention policies,
     not a growing pile of blobs.
-- A viewer (`applications/viewer`) that reads it back: an account-scoped query API, a
+- A viewer (`application/viewer`) that reads it back: an account-scoped query API, a
   React charts client on one shared time axis, and an OpenAPI documentation
   site at `/docs` generated from the same zod schemas the API validates
   with.
-- The original VPS collector (`applications/agent`) still runs as the
+- The original VPS collector (`application/agent`) still runs as the
   reference sender: CPU%, load average, honest RAM usage (not the classic
   `free`-double-counts-cache mistake), root disk usage, Docker's own disk
   footprint, network throughput, per-container stats, and per-hostname
@@ -96,16 +92,16 @@ The operator runbooks (server layout, secrets locations, firewall) are kept out 
 this repository on purpose; comments that cite them point at that private material.
 
 The **ingest** service is Express 4 + zod 4 on Node 22
-(`applications/ingest`) - the one write path, deployed as its own container
+(`application/ingest`) - the one write path, deployed as its own container
 on the VPS behind Caddy (`https://metrion-ingest.woofi-developments.at`; moved
-off Azure Container Apps on 2026-09-20, see `docs/adr/0008-*.md`) so a schema
+off Azure Container Apps on 2026-09-20) so a schema
 bug in it can never take the read side down.
 
 The **viewer** is Express 4 + zod 4 on Node 22, with a React 19 / Vite /
 Recharts client, built into one image and run as a container on the VPS next
 to the database and ingest, behind Caddy at
 `https://metrion.woofi-developments.at` (moved off Azure Container Apps on
-2026-11-08, see `docs/adr/0009-*.md`). The server serves the client's assets
+2026-11-08). The server serves the client's assets
 itself: one image, one origin, no CORS in production and one thing to deploy.
 
 Both apps and the collector share `packages/db` (raw `pg`, hand-written
@@ -123,10 +119,8 @@ applications/
 packages/
 ├── db/            Postgres/TimescaleDB schema, migrations, connection pool
 └── shared/        MetricEnvelope - the wire format every app agrees on
-docs/
-├── adr/           architecture decisions (storage type, one metrics source,
-│                  the generic envelope, tenancy, uptime-as-metrics)
-└── quickstart/    send your first metric in any language, no SDK
+infrastructure/    compose files, deploy and backup scripts
+organizational/    use cases, screenshots, release scripts
 .github/workflows/ lint, format, typecheck, build and test on every push
 ```
 
@@ -142,16 +136,16 @@ npm run lint && npm run format:check
 Bring up Postgres/TimescaleDB and run the migrations:
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f infrastructure/docker-compose.dev.yml up -d
 npm run build --workspace @metrion/db
 npm run migrate --workspace @metrion/db
 ```
 
-Run the ingest service - see `docs/quickstart/` for a first metric in any
+Run the ingest service - see the viewer's /docs page for a first metric in any
 language:
 
 ```bash
-cd applications/ingest
+cd application/ingest
 cp .env.example .env
 npm start   # http://127.0.0.1:8090
 ```
@@ -159,7 +153,7 @@ npm start   # http://127.0.0.1:8090
 Run the viewer:
 
 ```bash
-cd applications/viewer
+cd application/viewer
 cp .env.example .env
 npm start   # http://127.0.0.1:8080
 npm --workspace @metrion/viewer-client run dev   # the client, on Vite
@@ -168,7 +162,7 @@ npm --workspace @metrion/viewer-client run dev   # the client, on Vite
 Run the collector locally without a real Metrion API key:
 
 ```bash
-cd applications/agent
+cd application/agent
 cp .env.example .env   # then set DRY_RUN=true
 node --env-file=.env dist/main.js
 ```
@@ -178,7 +172,7 @@ builds from the repository root, because npm workspaces need the root
 manifest and lockfile:
 
 ```bash
-docker build -f applications/viewer/Dockerfile -t metrion-viewer .
+docker build -f application/viewer/Dockerfile -t metrion-viewer .
 docker run --rm -p 8080:8080 metrion-viewer
 ```
 
@@ -187,7 +181,7 @@ docker run --rm -p 8080:8080 metrion-viewer
 Every write to `/api/v1/ingest` is authenticated with a per-project API key
 (`mtr_<prefix>_<secret>`); the secret is only ever checked against a hash,
 never stored or logged in the clear. See `SECURITY.md` and
-`docs/adr/0005-api-key-determines-tenancy.md`.
+the API key's project.
 
 ## Legal
 

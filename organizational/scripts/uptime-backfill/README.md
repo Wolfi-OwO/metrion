@@ -88,7 +88,7 @@ the Transform section for why (the seed is not the live list).
 ## Stage (T) — Transform
 
 ```bash
-node scripts/uptime-backfill/transform.mjs monitors.ndjson checks.ndjson \
+node organizational/scripts/uptime-backfill/transform.mjs monitors.ndjson checks.ndjson \
   86b02c8c-4357-4655-9835-1897787cdd9a live-cutoffs.json > points.tsv
 ```
 

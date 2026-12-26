@@ -2,7 +2,7 @@
 // Transforms mongoexport'd `monitors.ndjson` + `checks.ndjson` into a TSV for
 // `COPY metrics (time, project_id, resource, sub_resource, name, value, unit,
 // interval_seconds) FROM STDIN` (text format, tabs, `\N` for NULL). Plain
-// Node, no dependency — see scripts/uptime-backfill/README.md for the full
+// Node, no dependency — see organizational/scripts/uptime-backfill/README.md for the full
 // three-stage (export/transform/load) procedure.
 //
 // RESOURCE MAPPING — deliberately NOT ADR 0007 section 2's original design.

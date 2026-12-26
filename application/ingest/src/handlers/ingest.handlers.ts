@@ -94,7 +94,7 @@ const isUptime = (row: MetricRow): boolean => row.name.startsWith('uptime.');
  * Per-API-key hourly counter of rows charged against `uptimeQuotaMaxRowsPerHour`
  * (security review finding 1, 2026-09-21): one key writing forever into
  * `uptime_samples` - which has no retention policy - could exhaust disk with
- * no delete path (`scripts/purge-uptime.mjs` is the operator's manual
+ * no delete path (`organizational/scripts/purge-uptime.mjs` is the operator's manual
  * cleanup, not an automatic cap). Keyed on `apiKeyContext.rateLimitKey`, the
  * same non-secret bucket key `routes/index.ts`'s `ingestRateLimiter` already
  * uses.
@@ -208,7 +208,7 @@ async function insertRows(projectId: string, rows: readonly MetricRow[]): Promis
 
 /**
  * Registers every distinct `resource` this request wrote as an `applications`
- * row, so the dependency and threshold editors (`applications/viewer`) have
+ * row, so the dependency and threshold editors (`application/viewer`) have
  * something to list for a project that is actively sending data, rather than
  * staying empty until someone creates an application by hand.
  * `display_name` is left null - the UI falls back to `key` until named.

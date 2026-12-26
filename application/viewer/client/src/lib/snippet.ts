@@ -2,7 +2,7 @@
  * The landing page's one code example, as plain text and as coloured tokens.
  *
  * Two rules keep the example honest. It is a real request against the real
- * ingest schema (`applications/ingest/src/schemas/ingest.schemas.ts`): the
+ * ingest schema (`application/ingest/src/schemas/ingest.schemas.ts`): the
  * endpoint is the deployed ingest host, every attribute the schema requires is
  * present, and the timestamp is generated from the clock, because the schema
  * rejects anything older than 24 hours - a hard-coded date would make the

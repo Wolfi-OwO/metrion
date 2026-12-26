@@ -109,7 +109,7 @@ export async function createProject(req: Request, res: Response): Promise<void> 
 }
 
 /** `mtr_<prefix>_<secret>`, hashed the same way
- * `applications/ingest/src/middlewares/api-key.ts` checks it - a key minted
+ * `application/ingest/src/middlewares/api-key.ts` checks it - a key minted
  * here must be readable by the ingest service with no format mismatch. */
 function generateApiKey(): { prefix: string; secret: string; hash: Buffer } {
   const prefix = randomBytes(8).toString('hex');

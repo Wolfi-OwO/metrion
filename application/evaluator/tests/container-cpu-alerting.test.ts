@@ -5,7 +5,7 @@ import { runEvaluationCycle } from '../dist/evaluate.js';
 import { createApplication, createThreshold, seedProject, testPool } from './seed.ts';
 import type { Pool } from 'pg';
 
-// Proves the re-anchored container.cpu bounds (scripts/seed-thresholds.mjs)
+// Proves the re-anchored container.cpu bounds (organizational/scripts/seed-thresholds.mjs)
 // against a real 0.3-core container (nutrilens-nutrilens-blue-1):
 // warning=15, critical=24 (50%/80% of the 0.3-core limit, expressed as
 // %-of-one-host-core), window_seconds=900 (15 samples at 1/minute),

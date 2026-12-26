@@ -7,7 +7,7 @@ import { z } from 'zod';
  * what the endpoint actually takes.
  *
  * `IDENTIFIER`, the clock-skew bounds and the per-request caps below are
- * copied from `applications/viewer/src/schemas/ingest.schemas.ts` unchanged -
+ * copied from `application/viewer/src/schemas/ingest.schemas.ts` unchanged -
  * they were already correct there and this endpoint accepts the same wire
  * format, just authenticated differently (see ADR 0005).
  */

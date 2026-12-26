@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WCAG 2.1 contrast checker for the colour tokens in
-// applications/viewer/client/src/styles/index.css, for BOTH themes.
+// application/viewer/client/src/styles/index.css, for BOTH themes.
 //
 // Plain node, no dependencies - this is the tool that css file's comments cite
 // by name, and CI runs it. Three checks:
@@ -18,7 +18,7 @@ import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(
-  path.join(__dirname, '../applications/viewer/client/src/styles/index.css'),
+  path.join(__dirname, '../application/viewer/client/src/styles/index.css'),
   'utf8',
 );
 

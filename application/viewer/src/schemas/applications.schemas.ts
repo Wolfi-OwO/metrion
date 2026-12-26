@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 /**
  * `IDENTIFIER` is duplicated, not imported, from
- * `applications/ingest/src/schemas/ingest.schemas.ts` - deliberately, the
+ * `application/ingest/src/schemas/ingest.schemas.ts` - deliberately, the
  * same call that file's own comment already made when it copied the pattern
  * from this app's old ingest schema: `packages/shared` is type-only by
  * design (its `package.json` carries no runtime dependency, and its
  * `index.ts` does `export type *`, which erases completely at compile time -
  * see that package's own comments), so a runtime regex has no correct home
- * there, and `applications/viewer` does not depend on `@metrion/ingest` at
+ * there, and `application/viewer` does not depend on `@metrion/ingest` at
  * runtime either. An application `key` IS the value written to
  * `metrics.resource` (`packages/db/migrations/0006_applications.sql`), so
  * this charset must stay byte-for-byte identical to ingest's - if it

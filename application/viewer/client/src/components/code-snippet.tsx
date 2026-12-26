@@ -6,7 +6,7 @@ import { CopyButton } from './copy-button.tsx';
 // quoted, flags start with a dash, placeholders keep their angle brackets and
 // gain a dotted underline, numbers are the only unquoted digits. Every colour
 // is an existing token, checked against the code block's own surface by
-// scripts/contrast.mjs in both themes.
+// organizational/scripts/contrast.mjs in both themes.
 const KIND_CLASS: Record<TokenKind, string> = {
   command: 'text-accent',
   flag: 'text-accent',

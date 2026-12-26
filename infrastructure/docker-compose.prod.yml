@@ -1,3 +1,4 @@
+name: metrion
 # Production database stack for the Contabo VPS (<VPS-IP>). Run with:
 #   docker compose -f docker-compose.prod.yml up -d
 #

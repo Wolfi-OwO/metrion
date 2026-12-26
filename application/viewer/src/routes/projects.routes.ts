@@ -36,7 +36,7 @@ projectsRouter.post(
   '/api/v1/projects',
   asyncHandler(requireSession),
   // Same per-route `express.json()`, same size cap, as
-  // `applications/ingest`'s one write route - this app otherwise parses no
+  // `application/ingest`'s one write route - this app otherwise parses no
   // body at all.
   express.json({ limit: '256kb' }),
   validateBody(createProjectSchema),

@@ -2,7 +2,7 @@
 # Proves that dropping raw `metrics` chunks (what the 90-day retention policy
 # does) cannot erase uptime history, and shows why uptime_daily is a plain
 # table: a continuous aggregate refreshed over dropped raw chunks goes empty.
-# See docs/adr/0009-permanent-uptime-history-and-range-api.md.
+# See ADR 0009.
 #
 # Needs Docker. Manual test, not wired into CI (the CI job's service container
 # cannot be dropped and recreated per run). Self-contained: starts a throwaway

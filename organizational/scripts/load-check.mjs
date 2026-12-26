@@ -4,9 +4,9 @@
 //   docker run -d --rm -p 127.0.0.1:5432:5432 -e POSTGRES_USER=metrion -e POSTGRES_PASSWORD=metrion \
 //     -e POSTGRES_DB=metrion timescale/timescaledb-ha:pg17 postgres -c max_connections=25
 //   npm run build && DATABASE_URL=postgres://metrion:metrion@localhost:5432/metrion npm run migrate -w packages/db
-//   node scripts/load-check.mjs poll 1000    # users polling every 60 s, like the client does
-//   node scripts/load-check.mjs burst 500    # users with no pause between page loads
-//   DB_LATENCY_MS=2 node scripts/load-check.mjs burst 500    # with the database a network hop away
+//   node organizational/scripts/load-check.mjs poll 1000    # users polling every 60 s, like the client does
+//   node organizational/scripts/load-check.mjs burst 500    # users with no pause between page loads
+//   DB_LATENCY_MS=2 node organizational/scripts/load-check.mjs burst 500    # with the database a network hop away
 //
 // Local only: it sets passwords on the database roles and creates throwaway accounts.
 /* global fetch, setTimeout, performance, AbortSignal, setInterval, clearInterval, URL */
@@ -58,10 +58,10 @@ for (const provider of ['GOOGLE', 'MICROSOFT', 'GITHUB']) {
 }
 const { createPool } = await import(`${root}packages/db/dist/pool.js`);
 const { createSession, setSessionCookie } = await import(
-  `${root}applications/viewer/dist/auth/session.js`
+  `${root}application/viewer/dist/auth/session.js`
 );
-const { getPool } = await import(`${root}applications/viewer/dist/lib/db.js`);
-const { refreshDemo } = await import(`${root}applications/viewer/dist/demo/demo-service.js`);
+const { getPool } = await import(`${root}application/viewer/dist/lib/db.js`);
+const { refreshDemo } = await import(`${root}application/viewer/dist/demo/demo-service.js`);
 
 const admin = createPool(ADMIN_URL);
 for (const role of ['metrion_app', 'metrion_ingest']) {
@@ -130,13 +130,13 @@ if (LATENCY_MS) {
   await sleep(500);
 }
 for (const port of PORTS) {
-  start('applications/viewer/dist/main.js', {
+  start('application/viewer/dist/main.js', {
     PORT: String(port),
     DATABASE_URL: roleUrl('metrion_app'),
     DEMO_ENABLED: 'true',
   });
 }
-start('applications/ingest/dist/main.js', {
+start('application/ingest/dist/main.js', {
   PORT: String(INGEST_PORT),
   DATABASE_URL: roleUrl('metrion_ingest'),
 });
@@ -185,7 +185,7 @@ const cycles = { ok: 0, failed: 0 };
 let running = true;
 const evaluator = (async () => {
   while (running) {
-    const child = start('applications/evaluator/dist/main.js', {
+    const child = start('application/evaluator/dist/main.js', {
       DATABASE_URL: roleUrl('metrion_app'),
       EVALUATOR_DRY_RUN: 'true',
     });

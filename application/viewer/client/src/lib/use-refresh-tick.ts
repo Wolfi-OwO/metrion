@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
  * - checker cron: `portfolio-webpage/application/jobs/src/functions/checkMonitors.js:325`,
  *   `schedule: process.env.CHECK_SCHEDULE || '0 * * * * *'` - once a minute.
  * - `metrion-evaluator.timer`: `OnCalendar=*-*-* *:*:00` - once a minute
- *   (`docs/adr/0006-applications-dependencies-and-alerting.md:114`).
+ *   (ADR 0006:114`).
  * - agent collector timer: same `OnCalendar=*-*-* *:*:00`.
  */
 export const REFRESH_MS = 60_000;

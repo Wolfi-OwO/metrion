@@ -8,13 +8,13 @@ import { getPool } from '../lib/db.js';
  * (organizational/uptime-sources.md's measured writers) - never `cpu.*`,
  * `memory.*`, or the project's resource inventory - and never `sub_resource`
  * either: by this project's own convention it carries infrastructure naming
- * (container names, hostnames - `applications/agent/src/lib/to-metric-
+ * (container names, hostnames - `application/agent/src/lib/to-metric-
  * envelopes.ts`), so it is never selected here, let alone placed on the
  * response. A flagged project can leak nothing beyond the two metric names
  * and the `key`/`display_name` of applications it already registered (both
  * owner-set text, same trust level), no matter what else it has stored.
  *
- * Ported verbatim from `applications/viewer/src/services/status-service.ts`
+ * Ported verbatim from `application/viewer/src/services/status-service.ts`
  * (lines 235-531 at the time of the port) - this service now owns the public
  * uptime endpoint; the viewer's copy stays live until a later cutover task
  * removes it. Only the two `pickSource` references below were rewritten,
@@ -73,7 +73,7 @@ interface RawWindowRow {
   d7_avg: number | null;
 }
 
-/** `h24`/`d7` are both within `applications/viewer/src/services/metrics-
+/** `h24`/`d7` are both within `application/viewer/src/services/metrics-
  * service.ts#pickSource`'s raw-table boundary (24h and exactly 7 days are
  * never "wider than 7 days"), so one query against `metrics` answers both,
  * `avg(...) FILTER (...)` per window - a null average IS "no samples in that
@@ -111,7 +111,7 @@ interface HourlyWindowRow {
   avg_value: number | null;
 }
 
-/** `d30` is wider than 7 days, so - same `applications/viewer/src/services/
+/** `d30` is wider than 7 days, so - same `application/viewer/src/services/
  * metrics-service.ts#pickSource` rule a chart range follows - it reads
  * `metrics_hourly`, recombined weighted by each hour's own sample count
  * (`metrics-service.ts#queryHourlyBuckets`'s reasoning applies unchanged: a

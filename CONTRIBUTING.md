@@ -16,16 +16,16 @@ npm install
 ## Workflow
 
 ```bash
-npm run typecheck   # tsc -b, project references across packages/shared + applications/agent
+npm run typecheck   # tsc -b, project references across packages/shared + application/agent
 npm run lint         # eslint
 npm run format:check # prettier
-npm --workspace applications/agent test  # builds, then runs the node:test self-check
+npm --workspace application/agent test  # builds, then runs the node:test self-check
 ```
 
 ## Deploying the collector
 
 There is no CI/CD pipeline for this yet - the collector is deployed by hand:
-build (`npm run build`), copy `applications/agent/dist/` to
+build (`npm run build`), copy `application/agent/dist/` to
 `/opt/vps-metrics-collector/dist` on the VPS, restart nothing (it's a
 systemd-timer one-shot, next tick picks up the new code). See the delivery
 report for the exact systemd units and directory layout.

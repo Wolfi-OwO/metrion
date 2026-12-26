@@ -12,7 +12,7 @@
 --
 -- Measured live (EXPLAIN ANALYZE, the real query, the real 1.6M-row project):
 -- 9.68s execution time, ~755k rows merged and sorted - right at the edge of
--- ingest's 10s statement_timeout (applications/ingest/src/lib/db.ts), which
+-- ingest's 10s statement_timeout (application/ingest/src/lib/db.ts), which
 -- is exactly what turned into the intermittent "UPTIME 500" that failed the
 -- 2026-09-30 deploy gate for metrion-ingest.
 --

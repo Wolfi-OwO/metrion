@@ -8,7 +8,7 @@ import './with-origin.ts';
 /**
  * Matches `docker-compose.dev.yml` / `@metrion/db`'s own local-dev default.
  * Requires `docker compose -f docker-compose.dev.yml up -d` beforehand, same
- * as the other `applications/viewer` and `applications/ingest` tests.
+ * as the other `application/viewer` and `application/ingest` tests.
  */
 const REAL_DATABASE_URL = 'postgres://metrion:metrion@localhost:5432/metrion';
 

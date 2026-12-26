@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-shot loader: COPYs scripts/uptime-backfill/transform.mjs's output TSV
+# One-shot loader: COPYs organizational/scripts/uptime-backfill/transform.mjs's output TSV
 # into Metrion's `metrics` hypertable over SSH, bypassing the ingest service
 # (issue #5's clock-skew guard rejects timestamps older than ~48h, so 90
 # days of history cannot go through POST /api/v1/ingest). See README.md for

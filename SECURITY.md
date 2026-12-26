@@ -3,13 +3,13 @@
 `metrion` collects resource and uptime metrics and shows them back as charts.
 Three parts run:
 
-- The **collector** (`applications/agent`) on a VPS reads local metrics once a
+- The **collector** (`application/agent`) on a VPS reads local metrics once a
   minute and POSTs them over HTTPS to the ingest service, authenticated with a
   per-project API key.
-- **Ingest** (`applications/ingest`) validates and stores metrics in
+- **Ingest** (`application/ingest`) validates and stores metrics in
   Postgres/TimescaleDB. It runs in Docker on a Contabo VPS, next to the
   database, behind Caddy.
-- The **viewer** (`applications/viewer`) is the dashboard and its API. It runs
+- The **viewer** (`application/viewer`) is the dashboard and its API. It runs
   on Azure Container Apps, signs users in with OAuth and reads the same
   database through an SSH tunnel.
 
@@ -39,10 +39,10 @@ The full statement is in [`PRIVACY.md`](PRIVACY.md); this is how the code
 enforces it.
 
 - **Ingest** logs one line per request with `method`, `path`, `status` and
-  `durationMs` (`applications/ingest/src/main.ts`). No client IP, no headers, no
+  `durationMs` (`application/ingest/src/main.ts`). No client IP, no headers, no
   query string, no body.
 - **Viewer** replaces `pino-http`'s default serializer outright
-  (`applications/viewer/src/main.ts`), because the default emits
+  (`application/viewer/src/main.ts`), because the default emits
   `remoteAddress`, `remotePort` and the full header set and keeps the query
   string in `url`. A viewer log line holds `method`, `path` (query string cut
   off) and `statusCode`. Replacing rather than trimming means a field added
@@ -55,7 +55,7 @@ enforces it.
   `Cookie` request headers as `REDACTED`, per `PRIVACY.md` section 3 (observed
   2026-09-20 in retained lines, not enforced by our config). Log retention is
   Docker's, not a fixed number of days - see `PRIVACY.md`.
-- The collector's Caddy reader (`applications/agent/src/collectors/caddy-requests.ts`)
+- The collector's Caddy reader (`application/agent/src/collectors/caddy-requests.ts`)
   is typed so it cannot name `remote_ip`, `request.headers` or `request.uri`;
   it aggregates hostname, status code and latency per minute.
 
@@ -67,13 +67,13 @@ nothing about the caller, and without it a 500 cannot be traced to an endpoint.
 `POST /api/v1/ingest` is the only write path. Authentication is a per-project
 API key, presented as `Authorization: Bearer mtr_<prefix>_<secret>`.
 
-- **Issued by the viewer** (`applications/viewer/src/handlers/projects.handlers.ts`):
+- **Issued by the viewer** (`application/viewer/src/handlers/projects.handlers.ts`):
   an 8-byte random prefix and a 24-byte random secret. Only the **SHA-256 of the
   secret** is stored (`api_keys.key_hash`); the full key is shown once in the
   creation response and never again.
 - **Lookup** is by the non-secret `key_prefix` (unique, indexed). The secret is
   compared with `crypto.timingSafeEqual` over two SHA-256 digests
-  (`applications/ingest/src/middlewares/api-key.ts`). Digests are compared
+  (`application/ingest/src/middlewares/api-key.ts`). Digests are compared
   instead of raw values so the comparison is constant-time and a length
   pre-check cannot leak the secret's length.
 - An unknown prefix, a revoked key and a wrong secret all answer the same 401,
@@ -114,7 +114,7 @@ only when the project has `public_status_enabled = true`; the column defaults to
 that has not opted in returns 404. It returns aggregated uptime percentages,
 latest latency and last-sample time per application, cached for 60 seconds.
 There is no viewer UI or API to flip the flag (none found in
-`applications/viewer/src`), so it is set directly in the database.
+`application/viewer/src`), so it is set directly in the database.
 
 It has one shared rate-limit bucket (120/minute,
 `PUBLIC_STATUS_RATE_LIMIT_MAX`) rather than one per caller, because there is no
@@ -139,7 +139,7 @@ up - a key pasted somewhere public is burned the moment it lands.
 
 ## Viewer: sign-in, sessions and authorisation
 
-- **OAuth** with Google, Microsoft and GitHub (`applications/viewer/src/auth`).
+- **OAuth** with Google, Microsoft and GitHub (`application/viewer/src/auth`).
   Google and Microsoft use OpenID Connect discovery with **PKCE (S256)** and a
   random `state`; GitHub uses the authorisation-code flow with `state` (no
   PKCE). The pending state is held in memory for 10 minutes, is single-use, and
@@ -221,7 +221,7 @@ OPTIONS`) only serves the public reads and does not widen the guard.
   grants are unchanged. The ingest container has connected as `metrion_ingest`
   since 2026-09-20.
 - **Statement timeout** of 10 seconds on ingest's pool
-  (`applications/ingest/src/lib/db.ts`), because unauthenticated public reads
+  (`application/ingest/src/lib/db.ts`), because unauthenticated public reads
   share it with the write path. Not set for the viewer or the migration runner.
 - **All queries are parameterised**; there is no string-built SQL with user
   input in the ingest paths reviewed here.
@@ -331,7 +331,7 @@ OPTIONS`) only serves the public reads and does not widen the guard.
   it expires) kept in `/opt/metrion/backup/azure-offsite.env` (mode 600). A
   failed upload fails the unit; copies older than 30 days are deleted. A Backblaze
   B2 path (`offsite.env`) is still supported but not provisioned. The script copy
-  in this repository (`infra/backup/nightly-account-dump.sh`)
+  in this repository (`infrastructure/backup/nightly-account-dump.sh`)
   is the one deployed on the VPS.
 - **Weekly**, a metrics-only dump (the four account/secret tables excluded) is
   kept on the host for four weeks and is **not encrypted**, since it holds no

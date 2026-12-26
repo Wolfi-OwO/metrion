@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 /**
  * One pool for the process, built lazily on first use.
  *
- * Same shape, and same reasoning, as `applications/ingest/src/lib/db.ts`:
+ * Same shape, and same reasoning, as `application/ingest/src/lib/db.ts`:
  * `@metrion/db` exports `createPool()`, not a pool instance, so every
  * consumer gets exactly one. Lazy so `GET /api/v1/health/liveness` still
  * needs no connection - only a request that actually reads a row touches

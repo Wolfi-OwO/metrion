@@ -7,7 +7,7 @@ import { isProduction } from '../config/index.js';
  * code and a JSON body. Throw one anywhere; `asyncHandler` makes sure a
  * rejected promise gets here too.
  *
- * Same shape as `applications/viewer/src/middlewares/error.ts` - this app
+ * Same shape as `application/viewer/src/middlewares/error.ts` - this app
  * reuses that pattern rather than inventing a second one.
  */
 export class AppError extends Error {

@@ -2,13 +2,13 @@
 
 The Azure Container App (`minReplicas: 0`, `maxReplicas: 1`) that reads
 back the metrics written to Postgres/TimescaleDB by the ingest service
-(`applications/ingest`) and serves them. That container is still named
+(`application/ingest`) and serves them. That container is still named
 `vps-metrics` even though the repo is now metrion - see "Why the server
 still says vps-metrics" in `organizational/agent-deployment-runbook.md`.
 
 This is also the one place the planned overload alarm and the
 `status.woofi-developments.at` CPU/RAM tiles should read from - see
-`docs/adr/0002-one-metrics-source.md`.
+ADR 0002.
 
 ## Endpoints
 
@@ -23,8 +23,8 @@ This is also the one place the planned overload alarm and the
 
 The read endpoints are public by decision: this is aggregate resource usage
 of my own machines, with no personal data in it. Writing metrics is the
-separate `@metrion/ingest` service's job (`applications/ingest`), not this
-app's - see its own README and `docs/adr/0005-api-key-determines-tenancy.md`.
+separate `@metrion/ingest` service's job (`application/ingest`), not this
+app's - see its own README and ADR 0005.
 
 ## Layout
 

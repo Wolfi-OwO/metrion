@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Seeds the first `thresholds` rows for "Applications Server 01" so the
-// evaluator (applications/evaluator, not deployed yet - see
+// evaluator (application/evaluator, not deployed yet - see
 // organizational/agent-deployment-runbook.md, "Threshold evaluator
 // (issue #22)") has something to evaluate once it ships. Idempotent:
 // `ON CONFLICT DO NOTHING` against the table's own
@@ -11,7 +11,7 @@
 // only conflict action here, by design.
 //
 // Usage:
-//   DATABASE_URL=<superuser DSN> node scripts/seed-thresholds.mjs [--dry-run|--apply]
+//   DATABASE_URL=<superuser DSN> node organizational/scripts/seed-thresholds.mjs [--dry-run|--apply]
 // Defaults to --dry-run: prints every row + its resolved application UUID,
 // opens no write transaction, exits 0.
 import pg from 'pg';
@@ -28,7 +28,7 @@ const APPLY = process.argv.includes('--apply');
 // (`select resource, name, max(time) from metrics where name like
 // 'requests.%' group by 1,2`): every one of these 26 series' last sample is
 // 2026-09-14, the latest across all four being 2026-09-14 16:36:00+00. A
-// threshold's `candidateState` (applications/evaluator/src/evaluate.ts)
+// threshold's `candidateState` (application/evaluator/src/evaluate.ts)
 // returns critical/no_data for a series with a prior status row and no
 // current data - seeding a threshold on a dead metric is a guaranteed,
 // permanent false alarm, not a monitor. This is the collector regression
@@ -198,7 +198,7 @@ const ROWS = [
   // --- container.cpu: re-anchored to each container's real CPU limit, not
   // the p95/p99-of-normal-load bounds this block used to seed. The metric
   // itself is % of ONE host core (`docker stats`' own CPU% formula,
-  // applications/agent/src/collectors/docker-containers.ts:45) - it has no
+  // application/agent/src/collectors/docker-containers.ts:45) - it has no
   // relation to a container's configured `cpus:` limit, which was the
   // actual bug behind the flapping (179 `container.cpu` alert events across
   // fuwwy-platform/netviz/nutrilens/portfolio in ~33h). warning/critical
@@ -412,7 +412,7 @@ const ROWS = [
   // backward: the first cycle whose window again averages >= 0.7 commits
   // straight to 'ok'.
   //
-  // applications/evaluator/tests/uptime-alerting.test.ts proves this at the
+  // application/evaluator/tests/uptime-alerting.test.ts proves this at the
   // new values, including the 4/5/6-sample boundary case above - it does
   // NOT prove a 2-failure blip never happens in production, only that these
   // thresholds alert immediately when it does, which is the trade the user
@@ -435,7 +435,7 @@ const ROWS = [
     window: 300,
     breaches: 1,
     enabled: true,
-    note: 'faster detection (2026-10-01, user-accepted trade-off): proven by applications/evaluator/tests/uptime-alerting.test.ts at the real 1/minute cadence across 4/5/6-sample window jitter - critical=0.7 + consecutive_breaches=1 commit in one cycle; warning=null drops the intermediate state. See organizational/uptime-alerting.md for the full history.',
+    note: 'faster detection (2026-10-01, user-accepted trade-off): proven by application/evaluator/tests/uptime-alerting.test.ts at the real 1/minute cadence across 4/5/6-sample window jitter - critical=0.7 + consecutive_breaches=1 commit in one cycle; warning=null drops the intermediate state. See organizational/uptime-alerting.md for the full history.',
   })),
 
   // --- uptime.latency: re-derived from window-mean percentiles, same

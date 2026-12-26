@@ -4,7 +4,7 @@
 
 /**
  * A missing required var fails loudly at process start, not as `undefined`
- * three calls deep into a request. Same helper `applications/agent/src/config/index.ts`
+ * three calls deep into a request. Same helper `application/agent/src/config/index.ts`
  * already uses.
  */
 function requireEnv(name: string): string {
@@ -55,7 +55,7 @@ export const config = {
    * A fail-fast presence check ONLY, not the value `lib/db.ts` connects
    * with - it reads `process.env['DATABASE_URL']` itself, lazily, so a test
    * can still swap the value after `config` has already loaded (see
-   * `lib/db.ts`). Required at all, unlike `applications/ingest`'s config
+   * `lib/db.ts`). Required at all, unlike `application/ingest`'s config
    * (which leaves this out entirely and lets `@metrion/db`'s own silent
    * local-dev fallback apply): the read endpoints used to degrade to a 503
    * when storage was unconfigured (Azure Blob was optional by design, see

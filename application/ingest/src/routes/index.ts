@@ -82,7 +82,7 @@ const publicStatusRateLimiter = rateLimit({
 
 /**
  * The one route a session-less caller can read - moved here from
- * `applications/viewer` so ingest, not the viewer, is what a public status
+ * `application/viewer` so ingest, not the viewer, is what a public status
  * page depends on. No `requireApiKey`: visibility is the project's own
  * `public_status_enabled` opt-in, checked inside `getPublicUptime` directly
  * against the `:id` path param.

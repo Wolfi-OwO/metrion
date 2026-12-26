@@ -3,9 +3,9 @@
   "references": [
     { "path": "packages/shared" },
     { "path": "packages/db" },
-    { "path": "applications/agent" },
-    { "path": "applications/ingest" },
-    { "path": "applications/viewer" },
-    { "path": "applications/evaluator" }
+    { "path": "application/agent" },
+    { "path": "application/ingest" },
+    { "path": "application/viewer" },
+    { "path": "application/evaluator" }
   ]
 }

@@ -1,6 +1,6 @@
 # Built from the REPOSITORY ROOT, same reason as the viewer's Dockerfile: npm
 # workspaces need the root package.json and lockfile to resolve.
-#   docker build -f applications/ingest/Dockerfile -t metrion-ingest .
+#   docker build -f application/ingest/Dockerfile -t metrion-ingest .
 
 FROM mirror.gcr.io/library/node:22-alpine AS build
 WORKDIR /repo
@@ -10,13 +10,13 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
-COPY applications/ingest/package.json applications/ingest/
+COPY application/ingest/package.json application/ingest/
 RUN npm ci
 
 COPY tsconfig.base.json tsconfig.json ./
 COPY packages/shared packages/shared
 COPY packages/db packages/db
-COPY applications/ingest applications/ingest
+COPY application/ingest application/ingest
 
 RUN npm run build --workspace @metrion/db \
  && npm run build --workspace @metrion/ingest
@@ -47,12 +47,12 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
-COPY applications/ingest/package.json applications/ingest/
+COPY application/ingest/package.json application/ingest/
 RUN npm ci --omit=dev --workspace @metrion/ingest --include-workspace-root \
  && npm cache clean --force \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-COPY --from=build /repo/applications/ingest/dist ./dist
+COPY --from=build /repo/application/ingest/dist ./dist
 # @metrion/db is a REAL runtime dependency here (unlike @metrion/shared, which
 # is type-only and erases completely) - the compiled pool.js has to actually
 # be on disk at the workspace symlink's target for `createPool()` to resolve.
