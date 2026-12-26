@@ -1,6 +1,8 @@
+<p align="center"><img src=".github/brand/cover.png" alt="metrion" width="100%"></p>
+
 <div align="center">
 
-# Metrion — Small Multi-Tenant Metrics
+# <img src=".github/brand/icon.svg" width="32" height="32" alt=""> Metrion — Small Multi-Tenant Metrics
 
 **Any application, in any language, `POST`s numbers to one endpoint; you read them back as charts.**
 Authenticated ingest, a read-only viewer, Postgres/TimescaleDB underneath.
