@@ -59,12 +59,16 @@ before(async () => {
 });
 
 after(async () => {
-  await admin.query('DELETE FROM projects WHERE owner_user_id = $1', [userId]);
-  await admin.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
-  await admin.query('DELETE FROM users WHERE id = $1', [userId]);
-  await admin.end();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-  await getPool().end();
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    await admin.query('DELETE FROM projects WHERE owner_user_id = $1', [userId]);
+    await admin.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+    await admin.query('DELETE FROM users WHERE id = $1', [userId]);
+  } finally {
+    await admin.end();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await getPool().end();
+  }
 });
 
 const get = (path: string) => fetch(`${baseUrl}${path}`, { headers: { cookie } });

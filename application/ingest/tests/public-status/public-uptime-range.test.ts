@@ -248,17 +248,21 @@ before(async () => {
 });
 
 after(async () => {
-  const ids = [flaggedProjectId, unflaggedProjectId];
-  for (const table of ['uptime_samples', 'uptime_daily', 'uptime_incidents']) {
-    await fixturePool.query(`DELETE FROM ${table} WHERE project_id = ANY($1)`, [ids]);
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    const ids = [flaggedProjectId, unflaggedProjectId];
+    for (const table of ['uptime_samples', 'uptime_daily', 'uptime_incidents']) {
+      await fixturePool.query(`DELETE FROM ${table} WHERE project_id = ANY($1)`, [ids]);
+    }
+    await fixturePool.query(
+      'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
+      [ownerEmail],
+    );
+    await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
+  } finally {
+    await fixturePool.end();
+    await new Promise((resolve) => server.close(resolve));
   }
-  await fixturePool.query(
-    'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
-    [ownerEmail],
-  );
-  await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
-  await fixturePool.end();
-  await new Promise((resolve) => server.close(resolve));
 });
 
 // ---- validation and gating ------------------------------------------------

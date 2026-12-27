@@ -173,31 +173,35 @@ before(async () => {
 });
 
 after(async () => {
-  // `api_keys.project_id` has no `ON DELETE CASCADE` (unlike applications/
-  // thresholds/dependencies) - same reason `tests/projects.test.ts`'s own
-  // `after()` deletes these first.
-  await fixturePool.query(
-    `DELETE FROM api_keys WHERE project_id IN (
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    // `api_keys.project_id` has no `ON DELETE CASCADE` (unlike applications/
+    // thresholds/dependencies) - same reason `tests/projects.test.ts`'s own
+    // `after()` deletes these first.
+    await fixturePool.query(
+      `DELETE FROM api_keys WHERE project_id IN (
        SELECT id FROM projects WHERE owner_user_id IN (SELECT id FROM users WHERE email LIKE $1)
      )`,
-    [`${marker}%`],
-  );
-  await fixturePool.query(
-    `DELETE FROM projects WHERE owner_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query(
-    `DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query(
-    `DELETE FROM identities WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query('DELETE FROM users WHERE email LIKE $1', [`${marker}%`]);
-  await fixturePool.end();
-  setOAuthFetch(undefined);
-  await new Promise((resolve) => server.close(resolve));
+      [`${marker}%`],
+    );
+    await fixturePool.query(
+      `DELETE FROM projects WHERE owner_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query(
+      `DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query(
+      `DELETE FROM identities WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query('DELETE FROM users WHERE email LIKE $1', [`${marker}%`]);
+  } finally {
+    await fixturePool.end();
+    setOAuthFetch(undefined);
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('GET /api/v1/projects/:id/applications with no session is 401', async () => {
