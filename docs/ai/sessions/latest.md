@@ -21,3 +21,14 @@ Open the metrics page for the affected application and confirm one service entry
 ## Open questions
 
 Should CI deploy the evaluator? The old "Before v0.2.0" CHANGELOG block was kept as written, only renamed.
+
+<!-- auto -->
+## Auto handoff
+- Updated: 2026-12-27 10:19 UTC
+- Branch: staging-viewer-env
+- Last commit: 2449ee5 gave the staging rehearsal the viewer settings it needs to boot
+- Working tree (tracked files):
+  - `M docs/ai/sessions/latest.md`
+- Files edited this session:
+  - (unknown)
+<!-- /auto -->
