@@ -42,24 +42,28 @@ before(async () => {
 });
 
 after(async () => {
-  const project = await fixturePool.query<{ id: string }>(
-    'SELECT id FROM projects WHERE slug = $1',
-    [DEMO_PROJECT_SLUG],
-  );
-  const projectId = project.rows[0]?.id;
-  if (projectId) {
-    await fixturePool.query('DELETE FROM metrics WHERE project_id = $1', [projectId]);
-    await fixturePool.query('DELETE FROM projects WHERE id = $1', [projectId]);
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    const project = await fixturePool.query<{ id: string }>(
+      'SELECT id FROM projects WHERE slug = $1',
+      [DEMO_PROJECT_SLUG],
+    );
+    const projectId = project.rows[0]?.id;
+    if (projectId) {
+      await fixturePool.query('DELETE FROM metrics WHERE project_id = $1', [projectId]);
+      await fixturePool.query('DELETE FROM projects WHERE id = $1', [projectId]);
+    }
+    await fixturePool.query(
+      'DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE is_demo)',
+    );
+    await fixturePool.query('DELETE FROM users WHERE is_demo');
+  } finally {
+    await appRolePool.end();
+    await fixturePool.end();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    const { getPool } = await import('../../dist/lib/db.js');
+    await getPool().end();
   }
-  await fixturePool.query(
-    'DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE is_demo)',
-  );
-  await fixturePool.query('DELETE FROM users WHERE is_demo');
-  await appRolePool.end();
-  await fixturePool.end();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-  const { getPool } = await import('../../dist/lib/db.js');
-  await getPool().end();
 });
 
 test('the generator gives the same numbers for the same minute and stays in range', () => {

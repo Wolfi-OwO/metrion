@@ -164,17 +164,21 @@ async function refreshMetricsHourly(pool: Pool): Promise<void> {
 }
 
 after(async () => {
-  await fixturePool.query('DELETE FROM metrics WHERE project_id = ANY($1)', [
-    [projectAId, projectBId],
-  ]);
-  await fixturePool.query(
-    'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
-    [ownerEmail],
-  );
-  await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
-  await fixturePool.end();
-  scopeTo([]);
-  await new Promise((resolve) => server.close(resolve));
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    await fixturePool.query('DELETE FROM metrics WHERE project_id = ANY($1)', [
+      [projectAId, projectBId],
+    ]);
+    await fixturePool.query(
+      'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
+      [ownerEmail],
+    );
+    await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
+  } finally {
+    await fixturePool.end();
+    scopeTo([]);
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('GET /api/v1/metrics: scoped to A, reads its own recent row from the raw table', async () => {

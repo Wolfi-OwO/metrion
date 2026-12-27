@@ -174,22 +174,26 @@ before(async () => {
 });
 
 after(async () => {
-  await fixturePool.query(
-    `DELETE FROM projects WHERE owner_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query(
-    `DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query(
-    `DELETE FROM identities WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
-    [`${marker}%`],
-  );
-  await fixturePool.query('DELETE FROM users WHERE email LIKE $1', [`${marker}%`]);
-  await fixturePool.end();
-  setOAuthFetch(undefined);
-  await new Promise((resolve) => server.close(resolve));
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    await fixturePool.query(
+      `DELETE FROM projects WHERE owner_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query(
+      `DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query(
+      `DELETE FROM identities WHERE user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`${marker}%`],
+    );
+    await fixturePool.query('DELETE FROM users WHERE email LIKE $1', [`${marker}%`]);
+  } finally {
+    await fixturePool.end();
+    setOAuthFetch(undefined);
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('GET /api/v1/projects/:id/thresholds with no session is 401', async () => {

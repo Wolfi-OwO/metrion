@@ -159,16 +159,20 @@ before(async () => {
 });
 
 after(async () => {
-  await fixturePool.query('DELETE FROM metrics WHERE project_id = $1', [projectId]);
-  await fixturePool.query('DELETE FROM uptime_samples WHERE project_id = $1', [projectId]);
-  await fixturePool.query('DELETE FROM api_keys WHERE project_id = $1', [projectId]);
-  await fixturePool.query(
-    'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
-    [ownerEmail],
-  );
-  await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
-  await fixturePool.end();
-  await new Promise((resolve) => server.close(resolve));
+  // Closed even when the cleanup fails: an open server keeps the run alive until the CI time limit.
+  try {
+    await fixturePool.query('DELETE FROM metrics WHERE project_id = $1', [projectId]);
+    await fixturePool.query('DELETE FROM uptime_samples WHERE project_id = $1', [projectId]);
+    await fixturePool.query('DELETE FROM api_keys WHERE project_id = $1', [projectId]);
+    await fixturePool.query(
+      'DELETE FROM projects WHERE owner_user_id = (SELECT id FROM users WHERE email = $1)',
+      [ownerEmail],
+    );
+    await fixturePool.query('DELETE FROM users WHERE email = $1', [ownerEmail]);
+  } finally {
+    await fixturePool.end();
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('POST /api/v1/ingest: an unknown API key is 401', async () => {
