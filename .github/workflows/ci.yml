@@ -38,13 +38,13 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Node 22: the viewer and the client both declare `engines.node >= 22`.
       # The root stays at >= 18.19 because the collector is deployed to an
       # Ubuntu 24.04 VPS whose Node comes from the distribution repositories -
       # CI running a newer runtime does not license raising that floor.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -125,9 +125,9 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
