@@ -17,6 +17,15 @@ import { publicRangeQuerySchema } from '../schemas/public-status.schemas.js';
 /** Every route this service serves, mounted in one place. */
 export const routes = Router();
 
+routes.get('/robots.txt', (_req, res) => {
+  res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+});
+
+// 410 rather than 404: there never will be a page here, so crawlers can drop the address.
+routes.get('/', (_req, res) => {
+  res.status(410).type('text/plain').send('Gone\n');
+});
+
 /**
  * Liveness only, and it touches nothing else - no auth, no database. `getPool()`
  * in `lib/db.ts` is lazy specifically so this route never creates a pool.

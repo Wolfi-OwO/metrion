@@ -31,6 +31,8 @@ services:
     mem_limit: 512m
 
   ingest:
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
     image: ghcr.io/wolfi-owo/metrion-ingest:${STAGING_TAG:?set by deploy.sh}
     restart: unless-stopped
     mem_limit: 256m
