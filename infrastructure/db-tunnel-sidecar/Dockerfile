@@ -1,4 +1,4 @@
-FROM mirror.gcr.io/library/alpine:3.23
+FROM mirror.gcr.io/library/alpine:3.25
 RUN apk upgrade --no-cache && apk add --no-cache openssh-client autossh
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
