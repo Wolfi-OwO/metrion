@@ -152,11 +152,11 @@ jobs:
     environment: production
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.event.release.tag_name }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -257,9 +257,12 @@ jobs:
 
       - name: Summary
         if: success()
+        env:
+          # A tag name may contain `$(...)`, so it reaches the shell as data rather than as script text.
+          DEPLOYED: ${{ inputs.ref || github.event.release.tag_name || github.ref_name }}${{ inputs.rollback && ' (rollback)' || '' }}
         run: |
           {
-            echo "### Deployed ${{ inputs.ref || github.event.release.tag_name || github.ref_name }}${{ inputs.rollback && ' (rollback)' || '' }}"
+            echo "### Deployed ${DEPLOYED}"
             echo ""
             cat deployed.txt
             echo ""

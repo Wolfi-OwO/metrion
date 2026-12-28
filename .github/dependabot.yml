@@ -1,0 +1,28 @@
+# Weekly and grouped, so updates arrive as a few pull requests instead of one per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directories:
+      - /application/ingest
+      - /application/viewer
+      - /infrastructure/db-tunnel-sidecar
+    schedule:
+      interval: weekly
+    # The Node major follows the LTS line on purpose, not whatever tag is newest.
+    ignore:
+      - dependency-name: '*node*'
+        update-types: [version-update:semver-major]

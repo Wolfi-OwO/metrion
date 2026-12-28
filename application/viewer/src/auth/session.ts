@@ -62,7 +62,13 @@ function parseCookieHeader(header: string | undefined): Record<string, string> {
     if (separator < 0) continue;
     const name = pair.slice(0, separator).trim();
     if (!name) continue;
-    cookies[name] = decodeURIComponent(pair.slice(separator + 1).trim());
+    // A malformed `%` escape would throw and turn every request into a 500. Any sibling subdomain
+    // can plant such a cookie for the parent domain, so skip it instead.
+    try {
+      cookies[name] = decodeURIComponent(pair.slice(separator + 1).trim());
+    } catch {
+      continue;
+    }
   }
   return cookies;
 }
@@ -105,6 +111,8 @@ export async function createSession(
   ttlMs = SESSION_TTL_MS,
 ): Promise<{ id: string; expiresAt: Date }> {
   const expiresAt = new Date(Date.now() + ttlMs);
+  // Nothing else removes dead rows, and the demo login creates one for every anonymous visitor.
+  await getPool().query('DELETE FROM sessions WHERE expires_at < now()');
   const { rows } = await getPool().query<{ id: string }>(
     'INSERT INTO sessions (user_id, expires_at) VALUES ($1, $2) RETURNING id',
     [userId, expiresAt],

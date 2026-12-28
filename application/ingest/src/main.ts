@@ -20,6 +20,12 @@ app.set('trust proxy', 1);
 
 app.use(helmet());
 
+// This host is an API for agents, not a website: nothing on it belongs in a search index.
+app.use((_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 // Minimal request log (no pino-http dependency): method, path, status, duration.
 app.use((req, res, next) => {
   const start = process.hrtime.bigint();
