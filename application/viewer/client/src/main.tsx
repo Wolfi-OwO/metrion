@@ -7,6 +7,7 @@ import RootRoute from './routes/root.tsx';
 import { SkipLink } from './components/skip-link.tsx';
 import { DEMO } from './lib/demo.ts';
 import { initTheme } from './lib/theme.ts';
+import { UpdateNotice } from './components/update-notice.tsx';
 import { PageSpinner } from './components/page-spinner.tsx';
 import './styles/index.css';
 
@@ -27,6 +28,7 @@ if (!root) throw new Error('index.html is missing #root.');
 createRoot(root).render(
   <StrictMode>
     <SkipLink />
+    <UpdateNotice />
     <BrowserRouter {...(DEMO ? { basename: '/demo' } : {})}>
       <Suspense fallback={<PageSpinner />}>
         <Routes>

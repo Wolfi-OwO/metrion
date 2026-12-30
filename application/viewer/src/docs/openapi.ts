@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 /**
  * The OpenAPI 3.0 document served at `/openapi.json` and rendered at `/docs`.
  *
@@ -159,12 +160,15 @@ const rangeParameters = [
   },
 ];
 
+// The release sets the version in package.json, so the document never carries its own.
+const { version } = createRequire(import.meta.url)('../../package.json') as { version: string };
+
 export function buildOpenApiDocument(): object {
   return {
     openapi: '3.0.3',
     info: {
       title: 'metrion viewer API',
-      version: '0.1.0',
+      version,
       description:
         'Reads the minute-by-minute metrics the metrion agent sends, stored in Postgres/TimescaleDB.\n\n' +
         "Every response is scoped to the caller's own projects - see " +
