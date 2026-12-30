@@ -2,6 +2,8 @@ import express, { Router } from 'express';
 import {
   createApiKey,
   createProject,
+  deleteProject,
+  renameProject,
   listApiKeys,
   getProjectsSummary,
   listProjects,
@@ -11,7 +13,11 @@ import { asyncHandler } from '../middlewares/error.js';
 import { resolveProjectIds } from '../middlewares/project-scope.js';
 import { requireSession } from '../middlewares/require-session.js';
 import { uuidIdParams, validateBody } from '../middlewares/validate.js';
-import { createApiKeySchema, createProjectSchema } from '../schemas/projects.schemas.js';
+import {
+  createApiKeySchema,
+  createProjectSchema,
+  renameProjectSchema,
+} from '../schemas/projects.schemas.js';
 
 /**
  * Projects and API keys - every route here needs a real session, unlike the
@@ -41,6 +47,22 @@ projectsRouter.post(
   express.json({ limit: '256kb' }),
   validateBody(createProjectSchema),
   asyncHandler(createProject),
+);
+
+projectsRouter.patch(
+  '/api/v1/projects/:id',
+  uuidIdParams,
+  asyncHandler(requireSession),
+  express.json({ limit: '16kb' }),
+  validateBody(renameProjectSchema),
+  asyncHandler(renameProject),
+);
+
+projectsRouter.delete(
+  '/api/v1/projects/:id',
+  uuidIdParams,
+  asyncHandler(requireSession),
+  asyncHandler(deleteProject),
 );
 
 projectsRouter.post(

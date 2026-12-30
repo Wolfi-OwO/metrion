@@ -92,6 +92,14 @@ export function ProjectHeader({
             {tab.label}
           </NavLink>
         ))}
+        {!demo && (
+          <Link
+            to="/assistant"
+            className="ml-auto flex min-h-11 items-center text-label text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink"
+          >
+            Assistant
+          </Link>
+        )}
       </nav>
       {children}
     </header>

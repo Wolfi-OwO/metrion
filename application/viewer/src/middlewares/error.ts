@@ -129,6 +129,16 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   // The cause goes to the log, the code and message only: `detail` can quote row values.
   const cause = { dbCode: (err as { code?: unknown } | null)?.code, reason: message };
 
+  // Postgres refuses a NUL byte in text: the caller's input is wrong, not the server.
+  if (cause.dbCode === '22021' || cause.dbCode === '22P05') {
+    res.status(400).json({
+      error: 'RequestError',
+      message: 'Text must not contain a NUL character.',
+      statusCode: 400,
+    });
+    return;
+  }
+
   if (isDatabaseBusy(err)) {
     req.log?.warn(cause, 'database busy');
     res.setHeader('Retry-After', '2');

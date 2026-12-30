@@ -25,3 +25,7 @@ export type CreateProjectBody = z.infer<typeof createProjectSchema>;
 export const createApiKeySchema = z.object({ applicationId: z.uuid().optional() }).strict();
 
 export type CreateApiKeyBody = z.infer<typeof createApiKeySchema>;
+
+/** `PATCH /api/v1/projects/:id`. The slug stays: it is an identifier, not a label. */
+export const renameProjectSchema = z.object({ name: z.string().trim().min(1).max(200) }).strict();
+export type RenameProjectBody = z.infer<typeof renameProjectSchema>;
