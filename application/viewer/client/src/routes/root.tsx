@@ -1,5 +1,6 @@
 import { useOutletContext } from 'react-router-dom';
 import { PublicHeader } from '../components/public-header.tsx';
+import { ErrorState } from '../components/states.tsx';
 import type { AuthState } from '../lib/use-auth.ts';
 import DashboardRoute from './dashboard.tsx';
 import LoginRoute from './login.tsx';
@@ -33,6 +34,17 @@ export default function RootRoute() {
 
   if (auth.status === 'signed-in' && auth.user) {
     return <DashboardRoute user={auth.user} onSignedOut={auth.refresh} />;
+  }
+
+  if (auth.status === 'error' && auth.error) {
+    return (
+      <>
+        <PublicHeader />
+        <main id="main" tabIndex={-1} className="flex-1">
+          <ErrorState error={auth.error} onRetry={auth.refresh} what="account" />
+        </main>
+      </>
+    );
   }
 
   return <LoginRoute />;

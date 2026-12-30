@@ -223,7 +223,7 @@
   --color-series-8: #c72e2e;
   --color-status-ok: #14753a;
   --color-status-warning: #8f5b00;
-  --color-status-critical: #c72e2e;
+  --color-status-critical: #b52626;
   --shadow-raised: 0 1px 0 0 rgb(15 20 30 / 0.06);
   --shadow-popover: 0 8px 24px -6px rgb(15 20 30 / 0.18), 0 0 0 1px rgb(15 20 30 / 0.06);
 }
@@ -252,7 +252,7 @@
     --color-series-8: #c72e2e;
     --color-status-ok: #14753a;
     --color-status-warning: #8f5b00;
-    --color-status-critical: #c72e2e;
+    --color-status-critical: #b52626;
     --shadow-raised: 0 1px 0 0 rgb(15 20 30 / 0.06);
     --shadow-popover: 0 8px 24px -6px rgb(15 20 30 / 0.18), 0 0 0 1px rgb(15 20 30 / 0.06);
   }

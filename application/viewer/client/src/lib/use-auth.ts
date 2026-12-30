@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchMe, type MeResponse } from '../api/client.ts';
+import { ApiError, fetchMe, type MeResponse } from '../api/client.ts';
 
 /**
  * The one `/api/v1/me` check every screen reads from, via `App.tsx`'s
@@ -7,18 +7,21 @@ import { fetchMe, type MeResponse } from '../api/client.ts';
  * route, and one place that decides "signed in" so a route never has to
  * re-derive it from a session cookie it cannot read anyway (httpOnly).
  */
-export type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
+export type AuthStatus = 'loading' | 'signed-in' | 'signed-out' | 'error';
 
 export interface AuthState {
   readonly status: AuthStatus;
   readonly user: MeResponse | null;
+  /** Why the session check failed; `null` unless `status` is `'error'`. */
+  readonly error: ApiError | null;
   readonly refresh: () => void;
 }
 
 export function useAuth(): AuthState {
-  const [state, setState] = useState<{ status: AuthStatus; user: MeResponse | null }>({
+  const [state, setState] = useState<Omit<AuthState, 'refresh'>>({
     status: 'loading',
     user: null,
+    error: null,
   });
   const [attempt, setAttempt] = useState(0);
 
@@ -29,15 +32,14 @@ export function useAuth(): AuthState {
     fetchMe(controller.signal)
       .then((user) => {
         if (controller.signal.aborted) return;
-        setState({ status: user ? 'signed-in' : 'signed-out', user });
+        setState({ status: user ? 'signed-in' : 'signed-out', user, error: null });
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
-        // A failed check reads as signed-out rather than as a page-level
-        // error: the visitor still gets the landing page, with the sign-in
-        // buttons intact, instead of a dead screen behind a retry button for
-        // a check nothing else on the page depends on.
-        setState({ status: 'signed-out', user: null });
+        // A dropped connection, a 5xx or the rate limit says nothing about the session. Reading it as
+        // signed out sent a signed-in visitor to the sign-in page and lost the address they were on.
+        const error = cause instanceof ApiError ? cause : new ApiError(null, 'No answer.');
+        setState({ status: 'error', user: null, error });
       });
 
     return () => controller.abort();

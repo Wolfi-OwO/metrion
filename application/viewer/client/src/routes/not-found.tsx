@@ -1,3 +1,4 @@
+import { useTitle } from '../lib/use-title.ts';
 import { Link } from 'react-router-dom';
 import { PublicHeader } from '../components/public-header.tsx';
 import { Body, buttonClassName, Heading } from '../components/states.tsx';
@@ -10,6 +11,7 @@ import { Body, buttonClassName, Heading } from '../components/states.tsx';
  * instead of one link buried in a paragraph.
  */
 export default function NotFoundRoute() {
+  useTitle('Page not found');
   return (
     <>
       <PublicHeader />

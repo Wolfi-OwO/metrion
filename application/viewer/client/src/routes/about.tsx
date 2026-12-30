@@ -1,3 +1,4 @@
+import { useTitle } from '../lib/use-title.ts';
 import { Link } from 'react-router-dom';
 import { CodeSnippet } from '../components/code-snippet.tsx';
 import { PublicHeader } from '../components/public-header.tsx';
@@ -28,6 +29,7 @@ function TryDemo() {
 }
 
 export default function AboutRoute() {
+  useTitle('About');
   return (
     <>
       <PublicHeader>
@@ -50,7 +52,7 @@ export default function AboutRoute() {
                   Signing in creates your account. Then: a group, an API key, one curl.{' '}
                   <Link
                     to="/"
-                    className="inline-block min-w-11 font-medium text-ink underline pointer-coarse:py-[0.9375rem]"
+                    className="relative font-medium text-ink underline pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
                   >
                     Sign in
                   </Link>

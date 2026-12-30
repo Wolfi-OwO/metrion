@@ -334,6 +334,8 @@ export interface ThresholdStatusEntry {
   readonly state: Status;
   readonly reason: 'threshold' | 'no_data';
   readonly value: number | null;
+  /** Unit of the metric's newest sample, `null` if unknown. */
+  readonly unit?: string | null;
   readonly since: string;
 }
 

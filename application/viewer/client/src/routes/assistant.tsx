@@ -1,3 +1,4 @@
+import { useTitle } from '../lib/use-title.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
@@ -12,7 +13,8 @@ import {
 } from '../api/client.ts';
 import { AccountBar } from '../components/account-bar.tsx';
 import { PublicHeader } from '../components/public-header.tsx';
-import { Button } from '../components/states.tsx';
+import { Button, ErrorState } from '../components/states.tsx';
+import { DEMO } from '../lib/demo.ts';
 import type { AuthState } from '../lib/use-auth.ts';
 
 const SUGGESTIONS = [
@@ -102,6 +104,7 @@ function Bubble({
 
 /** `/assistant` - talk to the language model that reads your projects and manages their alert thresholds. */
 export default function AssistantRoute() {
+  useTitle('Assistant');
   const auth = useOutletContext<AuthState>();
   const [chat, setChat] = useState<AssistantChat | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -139,6 +142,15 @@ export default function AssistantRoute() {
           <p role="status" className="text-body text-ink-2">
             Checking your session…
           </p>
+        </main>
+      </>
+    );
+  if (auth.status === 'error' && auth.error)
+    return (
+      <>
+        <PublicHeader />
+        <main id="main" tabIndex={-1} className="flex-1">
+          <ErrorState error={auth.error} onRetry={auth.refresh} what="account" />
         </main>
       </>
     );
@@ -211,7 +223,7 @@ export default function AssistantRoute() {
       .catch(() => setError('The chat could not be cleared.'));
   };
 
-  const offline = chat !== null && (!chat.enabled || !chat.ready);
+  const offline = DEMO || (chat !== null && (!chat.enabled || !chat.ready));
 
   return (
     <>
@@ -250,7 +262,9 @@ export default function AssistantRoute() {
             role="status"
             className="rounded-md border border-line bg-raised px-3 py-2 text-body text-ink-2"
           >
-            The assistant is not running right now.
+            {DEMO
+              ? 'The assistant is off in the read-only demo. Run your own copy to use it.'
+              : 'The assistant is not running right now.'}
           </p>
         ) : null}
 
