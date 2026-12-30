@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.10.0 - 2026-12-30
+
+Minor release. It adds migration 0026.
+
+- Added: a group can be renamed and deleted in its settings. Deleting revokes its keys, stops its alerts and removes it from every list.
+- Added: the Assistant link is on group pages too, and the threshold form suggests metric names.
+- Fixed: a failed session check sent a signed-in user to the sign-in page.
+- Fixed: self-hosted copies showed the maintainer's ingest address in the curl example.
+- Fixed: creating a group with a common name, or text containing a NUL character, answered 500.
+- Fixed: tripped thresholds show their unit, and a key revoked elsewhere shows as revoked.
+- Fixed: every page has its own title, the critical badge is readable in the light theme, and sign-in fits a phone held sideways.
+
 ## v0.9.1 - 2026-12-25
 
 Patch release.
