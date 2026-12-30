@@ -38,7 +38,11 @@ export function useAuth(): AuthState {
         if (controller.signal.aborted) return;
         // A dropped connection, a 5xx or the rate limit says nothing about the session. Reading it as
         // signed out sent a signed-in visitor to the sign-in page and lost the address they were on.
-        const error = cause instanceof ApiError ? cause : new ApiError(null, 'No answer.');
+        // A 503 here is a passing outage, not the "store is not configured" the data screens mean by it.
+        const error =
+          cause instanceof ApiError && cause.status !== 503
+            ? cause
+            : new ApiError(null, 'No answer.');
         setState({ status: 'error', user: null, error });
       });
 
