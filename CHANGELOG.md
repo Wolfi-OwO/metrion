@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.11.0 - 2026-12-30
+
+Minor release.
+
+- Added: metrion can be installed as an app on phones and computers. Without a network the app still opens and says what it cannot reach. Account data is never stored for offline use.
+- Added: a notice with a Reload button when a newer version is ready.
+- Fixed: method labels and version badges on the API docs page were hard to read.
+- Fixed: the API description reported version 0.1.0.
+
 ## v0.10.0 - 2026-12-30
 
 Minor release. It adds migration 0026.

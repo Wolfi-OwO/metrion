@@ -37,5 +37,19 @@ docsRouter.use(
     },
   }),
   swaggerUi.serve,
-  swaggerUi.setup(openApiDocument),
+  swaggerUi.setup(openApiDocument, {
+    // Swagger UI's own colours fall under 4.5:1 for the method labels, version badges and links.
+    customCss: `
+      .swagger-ui .opblock .opblock-summary-method, .swagger-ui .info .title small.version-stamp,
+      .swagger-ui .info .title small { color: #fff; text-shadow: none; }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #1b5fa8; }
+      .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #1d7a50; }
+      .swagger-ui .opblock.opblock-put .opblock-summary-method { background: #8a5a00; }
+      .swagger-ui .opblock.opblock-patch .opblock-summary-method { background: #0f6f63; }
+      .swagger-ui .opblock.opblock-delete .opblock-summary-method { background: #b52626; }
+      .swagger-ui .info .title small { background: #595f66; }
+      .swagger-ui .info .title small.version-stamp { background: #1d7a50; }
+      .swagger-ui .info a, .swagger-ui .info .renderedMarkdown a { color: #1b5fa8; }
+    `,
+  }),
 );

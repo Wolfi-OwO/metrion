@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 // The footer's version comes from package.json rather than a second copy that
 // would drift the first time someone bumps one and forgets the other.
@@ -11,9 +12,39 @@ const { version } = JSON.parse(
   version: string;
 };
 
+/** Writes `sw.js` with the files of this build, named after their hash. */
+function serviceWorker(): Plugin {
+  return {
+    name: 'metrion-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const shell = [
+        '/',
+        '/favicon.svg',
+        '/manifest.webmanifest',
+        ...Object.keys(bundle)
+          .filter((file) => file.startsWith('assets/'))
+          .map((file) => `/${file}`),
+      ];
+      const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+      const build = createHash('sha256')
+        .update(html + shell.join())
+        .digest('hex')
+        .slice(0, 12);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
+          .replace("'metrion-__BUILD__'", `'metrion-${build}'`)
+          .replace('= __SHELL__', `= ${JSON.stringify(shell)}`),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   build: {
     /**
      * Measured, not guessed: after the second redesign (hand-laid dependency
