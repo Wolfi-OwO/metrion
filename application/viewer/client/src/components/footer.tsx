@@ -29,7 +29,7 @@ import { ChevronIcon, CodeIcon } from './icon.tsx';
  * bar is one 45px row: the version pill and one 44px control.
  */
 const LINK =
-  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-2 transition-colors duration-200 hover:text-ink lg:px-0 fine:lg:min-h-0';
+  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-2 transition-colors duration-200 hover:text-ink lg:px-0 fine:lg:min-h-6';
 
 function LegalLinks({ onNavigate, className }: { onNavigate?: () => void; className: string }) {
   return (

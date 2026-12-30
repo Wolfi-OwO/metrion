@@ -8,6 +8,7 @@ import { OverviewBand, OverviewBandSkeleton } from '../components/overview-band.
 import { ProjectList, ProjectListSkeleton } from '../components/project-list.tsx';
 import { ProjectsEmpty } from '../components/projects-empty.tsx';
 import { Button, ErrorState } from '../components/states.tsx';
+import { useTitle } from '../lib/use-title.ts';
 import {
   buildRows,
   FILTER_MIN_PROJECTS,
@@ -65,7 +66,7 @@ function CreateProjectForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 flex flex-wrap items-end gap-3 rounded-surface border border-line bg-surface p-4"
+      className="mt-6 flex flex-wrap items-start gap-3 rounded-surface border border-line bg-surface p-4"
     >
       <Field
         id="project-name"
@@ -77,12 +78,15 @@ function CreateProjectForm({
         error={fieldError}
         inputClassName="w-full sm:w-72"
       />
-      <Button type="submit" loading={submitting}>
-        {submitting ? 'Creating…' : 'Create group'}
-      </Button>
-      <Button variant="quiet" onClick={onCancel}>
-        Cancel
-      </Button>
+      {/* Pushed down by exactly one label line, to sit level with the input beside it. */}
+      <div className="flex gap-3 pt-[calc(1lh+0.25rem)] text-label">
+        <Button type="submit" loading={submitting}>
+          {submitting ? 'Creating…' : 'Create group'}
+        </Button>
+        <Button variant="quiet" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
       {submitError && (
         <p role="alert" className="w-full text-label text-text-danger">
           {submitError}
@@ -102,6 +106,7 @@ export default function DashboardRoute({
   user: MeResponse;
   onSignedOut: () => void;
 }) {
+  useTitle('Groups');
   const projects = useProjects();
   const summary = useProjectsSummary();
   const [showForm, setShowForm] = useState(false);

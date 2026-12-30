@@ -398,6 +398,38 @@ export function buildOpenApiDocument(): object {
           },
         },
       },
+      '/api/v1/projects/{id}': {
+        patch: {
+          tags: ['projects'],
+          summary: 'Renames a group. The slug stays.',
+          parameters: [projectIdPathParameter],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['name'],
+                  properties: { name: { type: 'string', minLength: 1, maxLength: 200 } },
+                },
+              },
+            },
+          },
+          responses: {
+            '204': { description: 'Renamed.' },
+            '404': { description: 'No such group of yours.' },
+          },
+        },
+        delete: {
+          tags: ['projects'],
+          summary: 'Deletes a group: it leaves every list, its keys are revoked, its alerts stop.',
+          parameters: [projectIdPathParameter],
+          responses: {
+            '204': { description: 'Deleted.' },
+            '404': { description: 'No such group of yours.' },
+          },
+        },
+      },
       '/api/v1/projects/{id}/applications': {
         get: {
           tags: ['applications'],

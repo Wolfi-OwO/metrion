@@ -90,40 +90,43 @@ export default function LoginRoute() {
         tabIndex={-1}
         className="flex flex-1 flex-col lg:grid lg:grid-cols-2 tv:grid tv:grid-cols-2"
       >
-        <div className="page flex flex-1 flex-col justify-center py-4 sm:py-8 lg:order-2 tv:order-2 tv:py-3">
-          <div className="rise mx-auto w-full max-w-sm">
-            <h1 className="text-page font-semibold tracking-tight text-ink">Sign in to metrion</h1>
-            <p className="mt-1 text-label text-ink-2 lg:hidden tv:hidden">
-              One shared time axis for every server you run.
-            </p>
+        <div className="page flex flex-1 flex-col justify-center py-4 sm:py-8 lg:order-2 tv:order-2 tv:py-3 short:py-3">
+          <div className="rise mx-auto w-full max-w-sm short:landscape:grid short:landscape:max-w-2xl short:landscape:grid-cols-2 short:landscape:items-center short:landscape:gap-x-8">
+            <div>
+              <h1 className="text-page font-semibold tracking-tight text-ink">
+                Sign in to metrion
+              </h1>
+              <p className="mt-1 text-label text-ink-2 lg:hidden tv:hidden">
+                One shared time axis for every server you run.
+              </p>
 
-            {/* Real navigations to `GET /auth/:provider`, which redirects to the provider, so plain anchors. */}
-            <p className="mt-3 hidden text-label text-ink-2 tv:block" aria-hidden="true">
-              Continue with
-            </p>
-            <div
-              className="mt-4 grid gap-2 tv:mt-2 tv:grid-cols-3"
-              role="group"
-              aria-label="Continue with"
-            >
-              {PROVIDERS.map((provider) => (
-                <a
-                  key={provider.id}
-                  href={`/auth/${provider.id}`}
-                  rel="nofollow"
-                  className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control tv:min-h-14 tv:flex-col tv:gap-1 tv:px-1 tv:text-label"
-                >
-                  <ProviderIcon id={provider.id} />
-                  <span>
-                    <span className="tv:sr-only">Continue with </span>
-                    {provider.label}
-                  </span>
-                </a>
-              ))}
+              {/* Real navigations to `GET /auth/:provider`, which redirects to the provider, so plain anchors. */}
+              <p className="mt-3 hidden text-label text-ink-2 tv:block" aria-hidden="true">
+                Continue with
+              </p>
+              <div
+                className="mt-4 grid gap-2 tv:mt-2 tv:grid-cols-3"
+                role="group"
+                aria-label="Continue with"
+              >
+                {PROVIDERS.map((provider) => (
+                  <a
+                    key={provider.id}
+                    href={`/auth/${provider.id}`}
+                    rel="nofollow"
+                    className="flex min-h-11 items-center justify-center gap-3 rounded-control border border-line-strong bg-raised px-4 text-body font-medium text-ink transition-colors hover:border-control tv:min-h-14 tv:flex-col tv:gap-1 tv:px-1 tv:text-label"
+                  >
+                    <ProviderIcon id={provider.id} />
+                    <span>
+                      <span className="tv:sr-only">Continue with </span>
+                      {provider.label}
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <p className="mt-2 text-label text-ink-3">Signing in creates your account.</p>
             </div>
-            <p className="mt-2 text-label text-ink-3">Signing in creates your account.</p>
-
-            <div className="mt-4 border-t border-line pt-4">
+            <div className="mt-4 border-t border-line pt-4 short:landscape:mt-0 short:landscape:border-t-0 short:landscape:pt-0">
               <a href="/demo" className={`${buttonClassName('primary')} w-full`}>
                 Try the demo
               </a>

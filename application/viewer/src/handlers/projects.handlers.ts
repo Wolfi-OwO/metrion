@@ -1,7 +1,11 @@
 import { cachedRead, summaryTtlMs } from '../lib/read-cache.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
-import type { CreateApiKeyBody, CreateProjectBody } from '../schemas/projects.schemas.js';
+import type {
+  CreateApiKeyBody,
+  CreateProjectBody,
+  RenameProjectBody,
+} from '../schemas/projects.schemas.js';
 import { getPool } from '../lib/db.js';
 import { NotFoundError } from '../middlewares/error.js';
 import { scopeProjectIds } from '../middlewares/project-scope.js';
@@ -49,8 +53,11 @@ async function insertProjectWithUniqueSlug(
   // against the INSERT's own unique-violation rather than checked with a
   // separate SELECT first: a check-then-insert has a race two concurrent
   // requests for the same `name` can both pass, this doesn't.
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const slug = attempt === 0 ? base : `${base}-${attempt + 1}`;
+  // Slugs are unique across all accounts, so a common name ("Production") runs out of small numbers: the last
+  // tries use a random tail instead of failing.
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const tail = attempt < 5 ? String(attempt + 1) : randomBytes(3).toString('hex');
+    const slug = attempt === 0 ? base : `${base}-${tail}`;
     try {
       const { rows } = await pool.query<{ id: string; slug: string; created_at: Date }>(
         `INSERT INTO projects (owner_user_id, name, slug, default_resource)
@@ -61,7 +68,7 @@ async function insertProjectWithUniqueSlug(
       const row = rows[0]!;
       return { id: row.id, slug: row.slug, createdAt: row.created_at };
     } catch (err) {
-      if (!isUniqueViolation(err) || attempt === 4) throw err;
+      if (!isUniqueViolation(err) || attempt === 7) throw err;
     }
   }
   // Unreachable - the loop above always returns or throws.
@@ -108,6 +115,38 @@ export async function createProject(req: Request, res: Response): Promise<void> 
   });
 }
 
+export async function renameProject(req: Request, res: Response): Promise<void> {
+  const { name } = req.body as RenameProjectBody;
+  const { rows } = await getPool().query<{ id: string }>(
+    'UPDATE projects SET name = $3 WHERE id = $1 AND owner_user_id = $2 AND deleted_at IS NULL RETURNING id',
+    [req.params.id, req.userId, name],
+  );
+  // The same 404 for a missing group and someone else's.
+  if (rows.length === 0) throw new NotFoundError('Project not found.');
+  res.status(204).end();
+}
+
+/** Soft delete (migration 0026): one statement, so a group is never half gone. */
+export async function deleteProject(req: Request, res: Response): Promise<void> {
+  const { rows } = await getPool().query<{ id: string }>(
+    `WITH gone AS (
+       UPDATE projects
+          SET deleted_at = now(), hidden = true, alerts_enabled = false, public_status_enabled = false
+        WHERE id = $1 AND owner_user_id = $2 AND deleted_at IS NULL
+        RETURNING id
+     ), keys AS (
+       UPDATE api_keys SET revoked_at = now()
+        WHERE project_id IN (SELECT id FROM gone) AND revoked_at IS NULL
+     ), rules AS (
+       UPDATE thresholds SET enabled = false WHERE project_id IN (SELECT id FROM gone)
+     )
+     SELECT id FROM gone`,
+    [req.params.id, req.userId],
+  );
+  if (rows.length === 0) throw new NotFoundError('Project not found.');
+  res.status(204).end();
+}
+
 /** `mtr_<prefix>_<secret>`, hashed the same way
  * `application/ingest/src/middlewares/api-key.ts` checks it - a key minted
  * here must be readable by the ingest service with no format mismatch. */
@@ -120,7 +159,7 @@ function generateApiKey(): { prefix: string; secret: string; hash: Buffer } {
 
 async function findOwnedProject(projectId: string, ownerUserId: string): Promise<boolean> {
   const { rows } = await getPool().query(
-    'SELECT 1 FROM projects WHERE id = $1 AND owner_user_id = $2',
+    'SELECT 1 FROM projects WHERE id = $1 AND owner_user_id = $2 AND deleted_at IS NULL',
     [projectId, ownerUserId],
   );
   return rows.length > 0;
@@ -154,7 +193,7 @@ export async function createApiKey(req: Request, res: Response): Promise<void> {
         // Ownership is part of the statement, not a separate check before it:
         // the row exists only if the project is this caller's.
         `INSERT INTO api_keys (project_id, key_prefix, key_hash, application_id)
-         SELECT p.id, $2::text, $3::bytea, $4::uuid FROM projects p WHERE p.id = $1 AND p.owner_user_id = $5
+         SELECT p.id, $2::text, $3::bytea, $4::uuid FROM projects p WHERE p.id = $1 AND p.owner_user_id = $5 AND p.deleted_at IS NULL
          RETURNING id, created_at, application_id`,
         [projectId, prefix, hash, applicationId ?? null, req.userId!],
       );

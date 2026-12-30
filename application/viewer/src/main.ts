@@ -78,12 +78,12 @@ app.use(
 // an unrestricted origin would let a page nobody owns ride a signed-in
 // visitor's cookie. `config.corsAllowedOrigins` is required
 // (`config/index.ts`); there is no `*` fallback left to reach for. `methods`
-// now includes DELETE for `DELETE /api/v1/keys/:id`.
+// includes PATCH and DELETE for renaming and deleting groups and keys.
 app.use(
   cors({
     origin: config.corsAllowedOrigins,
     credentials: true,
-    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
   }),
 );

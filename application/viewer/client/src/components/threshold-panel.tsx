@@ -3,6 +3,7 @@ import {
   ApiError,
   createThreshold,
   deleteThreshold,
+  fetchResources,
   fetchThresholds,
   updateThreshold,
   type ApplicationStatus,
@@ -177,6 +178,8 @@ function ThresholdEditor({
           onChange={(event) =>
             setFields((current) => ({ ...current, metricName: event.target.value }))
           }
+          list="threshold-metric-names"
+          autoComplete="off"
           onBlur={() => touch('metricName')}
           error={touched.metricName ? (errors.metricName ?? null) : null}
         />
@@ -447,6 +450,11 @@ export function ThresholdPanel({
   projectId: string;
   applications: readonly ApplicationStatus[];
 }) {
+  // Offered in the form's metric field: what this group has sent in the last 30 days.
+  const sent = useLoader(`metric-names/${projectId}`, (signal) =>
+    fetchResources(new Date(Date.now() - 30 * 86_400_000), new Date(), signal, projectId),
+  );
+  const metricNames = [...new Set(sent.data?.resources.flatMap((r) => r.metricNames) ?? [])].sort();
   const loader = useLoader(`thresholds/${projectId}`, (signal) =>
     fetchThresholds(projectId, signal),
   );
@@ -462,6 +470,11 @@ export function ThresholdPanel({
 
   return (
     <div>
+      <datalist id="threshold-metric-names">
+        {metricNames.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       {loader.phase === 'error' && loader.error && (
         <p role="alert" className="text-body text-text-danger">
           {loader.error.message}

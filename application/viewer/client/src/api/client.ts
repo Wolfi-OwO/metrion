@@ -220,6 +220,14 @@ export function fetchProjectsSummary(signal: AbortSignal): Promise<ProjectSummar
   ).then(parseProjectsSummary);
 }
 
+export function renameProject(id: string, name: string, signal: AbortSignal): Promise<void> {
+  return sendJson<void>(`/api/v1/projects/${encodeURIComponent(id)}`, 'PATCH', { name }, signal);
+}
+
+export function deleteProject(id: string, signal: AbortSignal): Promise<void> {
+  return sendJson<void>(`/api/v1/projects/${encodeURIComponent(id)}`, 'DELETE', undefined, signal);
+}
+
 export function createProject(name: string, signal: AbortSignal): Promise<Project> {
   return sendJson<Project>('/api/v1/projects', 'POST', { name }, signal);
 }
@@ -334,6 +342,8 @@ export interface ThresholdStatusEntry {
   readonly state: Status;
   readonly reason: 'threshold' | 'no_data';
   readonly value: number | null;
+  /** Unit of the metric's newest sample, `null` if unknown. */
+  readonly unit?: string | null;
   readonly since: string;
 }
 

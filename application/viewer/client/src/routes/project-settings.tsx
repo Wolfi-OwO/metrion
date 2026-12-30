@@ -8,6 +8,7 @@ import { Body, Button, Heading } from '../components/states.tsx';
 import { formatAge } from '../lib/format.ts';
 import type { AuthState } from '../lib/use-auth.ts';
 import { useProject } from '../lib/use-projects.ts';
+import { GroupSettings } from '../components/group-settings.tsx';
 
 /**
  * `/projects/:projectId/settings` - API key creation, revocation and now
@@ -54,6 +55,11 @@ function KeyListItem({ row, onRevoked }: { row: KeyRow; onRevoked: (id: string) 
     revokeApiKey(row.id, controller.signal)
       .then(() => onRevoked(row.id))
       .catch((cause: unknown) => {
+        // Already gone (revoked in another tab): show that instead of a button that cannot work.
+        if (cause instanceof ApiError && cause.status === 404) {
+          onRevoked(row.id);
+          return;
+        }
         setError(cause instanceof ApiError ? cause.message : 'Could not revoke the key.');
       })
       .finally(() => setRevoking(false));
@@ -235,7 +241,7 @@ export default function ProjectSettingsRoute() {
         <main id="main" tabIndex={-1} className="enter page flex-1 py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-page font-semibold tracking-tight text-ink">API keys</h1>
+              <h1 className="text-page font-semibold tracking-tight text-ink">Settings</h1>
               <p className="mt-1 max-w-prose text-body text-ink-2">
                 A key authenticates{' '}
                 <code className="font-mono text-label text-ink">POST /api/v1/ingest</code> for{' '}
@@ -267,7 +273,7 @@ export default function ProjectSettingsRoute() {
 
           <section className="mt-8" aria-labelledby="keys-heading">
             <h2 id="keys-heading" className="sr-only">
-              Existing keys
+              API keys
             </h2>
 
             {keysError && (
@@ -356,6 +362,8 @@ export default function ProjectSettingsRoute() {
               </>
             )}
           </section>
+
+          {!demo && <GroupSettings key={project.id} project={project} onRenamed={lookup.reload} />}
         </main>
       )}
     </ProjectShell>

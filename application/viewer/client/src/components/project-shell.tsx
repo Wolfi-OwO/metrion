@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link, Navigate, NavLink } from 'react-router-dom';
+import { Link, Navigate, NavLink, useLocation } from 'react-router-dom';
+import { useTitle } from '../lib/use-title.ts';
 import type { Project } from '../api/client.ts';
 import type { AuthState } from '../lib/use-auth.ts';
 import type { ProjectLookup } from '../lib/use-projects.ts';
@@ -91,6 +92,14 @@ export function ProjectHeader({
             {tab.label}
           </NavLink>
         ))}
+        {!demo && (
+          <Link
+            to="/assistant"
+            className="ml-auto flex min-h-11 items-center text-label text-ink-2 transition-colors duration-(--duration-fast) hover:text-ink"
+          >
+            Assistant
+          </Link>
+        )}
       </nav>
       {children}
     </header>
@@ -119,6 +128,10 @@ export function ProjectShell({
   ownsHeader?: boolean;
   children: (project: Project, email: string, onSignedOut: () => void, demo: boolean) => ReactNode;
 }) {
+  const { pathname } = useLocation();
+  const section = TABS.find((tab) => tab.to !== '' && pathname.endsWith(tab.to)) ?? TABS[0];
+  useTitle(lookup.project ? `${section.label}: ${lookup.project.name}` : section.label);
+
   // Reachable only from a signed-in screen's own links, but a bookmarked or
   // hand-typed URL can still land here signed out - back to the root, which
   // resolves to the landing page for that visitor rather than a 401 behind a
@@ -127,13 +140,21 @@ export function ProjectShell({
 
   const email = auth.user?.email ?? '';
   const demo = auth.user?.demo ?? false;
+  if (auth.status === 'error' && auth.error) {
+    return (
+      <main id="main" tabIndex={-1} className="flex-1">
+        <ErrorState error={auth.error} onRetry={auth.refresh} what="account" />
+      </main>
+    );
+  }
+
   const header = (
     <ProjectHeader
       email={email}
       demo={demo}
       onSignedOut={auth.refresh}
       projectId={projectId}
-      projectName={lookup.project?.name ?? null}
+      projectName={lookup.project?.name ?? (lookup.phase === 'ready' ? 'Not found' : null)}
     />
   );
 

@@ -565,3 +565,52 @@ test('a hidden project is absent from both list endpoints but still exists by id
   const { rows } = await fixturePool.query('SELECT 1 FROM projects WHERE id = $1', [hidden]);
   assert.equal(rows.length, 1);
 });
+
+test('a group can be renamed and deleted by its owner only, and its keys die with it', async () => {
+  const owner = await signInAs(`${marker}-del-a`, `${marker}-del-a@example.test`);
+  const other = await signInAs(`${marker}-del-b`, `${marker}-del-b@example.test`);
+  const call = (cookie: string, method: string, path: string, body?: unknown) =>
+    fetch(`${baseUrl}${path}`, {
+      method,
+      headers: { cookie, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+  const created = (await (
+    await call(owner, 'POST', '/api/v1/projects', { name: `${marker} doomed` })
+  ).json()) as { id: string };
+  const path = `/api/v1/projects/${created.id}`;
+  assert.equal((await call(owner, 'POST', `${path}/keys`)).status, 201);
+
+  assert.equal((await call(other, 'PATCH', path, { name: 'mine now' })).status, 404);
+  assert.equal((await call(other, 'DELETE', path)).status, 404);
+  assert.equal((await call(owner, 'PATCH', path, { name: '   ' })).status, 400);
+  assert.equal((await call(owner, 'PATCH', path, { name: 'a\u0000b' })).status, 400);
+  assert.equal((await call(owner, 'PATCH', path, { name: 'renamed' })).status, 204);
+
+  assert.equal((await call(owner, 'DELETE', path)).status, 204);
+  assert.equal((await call(owner, 'DELETE', path)).status, 404);
+  assert.equal((await call(owner, 'GET', `${path}/keys`)).status, 404);
+  assert.equal((await call(owner, 'POST', `${path}/keys`)).status, 404);
+  const list = (await (await call(owner, 'GET', '/api/v1/projects')).json()) as {
+    projects: { id: string }[];
+  };
+  assert.ok(!list.projects.some((p) => p.id === created.id));
+  const { rows } = await fixturePool.query(
+    'SELECT 1 FROM api_keys WHERE project_id = $1 AND revoked_at IS NULL',
+    [created.id],
+  );
+  assert.equal(rows.length, 0);
+});
+
+test('the same group name can be used more often than the numbered slugs reach', async () => {
+  const cookie = await signInAs(`${marker}-slug`, `${marker}-slug@example.test`);
+  for (let i = 0; i < 7; i += 1) {
+    const res = await fetch(`${baseUrl}/api/v1/projects`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: `${marker} same` }),
+    });
+    assert.equal(res.status, 201);
+  }
+});

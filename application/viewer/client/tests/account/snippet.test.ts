@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { INGEST_URL, quickstart, tokenize } from '../../src/lib/snippet.ts';
+import { ingestUrl, quickstart, tokenize } from '../../src/lib/snippet.ts';
 
 const NOW = new Date('2026-09-20T17:30:00.123Z');
 
@@ -31,8 +31,18 @@ test('every JSON attribute has its own line and the body is valid JSON', () => {
   assert.equal(parsed.metrics[0]?.['timestamp'], '2026-09-20T17:30:00Z');
 });
 
-test('the example targets the deployed ingest host and its timestamp comes from the clock', () => {
-  assert.ok(quickstart(NOW).startsWith(`curl ${INGEST_URL} \\`));
+test('only the public instance prints the public ingest host; a self-hosted copy prints its own', () => {
+  const PUBLIC = 'https://metrion-ingest.woofi-developments.at/api/v1/ingest';
+  assert.equal(ingestUrl('metrion.woofi-developments.at'), PUBLIC);
+  assert.equal(ingestUrl('metrics.example.org'), 'http://metrics.example.org:8090/api/v1/ingest');
+  assert.equal(
+    ingestUrl('woofi-developments.at.evil.test'),
+    'http://woofi-developments.at.evil.test:8090/api/v1/ingest',
+  );
+});
+
+test('the example targets this host and its timestamp comes from the clock', () => {
+  assert.ok(quickstart(NOW).startsWith(`curl ${ingestUrl()} \\`));
   // The ingest schema rejects anything older than 24 h or more than 5 min ahead,
   // so a default-argument call must land inside that window.
   const stamp = /"timestamp": "([^"]+)"/.exec(quickstart())?.[1] ?? '';
@@ -49,5 +59,5 @@ test('keys, string values, numbers, flags and the placeholder are told apart', (
   assert.equal(kinds('"vps-01"'), 'string');
   assert.equal(kinds('42.5'), 'number');
   assert.equal(kinds('<prefix>'), 'placeholder');
-  assert.equal(kinds(INGEST_URL), 'url');
+  assert.equal(kinds(ingestUrl()), 'url');
 });

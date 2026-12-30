@@ -18,7 +18,7 @@ import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(
-  path.join(__dirname, '../application/viewer/client/src/styles/index.css'),
+  path.join(__dirname, '../../application/viewer/client/src/styles/index.css'),
   'utf8',
 );
 

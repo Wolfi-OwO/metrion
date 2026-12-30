@@ -3,7 +3,7 @@
  *
  * Two rules keep the example honest. It is a real request against the real
  * ingest schema (`application/ingest/src/schemas/ingest.schemas.ts`): the
- * endpoint is the deployed ingest host, every attribute the schema requires is
+ * endpoint follows the host serving the page, every attribute the schema requires is
  * present, and the timestamp is generated from the clock, because the schema
  * rejects anything older than 24 hours - a hard-coded date would make the
  * example fail for whoever pasted it tomorrow. And the coloured version is
@@ -11,7 +11,20 @@
  * the "Copy" button puts on the clipboard cannot drift from what is on screen.
  */
 
-export const INGEST_URL = 'https://metrion-ingest.woofi-developments.at/api/v1/ingest';
+const PUBLIC_INGEST_URL = 'https://metrion-ingest.woofi-developments.at/api/v1/ingest';
+
+/**
+ * A copy running anywhere else must not print the public instance here: pasting that would hand a
+ * self-hosted group's API key to a server its owner does not run. Elsewhere the ingest service is
+ * assumed on the viewer's own host, on its default port.
+ */
+export function ingestUrl(
+  host = typeof location === 'undefined' ? 'localhost' : location.hostname,
+): string {
+  return host.endsWith('.woofi-developments.at')
+    ? PUBLIC_INGEST_URL
+    : `http://${host}:8090/api/v1/ingest`;
+}
 
 /** UTC, whole seconds: "2026-09-20T17:30:00Z". */
 function isoSeconds(now: Date): string {
@@ -19,7 +32,7 @@ function isoSeconds(now: Date): string {
 }
 
 export function quickstart(now: Date = new Date()): string {
-  return `curl ${INGEST_URL} \\
+  return `curl ${ingestUrl()} \\
   -H "Authorization: Bearer mtr_<prefix>_<secret>" \\
   -H "Content-Type: application/json" \\
   -d '{

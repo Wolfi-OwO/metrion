@@ -29,6 +29,8 @@ export interface ThresholdStatusEntry {
   readonly state: Status;
   readonly reason: 'threshold' | 'no_data';
   readonly value: number | null;
+  /** Unit of the metric's newest sample; `null` when this application never sent it. */
+  readonly unit: string | null;
   readonly since: string;
 }
 
@@ -65,6 +67,7 @@ interface ThresholdStatusRow {
   reason: 'threshold' | 'no_data';
   value: number | null;
   since: Date;
+  unit: string | null;
 }
 
 interface DependencyRow {
@@ -118,7 +121,11 @@ export async function getApplicationStatuses(
   // counts toward every application's own status, same as one scoped to it.
   const { rows: statusRows } = await pool.query<ThresholdStatusRow>(
     `SELECT a.id AS application_id, t.id AS threshold_id, t.metric_name,
-            ts.state, ts.reason, ts.value, ts.since
+            ts.state, ts.reason, ts.value, ts.since,
+            -- Served by metrics_latest_idx, like the last-check lookup below.
+            (SELECT m.unit FROM metrics m
+              WHERE m.project_id = a.project_id AND m.resource = a.key AND m.name = t.metric_name
+              ORDER BY m.time DESC LIMIT 1) AS unit
        FROM applications a
        JOIN thresholds t
          ON t.project_id = a.project_id AND (t.application_id = a.id OR t.application_id IS NULL)
@@ -176,6 +183,7 @@ export async function getApplicationStatuses(
       state: row.state,
       reason: row.reason,
       value: row.value,
+      unit: row.unit,
       since: row.since.toISOString(),
     };
     if (list) list.push(entry);
