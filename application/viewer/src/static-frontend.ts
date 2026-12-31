@@ -1,3 +1,4 @@
+import compression from 'compression';
 import { existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,10 @@ const SERVER_PATH_SEGMENTS = new Set(['api', 'docs', 'openapi.json']);
 
 export function mountFrontend(app: Express): void {
   if (!existsSync(CLIENT_DIST)) return;
+
+  // The script is about 340 kB and 100 kB compressed. Mounted here, after every API route, so only the
+  // public files of the client are compressed and never a response that holds account data (BREACH).
+  app.use(compression());
 
   // `index: false` so the static handler never answers `/` itself - the
   // fallback below owns that, and one owner is easier to reason about than
