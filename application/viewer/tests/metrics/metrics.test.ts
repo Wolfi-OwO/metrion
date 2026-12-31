@@ -121,7 +121,10 @@ before(async () => {
   // minutes apart (the metrics_hourly test - close enough together to land
   // in the same hourly bucket, so their combined average is easy to check).
   const recentTime = new Date(Date.now() - 60 * 60 * 1000);
-  const oldTime1 = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+  // Rounded down to the hour: counted from the current minute, a run shortly before
+  // midnight UTC put the second row into the next day and the test failed.
+  const HOUR_MS = 60 * 60 * 1000;
+  const oldTime1 = new Date(Math.floor(Date.now() / HOUR_MS) * HOUR_MS - 10 * 24 * HOUR_MS);
   const oldTime2 = new Date(oldTime1.getTime() + 30 * 60 * 1000);
 
   await fixturePool.query(
