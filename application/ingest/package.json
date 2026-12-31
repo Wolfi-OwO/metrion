@@ -24,6 +24,6 @@
   "devDependencies": {
     "@metrion/shared": "*",
     "@types/express": "^4.17.21",
-    "typescript": "^5.7.2"
+    "typescript": "^7.1.2"
   }
 }
