@@ -15,6 +15,11 @@ on:
 
 permissions: { contents: read }
 
+# Same group as staging-main.yml: a release must not stop the stack while a staging deploy is still starting it.
+concurrency:
+  group: staging-main
+  cancel-in-progress: false
+
 jobs:
   switch:
     name: ${{ inputs.action || 'stop' }} staging
