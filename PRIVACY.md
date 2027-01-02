@@ -2,7 +2,7 @@
 
 **metrion — server supervision platform**\
 **Effective:** 2026-10-03\
-**Last updated:** 2026-10-03
+**Last updated:** 2027-01-02
 
 Controller: Phillip Kofler, Fürnitz, Kärnten, Österreich\
 Contact: <koflerphillip@outlook.com>
@@ -39,25 +39,18 @@ browser client.
 - **evaluator** — a service on the Contabo VPS that evaluates project
   thresholds every minute (`application/evaluator`); see "Alert email" in
   section 6.
-- **viewer** (`metrion-viewer`) — an Azure Container App in Azure region West
-  Europe (Netherlands), served at `https://metrion.woofi-developments.at`
-  (the former `*.azurecontainerapps.io` hostname redirects there,
-  `application/viewer/src/middlewares/canonical-host.ts`), serving the account-scoped read API, the API documentation site at `/docs`,
+- **viewer** (`metrion-viewer`) — a container on the operator's Contabo
+  application server, served at `https://metrion.woofi-developments.at`,
+  serving the account-scoped read API, the API documentation site at `/docs`,
   OAuth sign-in and session management
   (`application/viewer/src/routes/auth.routes.ts:13-16`), and per-account
   project/API-key management
-  (`application/viewer/src/routes/projects.routes.ts:221-248`). It reaches
-  the database over an SSH tunnel sidecar.
+  (`application/viewer/src/routes/projects.routes.ts:221-248`). It reaches the database over a private, TLS-verified connection.
 - **viewer client** — a React charts page that reads the public API and, for
   a signed-in user, the account-scoped project/key endpoints.
 
-Storage: Postgres with the TimescaleDB extension, self-hosted on the
-operator's Contabo VPS (operator runbook, not published),
-replacing the Azure Blob Storage design of the now-superseded
-ADR 0001 — see
-ADR 0004. The old
-single-tenant blob-based deployment (`mona-viewer`/`mona-rg`) has since been
-fully decommissioned.
+Storage: Postgres with the TimescaleDB extension, self-hosted on a second
+server rented from Contabo. Microsoft Azure is no longer used.
 
 Applicable law: DSGVO (Regulation (EU) 2016/679), the Austrian
 Datenschutzgesetz (DSG), § 165 TKG 2021 for anything stored on a visitor's
@@ -166,7 +159,7 @@ The application-side guarantee is enforced in four separate places rather than a
   (`application/viewer/src/main.ts:82`).
 
 `trust proxy` is set to `1` on both services so that `req.protocol` is honest
-behind the reverse proxy (Caddy for ingest, the Azure ingress for the viewer);
+behind the reverse proxy (Caddy);
 it is not used to read a forwarded client address
 (`application/ingest/src/main.ts:19`; `application/viewer/src/main.ts:21-25`).
 
@@ -228,9 +221,7 @@ identifier is recorded alongside it. Keeping it is what makes a 500 traceable
 to an endpoint at all.
 
 Without an address, agent, session or other identifier alongside it, a method-and-path line does not by
-itself identify a person, so the operator treats it as not personal data. The viewer's line is held by
-Azure Log Analytics with a timestamp, and Azure's own ingress logging has not been verified (section 5
-and the open points).
+itself identify a person, so the operator treats it as not personal data. Both services' lines are held in the container log on the application server, at most three files of 10 MB per service.
 
 The session cookie described in section 4 does not change any of this: it
 carries an opaque session id, never an address, agent or request detail, and
@@ -274,33 +265,15 @@ code ships. Shipping such a feature without that banner first is a direct
 
 ## 5. Storage location and retention
 
-### Compute — Azure (viewer) and Contabo (ingest)
+### Application server and database server (Contabo)
 
-Microsoft Azure Container Apps hosts `metrion-viewer` only, region West
-Europe (Netherlands). Microsoft's Data
-Protection Addendum is the Art 28 DSGVO processor agreement for the viewer.
-Azure no longer runs `metrion-ingest` (moved to the Contabo VPS on
-2026-09-20) and is not the processor for the account or metrics database. The
-ingest container image is pulled from Azure Container Registry; that image
-contains no personal data.
+`metrion-viewer`, `metrion-ingest`, the evaluator, the agent and the Caddy
+reverse proxy run on one server rented from Contabo. The account and metrics
+database runs on a second server rented from Contabo and is reached only over
+a private, encrypted connection.
 
-The viewer's application log (method and route path only, no IP, user agent
-or query string) is collected by Azure Log Analytics in West Europe. Its
-retention period has not been verified and is therefore not stated here.
-Whether Azure's ingress layer separately records client IP addresses has not
-been verified either (see the open points).
-
-### Database and ingest (Contabo)
-
-The account and metrics database — Postgres with the TimescaleDB extension —
-is self-hosted in Docker on the operator's own, already-existing Contabo VPS,
-not on managed Azure Postgres
-(operator runbook, not published). This was a
-budget-driven decision: managed Postgres could not meet the project's cost
-ceiling.
-
-- **Processor.** Contabo GmbH is a new Art 28 DSGVO processor for this
-  database, and for anything else placed on the same VPS. **Open point:**
+- **Processor.** Contabo GmbH is an Art 28 DSGVO processor for this
+  database and for both servers. **Open point:**
   no confirmed, executed Art 28 Auftragsverarbeitervertrag reference for
   Contabo is recorded anywhere in this repository as of this writing.
   Contabo publishes a standard DPA as part of its customer terms; the
@@ -308,54 +281,27 @@ ceiling.
   reference (version/date/URL) here before this section is final. Until
   then, treat this as a named-but-unconfirmed processor relationship, not a
   documented one.
-- **Country.** Measured directly against the production VPS IP
-  `<VPS-IP>`: RIPE whois shows the registrant (Contabo GmbH)
-  headquartered in Munich, Germany, but reverse DNS
-  (`vmi3556446.contaboserver.net`) and IP geolocation (ipinfo.io) place the
-  physical host in **Lauterbourg, Grand Est, France** — a known Contabo EU
-  datacentre near the German border. **France, not Germany, is the VPS's
-  datacentre country.** This has not previously been recorded in any
-  runbook; it is recorded here for the first time. France is an EU/EEA
-  member state, so the "no third-country transfer" position below holds
-  exactly as it would for Germany — only the country name changes, not the
-  conclusion.
-- **Chapter V position.** Because the database physically sits in an EEA
-  member state and Contabo GmbH is itself EEA-based, no Chapter V transfer
-  mechanism (SCCs, adequacy decision, derogation) is required for this
-  storage location. This conclusion depends on the France measurement above;
-  if the VPS is ever migrated to a non-EEA Contabo location (Contabo also
-  sells UK, US, Singapore, Australian and Japanese locations), this
-  paragraph must be redone before that migration, not after.
-- **Ingest and reverse proxy.** Since 2026-09-20 `metrion-ingest` also runs
-  on this VPS, behind Caddy, so Contabo processes the ingest traffic
-  (API keys in the `Authorization` header and metric payloads, in transit and
-  in memory) in addition to hosting the database. The same Art 28 open point
-  applies. Let's Encrypt (the certificate authority) receives only the
-  domain name `metrion-ingest.woofi-developments.at` and is not a processor
-  of personal data. Ingest traffic no longer passes through Azure, and both remaining locations are in the EEA
-  (Azure West Europe: Netherlands; Contabo Lauterbourg: France).
+- **Country.** Both servers are in Contabo's datacentres in France (EU),
+  measured by IP geolocation. The backups are in Contabo Object Storage,
+  region European Union.
+- **Chapter V position.** Servers and backup storage are in the EEA and
+  Contabo GmbH is EEA-based, so no third-country transfer takes place for
+  storage. A move outside the EEA would need this section redone first.
+- **Certificates.** Let's Encrypt receives only the domain names and is not a
+  processor of personal data.
 
 ### Backups
 
-A nightly encrypted dump of the account tables (`users`, `identities`,
-`projects`, `api_keys`, `sessions` — never `metrics`) runs on the VPS,
-GPG-encrypted on-host with the _public_ half of a keypair whose private half
-is not on the box (operator runbook, not published).
+Every night the whole database (accounts, sessions, projects, keys and
+measurements) is dumped, encrypted on the database server with a public key
+whose private half is not on that server, and copied to Contabo Object
+Storage (EU). Encrypted dumps are kept 14 days on the database server and 30
+days in the object storage. Data erased on request therefore stays in backups
+for at most 30 days and is not restored for any other purpose.
 
-**Offsite copy: Microsoft Azure Blob Storage, West Europe.** The nightly dump is
-copied there after it has been encrypted, so Microsoft only ever holds
-ciphertext it cannot read; the private key is not on the VPS or at Microsoft.
-West Europe is inside the EEA, so no Chapter V transfer mechanism is needed, and
-the Australian storage account the operator also has is deliberately not used
-for personal data. Offsite copies are deleted after 30 days. Backblaze B2 was
-the earlier plan and is not in use.
-
-A weekly dump of all tables except `users`, `identities`, `api_keys` and
-`sessions` stays on the VPS unencrypted for 4 weeks. It therefore still
-contains project names, the owning account's internal id, thresholds and
-measurements. The nightly encrypted account dump is kept 14 days on the VPS.
-Data erased on request therefore remains in these backups until they rotate
-out (at most 30 days, the offsite retention). It is not restored for any other purpose.
+Dumps made on the application server before the database moved (December
+2026), some of them unencrypted, are not removed automatically yet. The
+operator removes them on request (contact in section 1).
 
 ### Retention periods
 
@@ -366,8 +312,7 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
 | Sessions (`sessions`)                                                 | 3-day TTL from creation             | Checked at read time — an expired `expires_at` is treated as no session (`application/viewer/src/auth/session.ts`, `SESSION_TTL_MS`). **No scheduled job deletes the row itself once it expires** — it becomes unusable but is not purged; this is an open point below, not a claimed 3-day deletion guarantee.                                       |
 | Accounts (`users`/`identities`/`projects`/`api_keys`)                 | Life of the account                 | Deleted on request via section 8's process, or by the operator closing an account by hand. No automatic expiry exists in the schema.                                                                                                                                                                                                                  |
 | `status_events`                                                       | 180 days from the event             | Deleted by a scheduled `DELETE` in the evaluator (`packages/db/migrations/0007_thresholds_and_status.sql:48-52`).                                                                                                                                                                                                                                     |
-| Weekly full dump (VPS, unencrypted)                                   | 4 weeks                             | Rotation on the host; excludes `users`, `identities`, `api_keys`, `sessions`.                                                                                                                                                                                                                                                                         |
-| Nightly account dump (VPS, GPG-encrypted)                             | 14 days                             | Rotation on the host.                                                                                                                                                                                                                                                                                                                                 |
+| Nightly database dump (GPG-encrypted)                                 | 14 days / 30 days                   | 14 days on the database server, 30 days in Contabo Object Storage.                                                                                                                                                                                                                                                                                    |
 
 - **On the VPS:** undelivered samples wait in a local queue capped at 1440
   lines — one day — plus small state files
@@ -376,15 +321,7 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
 
 ## 6. Processors and recipients
 
-- **Microsoft Azure** — compute for `metrion-viewer` only (Container App and
-  its SSH-tunnel sidecar), plus the container registry holding the ingest
-  image (no personal data). Microsoft's Data Protection Addendum is the
-  Art 28 DSGVO processor agreement. Azure does not process the account or
-  metrics database and no longer runs ingest (section 5).
-- **Contabo GmbH** — the VPS running the self-hosted database and
-  `metrion-ingest` with its Caddy reverse proxy, therefore processing all
-  ingest traffic and the public uptime endpoint, and (via the nightly backup)
-  the encrypted account-table dump before its offsite copy. Named as an
+- **Contabo GmbH** — both servers (application and database) and the object storage for the encrypted backups, therefore processing all traffic and all stored data. Named as an
   Art 28 DSGVO processor; its own DPA/AVV reference is not yet confirmed and
   recorded — see section 5's open point.
 - **Let's Encrypt (ISRG)** — certificate authority for the ingest hostname;
@@ -404,8 +341,7 @@ out (at most 30 days, the offsite retention). It is not restored for any other p
   controller under its own privacy policy. We rely on Art 49(1)(b) DSGVO for the transfer that your own sign-in initiates. The mechanism each
   provider applies to its own processing is stated in its privacy policy: Google
   https://policies.google.com/privacy, Microsoft https://privacy.microsoft.com/privacystatement, GitHub
-  https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement. Microsoft's Data
-  Protection Addendum additionally contains Standard Contractual Clauses for Azure.
+  https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 
   | Provider                                                        | Scope requested (`auth/providers.ts`) | Received                                                                                    | Stored by metrion         |
   | --------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------- |
@@ -594,9 +530,7 @@ Right to complain (Art 77 DSGVO):
 
 ## 9. Security
 
-The measures relevant to this policy are documented in `SECURITY.md`: TLS
-terminated by Caddy on the VPS for ingest and by the Azure ingress for the
-viewer, one bearer token per project on the write path compared in constant
+The measures relevant to this policy are documented in `SECURITY.md`: TLS terminated by Caddy, one bearer token per project on the write path compared in constant
 time, and rate limits on every route.
 
 ## 10. Changes
@@ -611,8 +545,6 @@ that falsifies one of them is a change to this document too.
 
 - Contabo's Art 28 DPA/AVV reference is not yet confirmed and recorded
   (section 5/6).
-- The Backblaze B2 EU-Central offsite backup credential is not yet
-  provisioned; backups are on-host only until it is.
 - No scheduled job deletes an expired `sessions` row — it becomes unusable
   at 3 days but is not purged from the table (section 5).
 - No self-service account/project-deletion API endpoint exists; DSAR
@@ -623,9 +555,6 @@ that falsifies one of them is a change to this document too.
 - `organizational/scripts/purge-uptime.mjs` deletes by project/application/window; it has
   no bulk "every project this user owns" mode, so an account-wide erasure
   still runs it once per project rather than once per request.
-- Whether Azure Container Apps ingress/diagnostic logging is enabled for
-  `metrion-viewer`, and whether it records client IP addresses, is not
-  determinable from this repository.
 - Caddy's request logs on the VPS are filtered (no client IP, URI or headers,
   section 3), including the global catch-all logger since 2026-09-20, and plain
   HTTP to the ingest host now gets a `400` instead of a redirect. Docker keeps
@@ -633,8 +562,6 @@ that falsifies one of them is a change to this document too.
   period in days can be stated, and lines written before the filter may still
   hold client IPs until they rotate out. Decision pending: a time-based
   retention.
-- The Azure `metrion-ingest` container was deleted on 2026-09-20; this
-  policy describes the post-deletion state.
 - No email provider is chosen yet for threshold alerts; section 6 will name it
   with its Chapter V position before real sending starts.
 
