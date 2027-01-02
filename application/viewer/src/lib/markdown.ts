@@ -249,7 +249,7 @@ main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
 .skip-link:focus { transform: none; outline: 2px solid var(--bg); outline-offset: -4px; }
 main:focus { outline: none; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 2.5rem 0 0.75rem; color: var(--ink); letter-spacing: -0.01em; }
-h1 { margin-top: 0; font-size: 1.75rem; }
+h1 { margin-top: 0; font-size: clamp(1.375rem, 6vw, 1.75rem); hyphens: auto; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.0625rem; }
 a { color: var(--accent); text-underline-offset: 2px; }

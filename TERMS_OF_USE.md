@@ -3,7 +3,7 @@
 **metrion — server supervision platform**\
 Effective: 2026-10-03
 
-Operator: Phillip Kofler, Fürnitz, Kärnten, Österreich — see `IMPRESSUM.md`.
+Operator: Phillip Kofler, Fürnitz, Kärnten, Österreich — see the Impressum at [/impressum](/impressum).
 
 ---
 
@@ -18,7 +18,7 @@ Operator: Phillip Kofler, Fürnitz, Kärnten, Österreich — see `IMPRESSUM.md`
 - **sign-in and project/key management**.
 
 Creating a project and API keys requires signing in via Google, Microsoft or GitHub
-(see `PRIVACY.md` section 6). Reading the documentation and the public uptime endpoints needs no account.
+(see the [privacy policy](/privacy) section 6). Reading the documentation and the public uptime endpoints needs no account.
 
 ## 2. APIs
 
@@ -78,7 +78,7 @@ without deleting data — so deletion is currently carried out by the
 operator by hand: `metrics` rows by a direct SQL statement, the three
 uptime tables by `organizational/scripts/purge-uptime.mjs` (the operator's own erasure
 tool, database-owner role only) — within the same one-month timeframe used
-for any DSGVO Art 12(3) request (see `PRIVACY.md` section 7).
+for any DSGVO Art 12(3) request (see the [privacy policy](/privacy) section 7).
 
 ## 4. No warranty, no availability promise
 
@@ -108,7 +108,7 @@ after sign-in) and a one-time OAuth state value (at most 10 minutes); no analyti
 tracking, no third-party request from the browser. Account data (email,
 OAuth identity, sessions, projects, API keys) and metrics are processed as
 described, with lawful basis per purpose, retention periods and the DSAR
-process, in `PRIVACY.md`.
+process, in the [privacy policy](/privacy).
 
 ## 7. Account termination
 
@@ -116,7 +116,7 @@ The operator may suspend or terminate an account, or any project or API key
 under it, at any time and without notice, for a breach of these terms,
 suspected abuse, or a legal or security reason. A user may close their own
 account at any time by writing to <koflerphillip@outlook.com>; closing an
-account triggers the deletion cascade described in `PRIVACY.md` section 7.
+account triggers the deletion cascade described in the [privacy policy](/privacy) section 7.
 
 Where a restriction is based on illegal content or on these terms, the operator tells the affected user
 the reason by email (Art 17 DSA). Illegal content can be reported to <koflerphillip@outlook.com>
