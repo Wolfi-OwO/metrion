@@ -341,7 +341,7 @@ operator removes them on request (contact in section 1).
   controller under its own privacy policy. We rely on Art 49(1)(b) DSGVO for the transfer that your own sign-in initiates. The mechanism each
   provider applies to its own processing is stated in its privacy policy: Google
   https://policies.google.com/privacy, Microsoft https://privacy.microsoft.com/privacystatement, GitHub
-  https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement. 
+  https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 
   | Provider                                                        | Scope requested (`auth/providers.ts`) | Received                                                                                    | Stored by metrion         |
   | --------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------- |
